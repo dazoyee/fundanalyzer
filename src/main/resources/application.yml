@@ -46,18 +46,6 @@ management:
     diskspace.enabled: false
     circuitbreakers.enabled: true
 
-  tracing:
-    enabled: false
-    # 送信先の Zipkin を運用していないため無効化。トレース導入時に true へ戻す
-    propagation:
-      type: w3c
-    sampling:
-      probability: 1.0
-
-  otlp:
-    tracing:
-      endpoint: http://localhost:9411/api/v2/spans
-
   metrics:
     distribution:
       percentiles-histogram:

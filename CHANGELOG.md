@@ -8,6 +8,24 @@
 
 ## [Unreleased]
 
+### Changed
+- 実行環境を Java 25 へ変更（本番サーバの JDK も Java 25 が必要）
+- Spring Boot 4.1.3、Doma 3.15.0、Maven 3.9.16 へ更新
+- EDINET・株価サイト向けの HTTP クライアントを RestClient（Apache HttpClient 5）へ変更。タイムアウト値とリダイレクト非追従の挙動は従来どおり
+- 仮想スレッドを有効化。非同期処理の同時実行数を 50 に制限し、スケジューラは直列実行を維持
+- 値クラスと Doma エンティティを record へ変更
+- フロントエンドを Node 26、Tailwind CSS 4、lucide 1 などへ更新。画面の見た目は維持し、アイコンの図形のみ lucide の改訂に従う
+- CI を Java 25 へ変更
+- スクリーンショット回帰テストの対象を 5 画面 × desktop・mobile × light・dark に拡大
+
+### Removed
+- Jenkins 用のパイプライン定義とリリーススクリプト
+- 未使用のトレーシング依存（OpenTelemetry / Zipkin）と Spring Cloud の BOM
+- clover によるカバレッジ計測（JaCoCo に一本化）
+
+### Security
+- Apache HttpClient のログを warn に固定（DEBUG では EDINET の API キーを含む URL が出力されるため）
+
 ## [2.3.2] - 2026-06-20
 
 ### Added

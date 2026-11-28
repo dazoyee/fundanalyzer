@@ -6,11 +6,11 @@ EDINET から取得した有価証券報告書（XBRL）と各種株価サイト
 
 | カテゴリ | 採用技術 |
 |---|---|
-| バックエンド | Java 17 / Spring Boot 3.1.0 / Doma 2 / Flyway |
-| フロントエンド | Tailwind CSS 3.4 / htmx 2.0 / Alpine.js 3 / Chart.js 4 |
-| データベース | MySQL（本番） / H2（dev・test） |
-| 可観測性 | log4j2 / Micrometer / OpenTelemetry / Zipkin / Resilience4j |
-| 外部連携 | EDINET API / 日経・kabuoji3・minkabu・Yahoo Finance |
+| バックエンド | Java 25 / Spring Boot 4.1.3 / Doma 3 / Flyway |
+| フロントエンド | Tailwind CSS 4 / htmx 2.0 / Alpine.js 3 / Chart.js 4 / lucide 1（ビルドは Node 26） |
+| データベース | MariaDB 10.7.3（本番） / H2（dev・test） |
+| 可観測性 | log4j2 / Micrometer / Resilience4j |
+| 外部連携 | EDINET API / 日経・kabuoji3・minkabu・Yahoo Finance（RestClient + Apache HttpClient 5） |
 
 ## エンドポイント一覧
 
@@ -28,7 +28,7 @@ EDINET から取得した有価証券報告書（XBRL）と各種株価サイト
 | プロファイル | ポート | DB | スケジューラ |
 |---|---|---|---|
 | `dev`（既定） | 8889 | H2 | 無効 |
-| `prod` | 8890 | MySQL | 有効 |
+| `prod` | 8890 | MariaDB | 有効 |
 
 ## ドキュメント
 
