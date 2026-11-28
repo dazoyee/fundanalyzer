@@ -23,3 +23,14 @@
 | 回帰テスト | `./mvnw -B test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=` | 36 件すべて成功 |
 | パッケージ | `./mvnw -B clean package -DskipTests` | BUILD SUCCESS |
 | npm audit | `npm audit`（src/main/frontend） | 脆弱性 0 件 |
+
+## 独立レビューの指摘への対応
+
+| 指摘 | 対応 |
+|---|---|
+| Apache HttpClient 5 は既定で JVM のプロキシ設定を使わない | `SystemDefaultRoutePlanner(ProxySelector.getDefault())` を設定。`RestClientConnectionTest` で、プロキシ設定があるときはプロキシ経由、無いときは直結になることを確認 |
+| Cookie 管理が有効で、リクエスト間で Cookie を持ち越す | `disableCookieManagement()` を設定。同テストで、2 回目のリクエストに Cookie が付かないことを確認 |
+| 接続プールの既定（経路あたり 5）で同時取得が頭打ちになる | 接続先ごとの上限を 50（`@Async` の同時実行数の上限と同じ）に設定 |
+| ADR-002 の並行度の記述、CLAUDE.md の「CI と同等」 | 記述を修正 |
+
+修正後の確認（JDK 25）: 通常テスト 1094 件すべて成功、パッケージ BUILD SUCCESS、PMD 2111 / SpotBugs 177 / Checkstyle 4146（追加したテストと設定の行による +2）。

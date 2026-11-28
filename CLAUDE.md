@@ -27,7 +27,7 @@ Maven Wrapper を使うこと（`mvn` ではなく `./mvnw`）。
 ./mvnw test -Dtest=AnalyzeInteractorTest
 ./mvnw test -Dtest=AnalyzeInteractorTest#analyze_正常系
 
-# 静的解析・カバレッジ一式（CI と同等）
+# 静的解析・カバレッジ一式（CI では実行しない。手元で確認する）
 ./mvnw test surefire-report:report pmd:pmd pmd:cpd jacoco:report spotbugs:spotbugs
 ./mvnw checkstyle:check
 

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fundanalyzer 技術スタック更新 受け入れ試験報告書</title>
+<style>
+:root{--bg:#f8fafc;--fg:#0f172a;--mut:#475569;--card:#fff;--bd:#cbd5e1;--ok:#166534;--okbg:#dcfce7;--ng:#991b1b;--ngbg:#fee2e2;--wn:#854d0e;--wnbg:#fef9c3;--na:#334155;--nabg:#e2e8f0;--lk:#1d4ed8;--code:#f1f5f9}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--fg:#e2e8f0;--mut:#94a3b8;--card:#1e293b;--bd:#475569;--ok:#bbf7d0;--okbg:#14532d;--ng:#fecaca;--ngbg:#7f1d1d;--wn:#fef08a;--wnbg:#713f12;--na:#e2e8f0;--nabg:#334155;--lk:#93c5fd;--code:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--bd)}h3{font-size:16px;margin:24px 0 8px}
+a{color:var(--lk)}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:13px}code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.sub{color:var(--mut);margin:0 0 16px}
+.verdict{border:2px solid var(--bd);border-radius:12px;background:var(--card);padding:16px 20px}
+.verdict .tag{font-size:18px;font-weight:700}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:13.5px}
+th,td{border:1px solid var(--bd);padding:6px 8px;vertical-align:top;text-align:left}th{background:var(--code)}
+.tw{overflow-x:auto}
+.b{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
+.OK{background:var(--okbg);color:var(--ok)}.NG{background:var(--ngbg);color:var(--ng)}.NOTE{background:var(--wnbg);color:var(--wn)}.NA{background:var(--nabg);color:var(--na)}.REC{background:var(--nabg);color:var(--na)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 20px}
+.pair figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px}
+.pair figcaption{font-size:12px;color:var(--mut);margin-bottom:4px}
+.pair img{width:100%;height:auto;display:block;border:1px solid var(--bd)}
+.pair.mob{grid-template-columns:repeat(4,1fr)}
+.pair.mob img{max-height:620px;object-fit:cover;object-position:top}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.grid3 figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px}
+.grid3 img{width:100%;height:auto;display:block;border:1px solid var(--bd)}
+.grid3 figcaption{font-size:12px;color:var(--mut);margin-top:4px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.warn{border-left:4px solid var(--wn);background:var(--wnbg);color:var(--wn);padding:8px 12px;border-radius:4px;margin:12px 0}
+@media (max-width:720px){.pair,.pair.mob{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>fundanalyzer 技術スタック更新 受け入れ試験報告書</h1>
+<p class="sub">Java 17 → 25、Spring Boot 3.1.0 → 4.1.3 ほか（ブランチ <code>feature/modernize-stack</code>、HEAD <code>12371716</code>）。ローカルの dev 環境（macOS）での試験。実施日 2026-11-28。</p>
+<div class="verdict">
+<p><span class="tag"><span class="b NOTE">条件付き合格</span></span>　31 項目のうち 合格 26／注記あり 3／未実施 2／不合格 0。</p>
+<ol>
+<li>起動、5 画面の表示、タブ・ソート・検索・お気に入り・ダークモード・グラフなどの操作、管理操作、セキュリティヘッダー、エラー画面は、旧版と同じ結果だった。画面の差は lucide のアイコン図形と時刻表示だけ（承認済みの差）で、コンソールエラー・CSP 違反・失敗した通信は新旧とも 0 件。</li>
+<li>仮想スレッドの有効化を JFR で確認した。起動時間・メモリ・jar のサイズは旧と同等かやや小さい。自動テストは 1090 件と 36 件が全件成功（本試験で実行）。</li>
+<li>条件の理由：(a) 試験の手順ミスで、外部へ出る操作（株価取得）を 1 回実行した（P-1。影響は使い捨ての DB のみ）。(b) <code>/actuator/info</code> の git 欄が <code>develop</code>／<code>f93cada</code> を指す（P-2。新版 jar の <code>git.properties</code> の内容で、worktree でのビルドが原因と推定）。(c) 既定の seed では分析のランキングが空（P-3。新旧共通）。</li>
+<li>本番プロファイル、Windows、実際の EDINET 通信、本番サーバでのビルド・メモリ、MariaDB の再検証は本試験では未実施（7.4 節）。MariaDB は記録（stage2・5）の引用のみ。</li>
+</ol>
+</div>
+<p class="sub">目次：<a href="#env">2 試験環境</a>・<a href="#items">3 試験項目</a>・<a href="#compare">4 新旧の画面比較</a>・<a href="#ops">5 操作</a>・<a href="#stages">6 各段階の記録</a>・<a href="#issues">7 問題・未実施</a>・<a href="#repro">8 再現手順</a></p>
+<h2 id="env">2. 試験環境</h2>
+<div class="tw"><table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>実施日</td><td>2026-11-28（JST）</td></tr>
+<tr><td>OS / ハード</td><td>macOS 26.7.1（arm64）、メモリ 16GB（ローカルの開発機。本番サーバではない）</td></tr>
+<tr><td>試験対象（新）</td><td>ブランチ <code>feature/modernize-stack</code>、HEAD <code>12371716</code>（git worktree）。JDK 25.0.3（Homebrew <code>openjdk@25</code>）、Spring Boot 4.1.3、dev プロファイル（H2 インメモリ、Flyway 33 本）。ポート 8889（管理 8989）</td></tr>
+<tr><td>比較対象（旧）</td><td>起点コミット <code>f93cada</code>（Java 17 / Spring Boot 3.1.0）を <code>git archive</code> で取り出して JDK 17.0.19 でビルド。ポート 8891（管理 8991）。dev プロファイル</td></tr>
+<tr><td>画面操作</td><td>Playwright（<code>playwright-core</code> 1.60 alpha）＋ Chromium headless shell 151。画面は 1280x800（desktop）と 390x844（mobile）</td></tr>
+<tr><td>DB</td><td>dev の H2 インメモリ（再起動で seed に戻る）。MariaDB は使っていない（本報告書では実施せず、段階 2・5 の記録を引用）</td></tr>
+<tr><td>外部通信</td><td>方針は「外部へ出る操作をしない」。ただし試験中に 1 件だけ外部へ出る操作を誤って行った。7 章「見つけた問題」の P-1 を参照</td></tr>
+<tr><td>報告書の書き方</td><td>「実測」は本試験で実行して得た結果。「記録による」は <code>stage*.md</code> など既存の記録からの引用で、本試験では再実行していない</td></tr>
+</table></div>
+<h2 id="items">3. 試験項目の一覧と判定</h2>
+<p class="sub">判定の凡例：合格（期待どおりと観測）／注記あり（動作は合格だが、条件や例外を併記）／未実施（理由を併記）。31 項目。</p>
+<div class="tw"><table>
+<tr><th>ID</th><th>項目</th><th>期待結果</th><th>実際の結果（実測）</th><th>判定</th><th>エビデンス</th></tr>
+<tr><td>U1-1</td><td>起動：Flyway</td><td>新 jar を JDK 25・dev で起動し、マイグレーションが 33 本適用される</td><td><code>Successfully applied 33 migrations ... now at version v1.0.4</code>（旧も同じ 33 本）</td><td><span class="b OK">合格</span></td><td><a href="uat/data/clean-new.txt">起動ログ(抜粋)</a></td></tr>
+<tr><td>U1-2</td><td>起動：完了</td><td><code>Started FundanalyzerApplication</code> が出る</td><td>新 6.4 秒（初回 7.7 秒）／旧 8.1 秒（初回 6.8 秒）。ばらつきあり、一回計測</td><td><span class="b OK">合格</span></td><td><a href="uat/data/clean-new.txt">資源の計測</a></td></tr>
+<tr><td>U1-3</td><td>起動：WARN/ERROR</td><td>起動ログに想定外の WARN/ERROR が無い</td><td>ERROR は 0。WARN は 2 件のみで、いずれも「H2 2.4.240 は Flyway の検証済み版（2.3.232）より新しい」という Flyway の警告（記録 stage5 にも同じ記載）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U1-4</td><td>起動：仮想スレッド</td><td>仮想スレッドが有効で、リクエストと <code>@Async</code> が仮想スレッドで動く</td><td>JFR の <code>jdk.VirtualThreadStart</code> に <code>tomcat-handler-371</code>、<code>task-6</code> などが <code>virtual</code> として記録された。ログのスレッド名も新は <code>tomcat-handler-N</code>／<code>task-N</code>、旧は <code>http-nio-8891-exec-N</code>／<code>SimpleAsyncTaskExecutor-N</code>（別名で通常スレッド）</td><td><span class="b OK">合格</span></td><td><a href="uat/data/admin-new.log">管理操作のログ(新)</a> <a href="uat/data/admin-old.log">同(旧)</a></td></tr>
+<tr><td>U1-5</td><td>起動：health</td><td><code>/actuator/health</code> が UP</td><td>HTTP 200、<code>status: UP</code>（db・circuitBreakers・livenessState・readinessState ほか）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U1-6</td><td>起動：info の版</td><td><code>/actuator/info</code> が Java 25・アプリ版を返す</td><td>Java 25.0.3、アプリ版 2.5.23-SNAPSHOT。ただし <code>git</code> 欄が <code>develop</code>／<code>f93cada</code> を指す（本ブランチ HEAD は <code>12371716</code>）。原因は 7 章 P-2。アプリの動作には影響しない</td><td><span class="b NOTE">注記あり</span></td><td></td></tr>
+<tr><td>U1-7</td><td>起動：管理エンドポイント</td><td><code>/actuator/env</code>・<code>/configprops</code> が公開されない</td><td>両方 HTTP 404（dev の公開は <code>health,info</code> のみ。旧も同じ）。prod は未実施</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U2</td><td>画面の新旧比較（5 画面 × 2 viewport × 2 テーマ = 20 組）</td><td>新旧で見た目が同じ。差があれば列挙できる</td><td>20 組とも画像サイズが同一。差分のあるピクセルの割合は 0.016〜0.17%。差の中身は、目視した差分画像 3 枚（index desktop・edinet-list mobile・corporate desktop）で、アイコンの図形（lucide 1.x の改訂。承認済み）と「会社リスト更新日」の時刻だけ。残りの 17 組は差分比率とサイズ一致で判断（全枚の目視はしていない）。各ページのコンソールエラー・CSP 違反・失敗した通信は新旧とも 0 件</td><td><span class="b OK">合格</span></td><td><a href="uat/#compare">4 章</a> <a href="uat/data/screen-diff.json">差分の数値</a></td></tr>
+<tr><td>U3-1</td><td>操作：タブ切替</td><td>会社一覧のタブ（メイン・中間・すべて・お気に入り・注目）が htmx で切り替わる</td><td>5 タブとも表が入れ替わり、件数表示が変わる（メイン 8 件、中間 1、すべて 12、お気に入り 1）。新旧で同じ</td><td><span class="b OK">合格</span></td><td><a href="uat/#ops">5 章</a></td></tr>
+<tr><td>U3-2</td><td>操作：ソート・件数・ページング</td><td>割安比率の昇順・降順、表示件数、次へ/前へ</td><td>昇順→降順の切替、10 件表示、5 件ずつで「6 - 8 件目」へ移動して戻る。いずれも新旧で同じ結果。なお新旧とも、ブラウザの URL が部分更新用の <code>/v3/index/table?...</code> に変わる（既存の挙動）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-3</td><td>操作：検索</td><td>検索ボックスに入力すると 300ms 後に部分更新</td><td>「9001」で 1 件に絞り込み。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-4</td><td>操作：お気に入り・注目</td><td>ボタンで切り替わり、もう一度押すと戻る</td><td>両方とも「登録 → 外す → 登録」の往復で、元の状態に戻した。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-5</td><td>操作：サイドバー・モバイルメニュー</td><td>デスクトップの開閉、モバイルのメニュー</td><td>デスクトップは閉じると左余白が 64px になり再読込後も保持。モバイルはメニューが開き「分析」へ遷移できた。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-6</td><td>操作：ダークモード</td><td>切替でき、再読み込み後も保持</td><td>light → dark（背景 rgb(15,23,42)）→ 再読込後も dark → 戻す。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-7</td><td>操作：銘柄詳細</td><td>Chart.js の描画、ツールチップ、期間切替、前後ナビ、モバイルのアクションメニュー</td><td>グラフが描画され、ツールチップ（例：2025-03-31 企業価値: 3,000）が表示、株価の期間ボタン（3ヶ月）で別グラフが表示される。前後ナビ（9004／9002）とモバイルの「⋮」メニューも動作。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-8</td><td>操作：分析（タブ）</td><td>個別推移・バックテスト・分布のタブ</td><td>バックテストと分布の内容が htmx で読み込まれる。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-9</td><td>操作：分析（ランキング行の選択）</td><td>行を選ぶとグラフが出る</td><td>既定の dev seed では、ランキングが空で行が無く、選べない（新旧とも。seed の対象日 2026-04-30 が 90 日の除外に掛かる。stage8-baseline.md にも同じ記載）。除外日数を <code>--app.config.view.analysis.ranking-exclude-days=100000</code> にした別インスタンス（新 8892・旧 8893）では、9004 の行を選ぶとグラフ 2 枚が出て、新旧同じ</td><td><span class="b NOTE">注記あり</span></td><td><a href="uat/ops/newr-I-rank.png">新</a> <a href="uat/ops/oldr-I-rank.png">旧</a></td></tr>
+<tr><td>U3-10</td><td>操作：EDINET 一覧・詳細</td><td>一覧、検索、詳細の表示</td><td>一覧で「2026-03-25」を検索すると 1 件、詳細（<code>?submitDate=2026-03-25</code>）が表示される。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U3-11</td><td>操作：日付ピッカー</td><td>日付ピッカーが使える</td><td>画面に日付ピッカー（<code>type="date"</code> など）は無い。EDINET 一覧の提出日の絞り込みは文字入力の検索（上の項目で確認）。ピッカーの試験は対象が無いため未実施</td><td><span class="b NA">未実施</span></td><td></td></tr>
+<tr><td>U3-12</td><td>操作：全体のエラー</td><td>操作中のコンソールエラー・CSP 違反・失敗した通信</td><td>新 0 件、旧 0 件（クリーンな再実行。<code>data/c-new-ops.json</code> と <code>c-old-ops.json</code>）</td><td><span class="b OK">合格</span></td><td><a href="uat/data/c-new-ops.json">新</a> <a href="uat/data/c-old-ops.json">旧</a></td></tr>
+<tr><td>U4-1</td><td>管理操作</td><td><code>GET /v1/update/corporate/view</code>・<code>/v1/update/edinet/view</code></td><td>どちらも 302（新旧同じ）。ビュー更新は <code>@Async</code> で動き、新のスレッド名は <code>task-N</code>（仮想）</td><td><span class="b OK">合格</span></td><td><a href="uat/data/admin-new.log">ログ(新)</a></td></tr>
+<tr><td>U4-2</td><td>管理操作</td><td><code>GET /v1/admin/analysis/recalculate/preview</code>、<code>/v1/admin/valuation/catch-up/preview</code></td><td>302。メッセージは「analysis_result=15件, valuation=5件」「catch-up 対象会社数: 10件」。新旧で同じ</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U4-3</td><td>管理操作</td><td><code>POST /v1/admin/analysis/recalculate</code>（CSRF トークン付き）</td><td>302。ログに「一括再計算処理が正常に終了しました」（対象 15・更新 0・スキップ 0・失敗 15・valuation 更新 5）。新旧で同じ。失敗 15 は seed に再計算の入力が無いため（stage2 に同じ記載）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U4-4</td><td>管理操作</td><td>CSRF トークン無しの POST が拒否される</td><td><code>POST /v1/admin/analysis/recalculate</code> と <code>/v3/index/favorite</code> が 403。新旧で同じ</td><td><span class="b OK">合格</span></td><td><a href="uat/data/headers/">ヘッダ</a></td></tr>
+<tr><td>U4-5</td><td>管理操作の外部通信</td><td>外部へ出ない操作だけを叩く</td><td>Controller を読み、上の 4 本が DB とビューの更新だけで外部クライアントを呼ばないことを確かめてから実行した。ただし別の操作で誤って外部へ出た（P-1）</td><td><span class="b NOTE">注記あり</span></td><td></td></tr>
+<tr><td>U5-1</td><td>セキュリティヘッダー</td><td>主要 5 画面の応答ヘッダーが新旧で同じ</td><td>CSP（<code>default-src self; script-src self unsafe-inline unsafe-eval; ... （引用符省略）</code>）、X-Frame-Options: DENY、X-Content-Type-Options: nosniff、Referrer-Policy: same-origin、Cache-Control が 5 画面とも新旧で同一。Strict-Transport-Security は新旧とも無し（dev は HTTP のため。prod は未確認）。Set-Cookie は <code>JSESSIONID; Path=/fundanalyzer; HttpOnly; SameSite=Strict</code>（dev は Secure 無し）で同じ</td><td><span class="b OK">合格</span></td><td><a href="uat/data/headers/new_v3_index.hdr">ヘッダ(新 index)</a> <a href="uat/data/headers/old_v3_index.hdr">同(旧)</a></td></tr>
+<tr><td>U6</td><td>エラー系</td><td>存在しないパス・存在しない証券コード・不正パラメータでエラー画面が出て、内部情報が出ない</td><td>404／500／400 のエラー画面（「エラー」画面。ステータスコードと アクセスパス のみ）が出て、スタックトレース・例外名は 0 件。10 ケースとも新旧で HTTP ステータスが同じ。既存の挙動として、存在しない証券コード（<code>code=0000</code>）と不正な提出日が 500 になる（404/400 ではない）</td><td><span class="b OK">合格</span></td><td><a href="uat/err/404-new.png">404 新</a> <a href="uat/err/404-old.png">404 旧</a> <a href="uat/err/500-new.png">500 新</a> <a href="uat/err/500-old.png">500 旧</a></td></tr>
+<tr><td>U7</td><td>資源</td><td>起動時間・メモリ・jar のサイズを新旧で比べる</td><td>クリーンな再実行（各版を単独で起動）：起動 新 6.4 秒／旧 8.1 秒。画面操作一式の後の物理メモリ（<code>footprint</code>）新 497MB／旧 522MB、ヒープ使用量 新 83MB／旧 111MB。jar 新 64.0MB／旧 69.2MB。ほぼ同等で、新の方が大きく悪化する様子は無い（各 1 回の計測。dev・H2）。本番サーバの空き約 2.6GB に対して、dev の計測では収まる見込みだが、prod 構成は未計測</td><td><span class="b OK">合格</span></td><td><a href="uat/data/clean-new.txt">新</a> <a href="uat/data/clean-old.txt">旧</a></td></tr>
+<tr><td>U8-1</td><td>自動テスト（通常）</td><td><code>./mvnw -B clean test -DexcludedGroups=playwright</code></td><td>1090 件、失敗 0・エラー 0・スキップ 0、BUILD SUCCESS（本試験で実行。段階 9 の記録と同じ件数）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U8-2</td><td>自動テスト（回帰）</td><td><code>MobileScreenshotRegressionTest</code>・<code>ComputedStyleRegressionTest</code>・<code>Phase8ScreenSnapshotTest</code></td><td>36 件、失敗 0（本試験で実行。アプリを止めた状態）</td><td><span class="b OK">合格</span></td><td></td></tr>
+<tr><td>U9</td><td>本番プロファイル・Windows・実 EDINET・本番サーバでのビルド</td><td>ローカルでは確かめられない</td><td>実施していない（8 章の未実施の範囲を参照）</td><td><span class="b NA">未実施</span></td><td></td></tr>
+</table></div>
+<h2 id="compare">4. 新旧の画面比較</h2>
+<p>左が旧（Java 17 / Boot 3.1.0）、右が新（Java 25 / Boot 4.1.3）。全画面のスクリーンショットです。クリックで原寸表示。差分画像（赤が差のあるピクセル）は <code>uat/diff/</code> にあります。</p>
+<p class="warn">analysis 画面は既定の dev seed ではランキングが空です（U3-9）。比較は空の状態同士です。</p>
+<h3>会社一覧 /v3/index</h3>
+<div class="pair"><figure><figcaption>旧 / desktop / light</figcaption><a href="uat/shots/index-desktop-light-old.png"><img loading="lazy" src="uat/shots/index-desktop-light-old.png" alt="旧 index-desktop-light"></a></figure><figure><figcaption>新 / desktop / light　差分 0.0558%　<a href="uat/diff/index-desktop-light-diff.png">差分画像</a></figcaption><a href="uat/shots/index-desktop-light-new.png"><img loading="lazy" src="uat/shots/index-desktop-light-new.png" alt="新 index-desktop-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / light</figcaption><a href="uat/shots/index-mobile-light-old.png"><img loading="lazy" src="uat/shots/index-mobile-light-old.png" alt="旧 index-mobile-light"></a></figure><figure><figcaption>新 / mobile / light　差分 0.1024%　<a href="uat/diff/index-mobile-light-diff.png">差分画像</a></figcaption><a href="uat/shots/index-mobile-light-new.png"><img loading="lazy" src="uat/shots/index-mobile-light-new.png" alt="新 index-mobile-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / desktop / dark</figcaption><a href="uat/shots/index-desktop-dark-old.png"><img loading="lazy" src="uat/shots/index-desktop-dark-old.png" alt="旧 index-desktop-dark"></a></figure><figure><figcaption>新 / desktop / dark　差分 0.0808%　<a href="uat/diff/index-desktop-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/index-desktop-dark-new.png"><img loading="lazy" src="uat/shots/index-desktop-dark-new.png" alt="新 index-desktop-dark"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / dark</figcaption><a href="uat/shots/index-mobile-dark-old.png"><img loading="lazy" src="uat/shots/index-mobile-dark-old.png" alt="旧 index-mobile-dark"></a></figure><figure><figcaption>新 / mobile / dark　差分 0.1486%　<a href="uat/diff/index-mobile-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/index-mobile-dark-new.png"><img loading="lazy" src="uat/shots/index-mobile-dark-new.png" alt="新 index-mobile-dark"></a></figure></div>
+<h3>銘柄詳細 /v3/corporate?code=9001</h3>
+<div class="pair"><figure><figcaption>旧 / desktop / light</figcaption><a href="uat/shots/corporate-desktop-light-old.png"><img loading="lazy" src="uat/shots/corporate-desktop-light-old.png" alt="旧 corporate-desktop-light"></a></figure><figure><figcaption>新 / desktop / light　差分 0.0205%　<a href="uat/diff/corporate-desktop-light-diff.png">差分画像</a></figcaption><a href="uat/shots/corporate-desktop-light-new.png"><img loading="lazy" src="uat/shots/corporate-desktop-light-new.png" alt="新 corporate-desktop-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / light</figcaption><a href="uat/shots/corporate-mobile-light-old.png"><img loading="lazy" src="uat/shots/corporate-mobile-light-old.png" alt="旧 corporate-mobile-light"></a></figure><figure><figcaption>新 / mobile / light　差分 0.0276%　<a href="uat/diff/corporate-mobile-light-diff.png">差分画像</a></figcaption><a href="uat/shots/corporate-mobile-light-new.png"><img loading="lazy" src="uat/shots/corporate-mobile-light-new.png" alt="新 corporate-mobile-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / desktop / dark</figcaption><a href="uat/shots/corporate-desktop-dark-old.png"><img loading="lazy" src="uat/shots/corporate-desktop-dark-old.png" alt="旧 corporate-desktop-dark"></a></figure><figure><figcaption>新 / desktop / dark　差分 0.0173%　<a href="uat/diff/corporate-desktop-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/corporate-desktop-dark-new.png"><img loading="lazy" src="uat/shots/corporate-desktop-dark-new.png" alt="新 corporate-desktop-dark"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / dark</figcaption><a href="uat/shots/corporate-mobile-dark-old.png"><img loading="lazy" src="uat/shots/corporate-mobile-dark-old.png" alt="旧 corporate-mobile-dark"></a></figure><figure><figcaption>新 / mobile / dark　差分 0.0158%　<a href="uat/diff/corporate-mobile-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/corporate-mobile-dark-new.png"><img loading="lazy" src="uat/shots/corporate-mobile-dark-new.png" alt="新 corporate-mobile-dark"></a></figure></div>
+<h3>EDINET 一覧 /v3/edinet-list</h3>
+<div class="pair"><figure><figcaption>旧 / desktop / light</figcaption><a href="uat/shots/edinet-list-desktop-light-old.png"><img loading="lazy" src="uat/shots/edinet-list-desktop-light-old.png" alt="旧 edinet-list-desktop-light"></a></figure><figure><figcaption>新 / desktop / light　差分 0.0718%　<a href="uat/diff/edinet-list-desktop-light-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-desktop-light-new.png"><img loading="lazy" src="uat/shots/edinet-list-desktop-light-new.png" alt="新 edinet-list-desktop-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / light</figcaption><a href="uat/shots/edinet-list-mobile-light-old.png"><img loading="lazy" src="uat/shots/edinet-list-mobile-light-old.png" alt="旧 edinet-list-mobile-light"></a></figure><figure><figcaption>新 / mobile / light　差分 0.1662%　<a href="uat/diff/edinet-list-mobile-light-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-mobile-light-new.png"><img loading="lazy" src="uat/shots/edinet-list-mobile-light-new.png" alt="新 edinet-list-mobile-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / desktop / dark</figcaption><a href="uat/shots/edinet-list-desktop-dark-old.png"><img loading="lazy" src="uat/shots/edinet-list-desktop-dark-old.png" alt="旧 edinet-list-desktop-dark"></a></figure><figure><figcaption>新 / desktop / dark　差分 0.0637%　<a href="uat/diff/edinet-list-desktop-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-desktop-dark-new.png"><img loading="lazy" src="uat/shots/edinet-list-desktop-dark-new.png" alt="新 edinet-list-desktop-dark"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / dark</figcaption><a href="uat/shots/edinet-list-mobile-dark-old.png"><img loading="lazy" src="uat/shots/edinet-list-mobile-dark-old.png" alt="旧 edinet-list-mobile-dark"></a></figure><figure><figcaption>新 / mobile / dark　差分 0.1443%　<a href="uat/diff/edinet-list-mobile-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-mobile-dark-new.png"><img loading="lazy" src="uat/shots/edinet-list-mobile-dark-new.png" alt="新 edinet-list-mobile-dark"></a></figure></div>
+<h3>EDINET 詳細 /v3/edinet-list-detail?submitDate=2026-03-25</h3>
+<div class="pair"><figure><figcaption>旧 / desktop / light</figcaption><a href="uat/shots/edinet-list-detail-desktop-light-old.png"><img loading="lazy" src="uat/shots/edinet-list-detail-desktop-light-old.png" alt="旧 edinet-list-detail-desktop-light"></a></figure><figure><figcaption>新 / desktop / light　差分 0.0413%　<a href="uat/diff/edinet-list-detail-desktop-light-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-detail-desktop-light-new.png"><img loading="lazy" src="uat/shots/edinet-list-detail-desktop-light-new.png" alt="新 edinet-list-detail-desktop-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / light</figcaption><a href="uat/shots/edinet-list-detail-mobile-light-old.png"><img loading="lazy" src="uat/shots/edinet-list-detail-mobile-light-old.png" alt="旧 edinet-list-detail-mobile-light"></a></figure><figure><figcaption>新 / mobile / light　差分 0.0475%　<a href="uat/diff/edinet-list-detail-mobile-light-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-detail-mobile-light-new.png"><img loading="lazy" src="uat/shots/edinet-list-detail-mobile-light-new.png" alt="新 edinet-list-detail-mobile-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / desktop / dark</figcaption><a href="uat/shots/edinet-list-detail-desktop-dark-old.png"><img loading="lazy" src="uat/shots/edinet-list-detail-desktop-dark-old.png" alt="旧 edinet-list-detail-desktop-dark"></a></figure><figure><figcaption>新 / desktop / dark　差分 0.0353%　<a href="uat/diff/edinet-list-detail-desktop-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-detail-desktop-dark-new.png"><img loading="lazy" src="uat/shots/edinet-list-detail-desktop-dark-new.png" alt="新 edinet-list-detail-desktop-dark"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / dark</figcaption><a href="uat/shots/edinet-list-detail-mobile-dark-old.png"><img loading="lazy" src="uat/shots/edinet-list-detail-mobile-dark-old.png" alt="旧 edinet-list-detail-mobile-dark"></a></figure><figure><figcaption>新 / mobile / dark　差分 0.0385%　<a href="uat/diff/edinet-list-detail-mobile-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/edinet-list-detail-mobile-dark-new.png"><img loading="lazy" src="uat/shots/edinet-list-detail-mobile-dark-new.png" alt="新 edinet-list-detail-mobile-dark"></a></figure></div>
+<h3>分析 /v3/analysis</h3>
+<div class="pair"><figure><figcaption>旧 / desktop / light</figcaption><a href="uat/shots/analysis-desktop-light-old.png"><img loading="lazy" src="uat/shots/analysis-desktop-light-old.png" alt="旧 analysis-desktop-light"></a></figure><figure><figcaption>新 / desktop / light　差分 0.0532%　<a href="uat/diff/analysis-desktop-light-diff.png">差分画像</a></figcaption><a href="uat/shots/analysis-desktop-light-new.png"><img loading="lazy" src="uat/shots/analysis-desktop-light-new.png" alt="新 analysis-desktop-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / light</figcaption><a href="uat/shots/analysis-mobile-light-old.png"><img loading="lazy" src="uat/shots/analysis-mobile-light-old.png" alt="旧 analysis-mobile-light"></a></figure><figure><figcaption>新 / mobile / light　差分 0.0945%　<a href="uat/diff/analysis-mobile-light-diff.png">差分画像</a></figcaption><a href="uat/shots/analysis-mobile-light-new.png"><img loading="lazy" src="uat/shots/analysis-mobile-light-new.png" alt="新 analysis-mobile-light"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / desktop / dark</figcaption><a href="uat/shots/analysis-desktop-dark-old.png"><img loading="lazy" src="uat/shots/analysis-desktop-dark-old.png" alt="旧 analysis-desktop-dark"></a></figure><figure><figcaption>新 / desktop / dark　差分 0.0456%　<a href="uat/diff/analysis-desktop-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/analysis-desktop-dark-new.png"><img loading="lazy" src="uat/shots/analysis-desktop-dark-new.png" alt="新 analysis-desktop-dark"></a></figure></div>
+<div class="pair"><figure><figcaption>旧 / mobile / dark</figcaption><a href="uat/shots/analysis-mobile-dark-old.png"><img loading="lazy" src="uat/shots/analysis-mobile-dark-old.png" alt="旧 analysis-mobile-dark"></a></figure><figure><figcaption>新 / mobile / dark　差分 0.0767%　<a href="uat/diff/analysis-mobile-dark-diff.png">差分画像</a></figcaption><a href="uat/shots/analysis-mobile-dark-new.png"><img loading="lazy" src="uat/shots/analysis-mobile-dark-new.png" alt="新 analysis-mobile-dark"></a></figure></div>
+<h3>差の一覧</h3><ul><li>lucide のアイコン図形の改訂（1.x）：サイドバー、タブ、ボタン、ハートや星などで全画面に出る。既知で承認済み。</li><li>「会社リスト更新日」「更新時刻」の表示：実行時刻の差。</li><li>CSS の改名（例：<code>backdrop-blur</code> → <code>backdrop-blur-sm</code>）：Tailwind 4 の改名で、見た目は同じ。</li><li>上記以外の差は、目視した範囲では見つからなかった。ただし 20 組のうち目視したのは 3 枚の差分画像のみ。残りは差分比率（最大 0.17%）による判断。</li></ul>
+<h2 id="ops">5. 操作のエビデンス</h2>
+<p>新旧とも、各版を単独で起動し直して（クリーンな状態で）同じ操作を実行した結果です。スクリーンショットは新の操作後の画面で、旧の画面は各リンクにあります。新旧のスクリーンショットの差分は 0.04〜0.25%（アイコン図形の違い）。コンソールエラー・CSP 違反・失敗した通信は新 0 件／旧 0 件。</p>
+<div class="tw"><table><tr><th>ID</th><th>操作</th><th>新の観測</th><th>旧との比較</th><th>判定</th></tr>
+<tr><td>A-tab-中間</td><td>タブ切替 中間</td><td>URL=/fundanalyzer/v3/index?target=quart&amp;q=&amp;sort=submitDate,desc | 1 件中 1 - 1 件目 | 表変化=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>A-tab-すべて</td><td>タブ切替 すべて</td><td>URL=/fundanalyzer/v3/index?target=all&amp;q=&amp;sort=submitDate,desc | 12 件中 1 - 12 件目 | 表変化=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>A-tab-お気に入り</td><td>タブ切替 お気に入り</td><td>URL=/fundanalyzer/v3/index?target=favorite&amp;q=&amp;sort=submitDate,desc | 1 件中 1 - 1 件目 | 表変化=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>A-tab-注目</td><td>タブ切替 注目</td><td>URL=/fundanalyzer/v3/index?target=star&amp;q=&amp;sort=submitDate,desc |  | 表変化=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>A-tab-メイン</td><td>タブ切替 メイン</td><td>URL=/fundanalyzer/v3/index?q=&amp;sort=submitDate,desc | 8 件中 1 - 8 件目 | 表変化=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>B-sort</td><td>ソート(割安比率ヘッダ)</td><td>URL1=/fundanalyzer/v3/index/table?target=&amp;q=&amp;sort=discountRate,asc&amp;size=25&amp;page=0 URL2=/fundanalyzer/v3/index/table?target=&amp;q=&amp;sort=discountRate,desc&amp;size=25&amp;page=0</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>C-size</td><td>表示件数 10件へ変更</td><td>/fundanalyzer/v3/index/table?target=&amp;sort=discountRate,desc&amp;page=0&amp;size=10&amp;q=</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>C-page</td><td>ページング(size=5で次へ/前へ)</td><td>next-&gt;/fundanalyzer/v3/index/table?target=&amp;q=&amp;sort=submitDate,desc&amp;size=5&amp;page=1 8 件中 6 - 8 件目 / 前へ-&gt;/fundanalyzer/v3/index/table?target=&amp;q=&amp;sort=submitDate,desc&amp;size=5&amp;page=0</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>D-search</td><td>検索(9001)</td><td>1 件中 1 - 1 件目 URL=/fundanalyzer/v3/index/table?target=&amp;sort=submitDate,desc&amp;page=0&amp;q=9001&amp;size=25</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>E-fav</td><td>お気に入りトグル(9001)</td><td>お気に入りに登録 -&gt; お気に入りから外す -&gt; (復元) お気に入りに登録</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>E-star</td><td>注目トグル(9001)</td><td>注目に登録 -&gt; 注目から外す -&gt; (復元) 注目に登録</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>F-sidebar</td><td>サイドバー開閉(desktop)</td><td>localStorage=true margin-left=64px(閉) 再読込後=64px</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>G-dark</td><td>ダークモード切替と保持</td><td>dark: false-&gt;true 再読込後=true 戻す=false body背景=rgb(15, 23, 42)</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>H-chart</td><td>銘柄詳細 Chart.js描画</td><td>[&quot;summaryChart:描画&quot;,&quot;analysisChartAll:描画&quot;,&quot;stockChart30:描画&quot;,&quot;stockChart90:描画(非表示)&quot;,&quot;stockChart180:描画(非表示)&quot;,&quot;stockChart365:描画(非表示)&quot;,&quot;stockChartAll:描画(非表示)&quot;,&quot;forecastStockChart180:描画&quot;,&quot;forecastStockChart365:描画(非表示)&quo</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>H-tooltip</td><td>Chartツールチップ(hover)</td><td>{&quot;op&quot;:1,&quot;title&quot;:[&quot;2025-03-31&quot;],&quot;body&quot;:[&quot;企業価値: 3,000&quot;]}</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>H-subtab</td><td>株価チャートの期間切替(3ヶ月)</td><td>stockChart90 表示=true</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>I-analysis-tabs</td><td>分析タブ(バックテスト・分布)</td><td>backtest文字数=660 distribution文字数=190</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>I-rank</td><td>ランキング行の選択</td><td>locator.innerText: Timeout 30000ms exceeded.</td><td>同じ</td><td><span class="b NOTE">注記あり</span></td></tr>
+<tr><td>J-edinet</td><td>EDINET一覧: 検索・詳細遷移</td><td>1 件中 1 - 1 件目 URL=/fundanalyzer/v3/edinet-list/table?target=&amp;sort=submitDate,desc&amp;page=0&amp;q=2026-03-25</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>J-detail</td><td>EDINET詳細の表示</td><td>/fundanalyzer/v3/edinet-list-detail?submitDate=2026-03-25</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>K-mobile-menu</td><td>モバイルメニュー(ハンバーガー)</td><td>遷移先=/fundanalyzer/v3/analysis</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>K-mobile-nav</td><td>モバイル下部ナビ/銘柄前後ナビ</td><td>前後ナビ=[&quot;\n            \n            9004\n        &quot;,&quot;\n            9002\n            \n        &quot;,&quot;9004&quot;,&quot;9002&quot;]</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+<tr><td>K-mobile-action</td><td>モバイルのアクションメニュー(⋮)</td><td>ok</td><td>同じ</td><td><span class="b OK">合格</span></td></tr>
+</table></div>
+<p class="warn">I-rank は既定の seed でランキングが空のため、既定インスタンスでは行を選べませんでした（新旧同じ）。選択の確認は別インスタンスで行いました（U3-9）。</p>
+<h3>スクリーンショット</h3>
+<div class="grid3"><figure><a href="uat/ops/c-new-A00-index.png"><img loading="lazy" src="uat/ops/c-new-A00-index.png" alt="会社一覧（初期）"></a><figcaption>会社一覧（初期）（新）　旧との差 0.111% <a href="uat/ops/c-old-A00-index.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-A-tab-お気に入り.png"><img loading="lazy" src="uat/ops/c-new-A-tab-お気に入り.png" alt="タブ：お気に入り"></a><figcaption>タブ：お気に入り（新）　旧との差 0.097% <a href="uat/ops/c-old-A-tab-お気に入り.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-B-sort1.png"><img loading="lazy" src="uat/ops/c-new-B-sort1.png" alt="ソート（昇順）"></a><figcaption>ソート（昇順）（新）　旧との差 0.114% <a href="uat/ops/c-old-B-sort1.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-C-page1.png"><img loading="lazy" src="uat/ops/c-new-C-page1.png" alt="ページング（2 ページ目）"></a><figcaption>ページング（2 ページ目）（新）　旧との差 0.109% <a href="uat/ops/c-old-C-page1.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-D-search.png"><img loading="lazy" src="uat/ops/c-new-D-search.png" alt="検索 9001"></a><figcaption>検索 9001（新）　旧との差 0.099% <a href="uat/ops/c-old-D-search.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-E-fav-before.png"><img loading="lazy" src="uat/ops/c-new-E-fav-before.png" alt="お気に入り 操作前"></a><figcaption>お気に入り 操作前（新）　旧との差 0.099% <a href="uat/ops/c-old-E-fav-before.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-E-fav-after.png"><img loading="lazy" src="uat/ops/c-new-E-fav-after.png" alt="お気に入り 操作後"></a><figcaption>お気に入り 操作後（新）　旧との差 0.097% <a href="uat/ops/c-old-E-fav-after.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-E-star-before.png"><img loading="lazy" src="uat/ops/c-new-E-star-before.png" alt="注目 操作前"></a><figcaption>注目 操作前（新）　旧との差 0.101% <a href="uat/ops/c-old-E-star-before.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-E-star-after.png"><img loading="lazy" src="uat/ops/c-new-E-star-after.png" alt="注目 操作後"></a><figcaption>注目 操作後（新）　旧との差 0.098% <a href="uat/ops/c-old-E-star-after.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-F-sidebar-open.png"><img loading="lazy" src="uat/ops/c-new-F-sidebar-open.png" alt="サイドバー 開"></a><figcaption>サイドバー 開（新）　旧との差 0.113% <a href="uat/ops/c-old-F-sidebar-open.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-F-sidebar-closed.png"><img loading="lazy" src="uat/ops/c-new-F-sidebar-closed.png" alt="サイドバー 閉"></a><figcaption>サイドバー 閉（新）　旧との差 0.111% <a href="uat/ops/c-old-F-sidebar-closed.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-G-dark-before.png"><img loading="lazy" src="uat/ops/c-new-G-dark-before.png" alt="ダーク 前"></a><figcaption>ダーク 前（新）　旧との差 0.111% <a href="uat/ops/c-old-G-dark-before.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-G-dark-after.png"><img loading="lazy" src="uat/ops/c-new-G-dark-after.png" alt="ダーク 後"></a><figcaption>ダーク 後（新）　旧との差 0.107% <a href="uat/ops/c-old-G-dark-after.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-G-dark-reloaded.png"><img loading="lazy" src="uat/ops/c-new-G-dark-reloaded.png" alt="ダーク 再読込後"></a><figcaption>ダーク 再読込後（新）　旧との差 0.107% <a href="uat/ops/c-old-G-dark-reloaded.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-H-corporate-top.png"><img loading="lazy" src="uat/ops/c-new-H-corporate-top.png" alt="銘柄詳細"></a><figcaption>銘柄詳細（新）　旧との差 0.067% <a href="uat/ops/c-old-H-corporate-top.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-H-tooltip.png"><img loading="lazy" src="uat/ops/c-new-H-tooltip.png" alt="Chart ツールチップ"></a><figcaption>Chart ツールチップ（新）　旧との差 0.067% <a href="uat/ops/c-old-H-tooltip.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-H-subtab.png"><img loading="lazy" src="uat/ops/c-new-H-subtab.png" alt="株価 3ヶ月"></a><figcaption>株価 3ヶ月（新）　旧との差 0.042% <a href="uat/ops/c-old-H-subtab.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-I-trend.png"><img loading="lazy" src="uat/ops/c-new-I-trend.png" alt="分析：個別推移"></a><figcaption>分析：個別推移（新）　旧との差 0.053% <a href="uat/ops/c-old-I-trend.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-I-backtest.png"><img loading="lazy" src="uat/ops/c-new-I-backtest.png" alt="分析：バックテスト"></a><figcaption>分析：バックテスト（新）　旧との差 0.053% <a href="uat/ops/c-old-I-backtest.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-I-distribution.png"><img loading="lazy" src="uat/ops/c-new-I-distribution.png" alt="分析：分布"></a><figcaption>分析：分布（新）　旧との差 0.054% <a href="uat/ops/c-old-I-distribution.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-J-edinet.png"><img loading="lazy" src="uat/ops/c-new-J-edinet.png" alt="EDINET 一覧"></a><figcaption>EDINET 一覧（新）　旧との差 0.072% <a href="uat/ops/c-old-J-edinet.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-J-edinet-search.png"><img loading="lazy" src="uat/ops/c-new-J-edinet-search.png" alt="EDINET 検索"></a><figcaption>EDINET 検索（新）　旧との差 0.072% <a href="uat/ops/c-old-J-edinet-search.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-J-detail.png"><img loading="lazy" src="uat/ops/c-new-J-detail.png" alt="EDINET 詳細"></a><figcaption>EDINET 詳細（新）　旧との差 0.053% <a href="uat/ops/c-old-J-detail.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-K-menu-closed.png"><img loading="lazy" src="uat/ops/c-new-K-menu-closed.png" alt="モバイル 閉"></a><figcaption>モバイル 閉（新）　旧との差 0.245% <a href="uat/ops/c-old-K-menu-closed.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-K-menu-open.png"><img loading="lazy" src="uat/ops/c-new-K-menu-open.png" alt="モバイル メニュー"></a><figcaption>モバイル メニュー（新）　旧との差 0.144% <a href="uat/ops/c-old-K-menu-open.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-K-corp-nav.png"><img loading="lazy" src="uat/ops/c-new-K-corp-nav.png" alt="モバイル 前後ナビ"></a><figcaption>モバイル 前後ナビ（新）　旧との差 0.044% <a href="uat/ops/c-old-K-corp-nav.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/c-new-K-corp-actions.png"><img loading="lazy" src="uat/ops/c-new-K-corp-actions.png" alt="モバイル アクション"></a><figcaption>モバイル アクション（新）　旧との差 0.098% <a href="uat/ops/c-old-K-corp-actions.png">旧画像</a></figcaption></figure><figure><a href="uat/ops/newr-I-rank.png"><img loading="lazy" src="uat/ops/newr-I-rank.png" alt="rank"></a><figcaption>分析：ランキング行の選択（新。除外日数を拡大したインスタンス）　<a href="uat/ops/oldr-I-rank.png">旧</a></figcaption></figure></div>
+<h2 id="stages">6. 各段階で確かめ済みの事項（記録による）</h2>
+<p class="warn">この章は <code>docs/notes/T20261127-modernize-stack-attachments/stage*.md</code> の引用です。本試験では再実行していません。詳細と生ログは各ファイルを参照してください。</p>
+<div class="tw"><table>
+<tr><th>観点</th><th>記録された内容</th><th>出典</th></tr>
+<tr><td>MariaDB 10.7.3 の互換（初回・更新前の検証）</td><td>使い捨ての <code>mariadb:10.7.3</code>（Docker）で dev プロファイルを実起動。空の DB から V0.1.0 を実行すると外部キーの型不一致で失敗する（既存の V0.1.0 の定義の問題。本番は baseline-version 0.1.0 で V0.1.0 を実行しないため影響なし）。Flyway は DB を「MySQL 5.5」と判定し、警告は無い。起動後に DOMA エラー・SQL 例外は 0 件。</td><td><a href="stage2.md">stage2.md</a></td></tr>
+<tr><td>MariaDB 10.7.3 の互換（本検証）と往復検証</td><td>旧 jar（v2.5.22、Java 17 / Boot 3.1.0）→ 新 jar（Java 25 / Boot 4.1.3）→ 旧 jar の順に同じ DB を使い回し、3 回とも起動成功。マイグレーションの追加適用なし、履歴表 28 行のまま、チェックサム一致。新 jar が書き込んだ DB でも旧 jar が起動できる（ロールバックの前提）。Flyway 9.16.3 → 12.4.0、Connector/J 8.0.33 → 26.10.0、Doma 2.53.2 → 3.15.0。</td><td><a href="stage5.md">stage5.md</a>（ログ: <a href="stage5-mariadb-new.log">new</a>・<a href="stage5-mariadb-old-before.log">old 前</a>・<a href="stage5-mariadb-old-after.log">old 後</a>）</td></tr>
+<tr><td>リダイレクト非追従</td><td>EDINET の list・acquisition・コード一覧で 301/302/303/307/308 のすべてで追従せず失敗（15 件）。例外・ヘッダ・本文に API キー入りの Location が残らない。専用テストを壊す変更実験で 19 件が落ちることを確認済み。</td><td><a href="stage4.md">stage4.md</a></td></tr>
+<tr><td>タイムアウト</td><td>RestClient の HTTP 実装を、読み取りタイムアウトの意味（無通信時間）を従来の OkHttp と揃えるため、設計の JDK HttpClient ではなく Apache HttpClient 5 にした。本文を細切れに返す応答で全体時間で打ち切られないことをテストで確認。</td><td><a href="stage4.md">stage4.md</a></td></tr>
+<tr><td>Resilience4j の失敗判定</td><td>移行前（RestTemplate）と後（RestClient）で、例外の型・サーキットブレーカーの失敗記録・試行回数が同じ期待値のまま通る（EDINET 31 件、jsoup 13 件）。</td><td><a href="stage4.md">stage4.md</a></td></tr>
+<tr><td>同時実行の実測（仮想スレッド）</td><td><code>@Async</code> が仮想スレッドで動く。上限 50 で 120 件投入しても最大 50 並行、上限 3 では最大 3 かつ全件完了。スケジューラは直列。100・200 並列のリクエストで成功率 100%、<code>Connection is not available</code> は 0 件。置換前は <code>@Async</code> が上限なしの非仮想スレッドで動いており、上限 50 は新たに課した制限。</td><td><a href="stage6.md">stage6.md</a></td></tr>
+<tr><td>record 化</td><td>Doma エンティティ以外の 9 型を record 化。17 画面中 16 件が前後で完全一致、1 件は <code>Map.of</code> の順序差。Optional を返す getter は維持。</td><td><a href="stage7.md">stage7.md</a></td></tr>
+<tr><td>フロントエンド</td><td>Node 26.13.1、Tailwind 4.3.5、lucide 1.82.0 ほか。基準画像 20 枚の差分比率は更新前に 0.0000%。許容値を 2% から 0.1% に厳しくした。</td><td><a href="stage8.md">stage8.md</a>、<a href="stage8-baseline.md">stage8-baseline.md</a></td></tr>
+<tr><td>最終状態（段階 9）</td><td>通常テスト 1090 件成功、回帰テスト 36 件成功、<code>npm audit</code> 脆弱性 0 件。PMD 2111 / CPD 47 / SpotBugs 177 / Checkstyle 違反 4144（実行完了）。</td><td><a href="stage9.md">stage9.md</a></td></tr>
+<tr><td>未実施として記録されたもの</td><td>prod プロファイルの実起動（MariaDB が要る）、外部サイトへ出る操作（スクレイピング・EDINET・株価）の MariaDB での実行、<code>jdbc:mariadb://</code> ドライバ構成。</td><td><a href="stage2.md">stage2.md</a>、<a href="stage5.md">stage5.md</a></td></tr>
+</table></div>
+<h2 id="issues">7. 見つけた問題・既知の差・未実施の範囲</h2>
+<h3>7.1 試験中に起きた問題（隠さず記載）</h3>
+<div class="tw"><table>
+<tr><th>ID</th><th>内容</th><th>影響と扱い</th></tr>
+<tr><td>P-1</td><td><b>試験の手順ミスで、外部へ出る操作を 1 回実行した。</b>最初の操作スクリプトが、銘柄詳細（9001）の「株価取得」ボタンを、ツールチップ確認用の「株価」の期間ボタンと取り違えて押した。新版（8889）のログに <code>POST /v1/import/stock/code</code> が 21:05:40 に始まり 27.0 秒で終わった記録がある。株価サイトへの実リクエストが出たと判断する（ログには通信先の記録が無く、所要時間と、直後に新版の 9001 の株価グラフの点数が、旧の 6 点に対し 27 点に増えたことからの推定）。</td><td>変更されたのは新版の H2 インメモリ DB のみ（再起動で消える）。該当インスタンスは止め、その後のエビデンス（5 章の操作、資源、管理操作を除く）は、各版を新しく起動し直して取り直したもの。20 組（40 枚）の画面比較と管理操作はこの操作より前（ログ時刻で確認）。取り直し前の操作結果で新旧に差が出た唯一の箇所（株価 3ヶ月のグラフが新だけ点を持つ）は、この取り込みが原因で、取り直しで消えた。スクリプトは修正済み（期間ボタンは「3ヶ月」を名前で指定）。外部サイト側への影響は 1 銘柄の取得 1 回分。</td></tr>
+<tr><td>P-2</td><td><code>/actuator/info</code> の <code>git</code> 欄が、本ブランチの HEAD（<code>12371716</code>、<code>feature/modernize-stack</code>）ではなく <code>develop</code>／<code>f93cada</code> を指す。</td><td><b>原因：新版 jar 自体の <code>git.properties</code> の内容</b>（jar を展開して <code>git.branch=develop</code>、<code>git.commit.id.abbrev=f93cada</code> を確認）。作業ツリーが git worktree で、新しい git-commit-id プラグイン（10.0.1）が、worktree の HEAD ではなく、元のリポジトリ（<code>develop</code> をチェックアウト中）の HEAD を読んだと推定される（<code>git rev-parse</code> では worktree は <code>feature/modernize-stack</code>）。旧版の jar は取り出したコピーに <code>.git</code> が無く、ビルド時に <code>-Dmaven.gitcommitid.skip=true</code> を付けたため、<code>info</code> に <code>git</code> 欄自体が無い（「旧版の表示」ではない）。通常の clone でのビルド（CI・本番）では起きない見込みだが、本試験では clone でのビルドを確認していない。</td></tr>
+<tr><td>P-3</td><td>既定の dev seed では、分析画面のランキングが空で、行の選択を既定インスタンスで確かめられない。</td><td>新旧とも同じ（seed の対象日が 2026-04-30 で、除外期間 90 日に掛かる。<code>stage8-baseline.md</code> にも記載）。除外日数を拡大した別インスタンスで確認した（U3-9）。seed の日付は 2027-01 中旬以降に一覧の絞り込みからも外れるため、それ以降は画面確認が成り立たなくなる（設計書 3.6 の注記どおり）。</td></tr>
+<tr><td>P-4</td><td>作業ツリーに、本試験が作っていない未コミットの変更がある（<code>CLAUDE.md</code>、<code>docs/adr/ADR-002-stack-modernization.md</code>）。</td><td>本試験は <code>src</code>・設定・テストを変更していない。この 2 ファイルは触っていない。報告書とスクリーンショット（<code>docs/notes/T20261127-modernize-stack-attachments/</code> 配下）を追加したのみ。コミットはしていない。</td></tr>
+</table></div>
+<h3>7.2 新旧の既知の差（不具合ではないもの）</h3>
+<ul>
+<li>lucide のアイコン図形の改訂（承認済み）。時刻表示の差。Tailwind 4 の CSS 改名（<code>backdrop-blur</code> → <code>backdrop-blur-sm</code>）。</li>
+<li>スレッド：新は仮想スレッド（<code>tomcat-handler-N</code>、<code>task-N</code>）、旧は通常スレッド。旧の起動後ログにあった INFO「More than one TaskExecutor bean found ... none is named 'taskExecutor'」は、新のログには出ない（旧 1 件、新 0 件）。</li>
+<li>Flyway の警告：新は H2 2.4.240 が Flyway の検証済み版より新しいという WARN 2 件（H2 は dev・test のみで、本番は MariaDB）。</li>
+<li>起動時間とメモリは新の方がやや小さい値だが、各 1 回の計測であり、差は誤差の範囲を出ない可能性がある。macOS の <code>ps</code> の RSS は圧縮メモリの影響で大きく揺れるため（同一プロセスで 108MB と 394MB が出た）、比較には <code>footprint</code> の物理使用量を使った。</li>
+</ul>
+<h3>7.3 新旧に共通する既存の挙動（本更新の対象外。参考）</h3>
+<ul>
+<li>存在しない証券コード（<code>code=0000</code>）や不正な提出日が、404/400 ではなく 500 になる。エラー画面に内部情報は出ない。</li>
+<li>ソート・件数・ページング・検索の後、ブラウザの URL が部分更新用の <code>/v3/index/table?...</code> に変わる（<code>hx-push-url</code> の既存の挙動）。再読み込みすると部分表示だけになる可能性がある（再読み込みは未確認）。</li>
+<li>seed に再計算の入力が無いため、一括再計算は <code>failed=15</code> で終わる。</li>
+</ul>
+<h3>7.4 未実施の範囲（ローカルでは確かめられない、または方針により実施しなかったもの）</h3>
+<ul>
+<li>本番プロファイル（MariaDB 接続、スケジューラ、prod の <code>/actuator/env</code> 非公開、Secure Cookie、HSTS）。MariaDB 10.7.3 の検証は記録（stage2・5）による引用のみで、本試験では再実行していない（Docker を使っていない）。</li>
+<li>Windows 上の動作（サービス起動、<code>start.bat</code>、CP932＋CRLF、パス）。本試験は macOS。</li>
+<li>実際の EDINET・株価サイトとの通信（方針により実施しない。P-1 の 1 回を除く）。外部通信を伴う操作（書類取得、スクレイピング、評価、分析、株価取り込み）の画面からの実行。</li>
+<li>本番サーバ（空きメモリ約 2.6GB）でのビルド・起動・メモリ使用量。ローカルは 16GB の Mac で、prod 設定の JVM 引数での計測は無い。</li>
+<li>日付ピッカー（画面に存在しない）。</li>
+<li>長時間運転、負荷試験（仮想スレッドの同時実行は記録による）。</li>
+<li>ブラウザは Chromium のみ（Safari・Firefox は未確認）。</li>
+<li>clone した作業ディレクトリでのビルド（P-2 の確認）。</li>
+</ul>
+<h2 id="repro">8. 再現手順</h2>
+<p>リポジトリのルートで実行します。<code>JAVA_HOME</code> は実行ごとに切り替えます。</p>
+<pre>
+# 新（Java 25）
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
+./mvnw -B clean package -DskipTests
+$JAVA_HOME/bin/java -jar target/fundanalyzer-2.5.23-SNAPSHOT.jar --spring.profiles.active=dev
+
+# 旧（Java 17）：起点コミットを別ディレクトリへ取り出してビルド
+mkdir -p /tmp/old &amp;&amp; git archive f93cadaf | tar -x -C /tmp/old &amp;&amp; cd /tmp/old
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+./mvnw -B clean package -DskipTests -Dmaven.gitcommitid.skip=true
+$JAVA_HOME/bin/java -jar target/fundanalyzer-2.5.23-SNAPSHOT.jar --spring.profiles.active=dev \
+  --server.port=8891 --management.server.port=8991
+
+# 起動・ヘッダー・管理操作（外部へ出ないもの）
+curl -s localhost:8989/actuator/health ; curl -s -o /dev/null -w '%{http_code}\n' localhost:8989/actuator/env
+curl -s -D - -o /dev/null localhost:8889/fundanalyzer/v3/index
+curl -s -i -X POST localhost:8889/fundanalyzer/v1/admin/analysis/recalculate        # トークン無し: 403
+curl -s -c jar -o idx.html localhost:8889/fundanalyzer/v3/index                    # <meta name="_csrf"> のトークンを取る
+curl -s -b jar -X POST -H "X-CSRF-TOKEN: $TOKEN" localhost:8889/fundanalyzer/v1/admin/analysis/recalculate
+
+# 仮想スレッドの確認（JFR）
+jcmd &lt;pid&gt; JFR.start name=vt settings=profile jdk.VirtualThreadStart#enabled=true filename=/tmp/vt.jfr duration=60s
+jfr print --events jdk.VirtualThreadStart /tmp/vt.jfr
+
+# メモリ
+footprint -p &lt;pid&gt; | grep phys_footprint ; jcmd &lt;pid&gt; GC.heap_info
+
+# 自動テスト（アプリを止めてから）
+./mvnw -B clean test -DexcludedGroups=playwright
+./mvnw -B test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=
+</pre>
+<p>画面操作は Playwright（Node 版 <code>playwright-core</code>）のスクリプトで行いました（desktop 1280x800・mobile 390x844、ダークは <code>localStorage['fundanalyzer.dark-mode']='true'</code> を読み込み前に設定）。ブラウザのコンソールエラー、<code>securitypolicyviolation</code> イベント、失敗した通信・HTTP 400 以上の応答を各ページで収集しました。スクリプト自体は報告書に同梱していません。</p>
+<p>注意：<code>/v1/import/stock/*</code>・<code>/v1/scrape/*</code>・<code>/v2/evaluate</code> などは外部サイトへ実リクエストを出します。画面の「株価取得」「評価する」ボタンも同様です。</p>
+</main>
+</body>
+</html>

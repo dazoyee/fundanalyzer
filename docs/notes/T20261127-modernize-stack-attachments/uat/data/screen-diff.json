@@ -1,0 +1,282 @@
+[
+ {
+  "name": "analysis-desktop-dark",
+  "size": [
+   1280,
+   800
+  ],
+  "pct": 0.0456,
+  "bbox": [
+   17,
+   21,
+   542,
+   242
+  ]
+ },
+ {
+  "name": "analysis-desktop-light",
+  "size": [
+   1280,
+   800
+  ],
+  "pct": 0.0532,
+  "bbox": [
+   17,
+   21,
+   1254,
+   242
+  ]
+ },
+ {
+  "name": "analysis-mobile-dark",
+  "size": [
+   390,
+   969
+  ],
+  "pct": 0.0767,
+  "bbox": [
+   27,
+   24,
+   335,
+   813
+  ]
+ },
+ {
+  "name": "analysis-mobile-light",
+  "size": [
+   390,
+   969
+  ],
+  "pct": 0.0945,
+  "bbox": [
+   27,
+   22,
+   364,
+   813
+  ]
+ },
+ {
+  "name": "corporate-desktop-dark",
+  "size": [
+   1280,
+   2935
+  ],
+  "pct": 0.0173,
+  "bbox": [
+   17,
+   21,
+   1200,
+   2108
+  ]
+ },
+ {
+  "name": "corporate-desktop-light",
+  "size": [
+   1280,
+   2935
+  ],
+  "pct": 0.0205,
+  "bbox": [
+   17,
+   21,
+   1254,
+   2462
+  ]
+ },
+ {
+  "name": "corporate-mobile-dark",
+  "size": [
+   390,
+   1346
+  ],
+  "pct": 0.0158,
+  "bbox": [
+   27,
+   24,
+   315,
+   387
+  ]
+ },
+ {
+  "name": "corporate-mobile-light",
+  "size": [
+   390,
+   1346
+  ],
+  "pct": 0.0276,
+  "bbox": [
+   27,
+   22,
+   364,
+   387
+  ]
+ },
+ {
+  "name": "edinet-list-desktop-dark",
+  "size": [
+   1280,
+   800
+  ],
+  "pct": 0.0637,
+  "bbox": [
+   17,
+   21,
+   574,
+   242
+  ]
+ },
+ {
+  "name": "edinet-list-desktop-light",
+  "size": [
+   1280,
+   800
+  ],
+  "pct": 0.0718,
+  "bbox": [
+   17,
+   21,
+   1254,
+   242
+  ]
+ },
+ {
+  "name": "edinet-list-detail-desktop-dark",
+  "size": [
+   1280,
+   1026
+  ],
+  "pct": 0.0353,
+  "bbox": [
+   17,
+   21,
+   301,
+   242
+  ]
+ },
+ {
+  "name": "edinet-list-detail-desktop-light",
+  "size": [
+   1280,
+   1026
+  ],
+  "pct": 0.0413,
+  "bbox": [
+   17,
+   21,
+   1254,
+   242
+  ]
+ },
+ {
+  "name": "edinet-list-detail-mobile-dark",
+  "size": [
+   390,
+   1912
+  ],
+  "pct": 0.0385,
+  "bbox": [
+   27,
+   24,
+   335,
+   813
+  ]
+ },
+ {
+  "name": "edinet-list-detail-mobile-light",
+  "size": [
+   390,
+   1912
+  ],
+  "pct": 0.0475,
+  "bbox": [
+   27,
+   22,
+   364,
+   813
+  ]
+ },
+ {
+  "name": "edinet-list-mobile-dark",
+  "size": [
+   390,
+   844
+  ],
+  "pct": 0.1443,
+  "bbox": [
+   27,
+   24,
+   335,
+   813
+  ]
+ },
+ {
+  "name": "edinet-list-mobile-light",
+  "size": [
+   390,
+   844
+  ],
+  "pct": 0.1662,
+  "bbox": [
+   27,
+   22,
+   364,
+   813
+  ]
+ },
+ {
+  "name": "index-desktop-dark",
+  "size": [
+   1280,
+   2614
+  ],
+  "pct": 0.0808,
+  "bbox": [
+   17,
+   21,
+   1218,
+   2465
+  ]
+ },
+ {
+  "name": "index-desktop-light",
+  "size": [
+   1280,
+   2614
+  ],
+  "pct": 0.0558,
+  "bbox": [
+   17,
+   21,
+   1254,
+   2332
+  ]
+ },
+ {
+  "name": "index-mobile-dark",
+  "size": [
+   390,
+   4163
+  ],
+  "pct": 0.1486,
+  "bbox": [
+   27,
+   24,
+   337,
+   3938
+  ]
+ },
+ {
+  "name": "index-mobile-light",
+  "size": [
+   390,
+   4163
+  ],
+  "pct": 0.1024,
+  "bbox": [
+   27,
+   22,
+   364,
+   3621
+  ]
+ }
+]

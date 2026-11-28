@@ -9,6 +9,7 @@ import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.impl.routing.SystemDefaultRoutePlanner;
 import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +24,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
+import java.net.ProxySelector;
 import java.util.List;
 
 @Configuration
@@ -32,6 +34,11 @@ public class AppConfig {
     private static final String EDINET = "edinet";
     private static final String EDINET_CODE_LIST = "edinet-codelist";
     private static final String JSOUP = "jsoup";
+
+    /**
+     * 接続先ごとの同時接続数の上限。非同期処理の同時実行数の上限（50）に合わせる。
+     */
+    private static final int MAX_CONNECTIONS = 50;
 
     @Bean("restEdinet")
     public RestClient restClientEdinet(final RestClientProperties properties) {
@@ -93,7 +100,13 @@ public class AppConfig {
         final HttpClientBuilder builder = HttpClients.custom()
                 .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
                         .setDefaultConnectionConfig(connectionConfig)
-                        .build());
+                        .setMaxConnPerRoute(MAX_CONNECTIONS)
+                        .setMaxConnTotal(MAX_CONNECTIONS)
+                        .build())
+                // プロキシは JVM の設定（ProxySelector の既定）に従う
+                .setRoutePlanner(new SystemDefaultRoutePlanner(ProxySelector.getDefault()))
+                // リクエスト間で Cookie を持ち越さない
+                .disableCookieManagement();
         // 再試行は RetryTemplate が担うため、自動再試行は無効にする
         builder.disableAutomaticRetries();
         if (!followRedirects) {
