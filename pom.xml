@@ -17,7 +17,7 @@
     <description>Analyzing stocks from financial statements</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
         <spring-cloud.version>2025.0.3</spring-cloud.version>
 
         <jsoup.version>1.15.4</jsoup.version>
@@ -329,9 +329,26 @@
             </plugin>
 
             <!-- 単体テスト いずれかのテストが失敗するとビルド失敗 -->
+            <!-- Mockito を javaagent として渡すため、依存の jar パスをプロパティ化する -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- @{argLine} は jacoco の prepare-agent が設定する値 -->
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                </configuration>
             </plugin>
 
             <!--  -->

@@ -44,7 +44,7 @@ Boot 3.5.16 の管理版（effective-pom で確認）: Flyway 11.7.2、mysql-con
 |---|---|---|
 | PMD | 2111 | 2111 |
 | CPD | 48 | 48 |
-| SpotBugs | 1 | 1 |
+| SpotBugs | 170 | 170 |
 | Checkstyle | 4593 | 4593 |
 
 ## 補足・未実施
