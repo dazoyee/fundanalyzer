@@ -8,8 +8,10 @@
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-11-29
+
 ### Changed
-- 実行環境を Java 25 へ変更（本番サーバの JDK も Java 25 が必要）
+- 実行環境を Java 25 へ変更。`release/start.bat` は JDK をフルパスで指定する（Windows のサービスは、OS を再起動するまでシステムの PATH の変更を反映しないため）
 - Spring Boot 4.1.3、Doma 3.15.0、Maven 3.9.16 へ更新
 - EDINET・株価サイト向けの HTTP クライアントを RestClient（Apache HttpClient 5）へ変更。タイムアウト値とリダイレクト非追従の挙動は従来どおり
 - 仮想スレッドを有効化。非同期処理の同時実行数を 50 に制限し、スケジューラは直列実行を維持
@@ -21,6 +23,7 @@
 ### Removed
 - Jenkins 用のパイプライン定義とリリーススクリプト
 - 未使用のトレーシング依存（OpenTelemetry / Zipkin）と Spring Cloud の BOM
+- `release/start.bat` と `release/env.example` の Elastic APM エージェントの指定
 - clover によるカバレッジ計測（JaCoCo に一本化）
 
 ### Security
