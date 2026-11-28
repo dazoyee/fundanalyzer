@@ -80,8 +80,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
         log.info(FundanalyzerLogClient.toInteractorLogObject(
                 MessageFormat.format("書類ID[{0}]の分析が正常に終了しました。", inputData.getId()),
-                document.getDocumentId(),
-                document.getEdinetCode(),
+                document.documentId(),
+                document.edinetCode(),
                 Category.ANALYSIS,
                 Process.ANALYSIS,
                 System.currentTimeMillis() - startTime
@@ -146,7 +146,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
     void analyze(final Document document) {
         try {
             final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
-            final Integer industryId = companySpecification.findCompanyByEdinetCode(document.getEdinetCode())
+            final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                     .map(Company::industryId)
                     .orElse(null);
             final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId);
@@ -165,8 +165,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "会社情報または業種別係数が存在しないため、分析をスキップしました。\t書類ID:{0}\tEDINETコード:{1}",
-                                document.getDocumentId(),
-                                document.getEdinetCode()
+                                document.documentId(),
+                                document.edinetCode()
                         ),
                         document,
                         Category.ANALYSIS,
@@ -180,8 +180,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                             "{0}の必要な値がデータベースに存在しないかまたはNULLで登録されているため、分析できませんでした。次の項目を確認してください。" +
                             "\t会社コード:{1}\t書類ID:{2}\t科目名:{3}\t対象年:{4}\n書類パス:{5}",
                             fs.getName(),
-                            companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).map(Company::code).orElse("null"),
-                            document.getDocumentId(),
+                            companySpecification.findCompanyByEdinetCode(document.edinetCode()).map(Company::code).orElse("null"),
+                            document.documentId(),
                             e.getSubjectName().orElse("null"),
                             document.getDocumentPeriod().map(String::valueOf).orElse("null"),
                             document.getFsDocumentPath(fs).orElse("null")
@@ -311,7 +311,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
             try {
                 final Document document = documentSpecification.findDocument(entity.getDocumentId());
                 final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
-                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.getEdinetCode())
+                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                         .map(Company::industryId)
                         .orElse(null);
                 final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId);

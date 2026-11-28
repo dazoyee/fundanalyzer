@@ -5,48 +5,28 @@ import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.Documen
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentTypeCode;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.FinancialStatementEnum;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.QuarterType;
-import lombok.Value;
-
 import java.time.LocalDate;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
-public class Document {
-
-    private final String documentId;
-
-    private final DocumentTypeCode documentTypeCode;
-
-    private final QuarterType quarterType;
-
-    private final String edinetCode;
-
-    private final LocalDate documentPeriod;
-
-    private final LocalDate submitDate;
-
-    private final LocalDate periodStart;
-
-    private final LocalDate periodEnd;
-
-    private final DocumentStatus downloaded;
-
-    private final DocumentStatus decoded;
-
-    private final DocumentStatus scrapedNumberOfShares;
-
-    private final String numberOfSharesDocumentPath;
-
-    private final DocumentStatus scrapedBs;
-
-    private final String bsDocumentPath;
-
-    private final DocumentStatus scrapedPl;
-
-    private final String plDocumentPath;
-
-    private final boolean isRemove;
+public record Document(
+        String documentId,
+        DocumentTypeCode documentTypeCode,
+        QuarterType quarterType,
+        String edinetCode,
+        LocalDate documentPeriod,
+        LocalDate submitDate,
+        LocalDate periodStart,
+        LocalDate periodEnd,
+        DocumentStatus downloaded,
+        DocumentStatus decoded,
+        DocumentStatus scrapedNumberOfShares,
+        String numberOfSharesDocumentPath,
+        DocumentStatus scrapedBs,
+        String bsDocumentPath,
+        DocumentStatus scrapedPl,
+        String plDocumentPath,
+        boolean isRemove
+) {
 
     public static Document of(final DocumentEntity entity, final EdinetDocument edinetDocument) {
         return new Document(

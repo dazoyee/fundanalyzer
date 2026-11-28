@@ -196,9 +196,9 @@ public class EdinetClient {
                                 "書類一覧（メタデータ）を正常に取得しました。\t取得対象日:{0}\t対象ファイル件数:{1}",
                                 parameter.date(),
                                 Optional.ofNullable(edinetResponse)
-                                        .map(EdinetResponse::getMetadata)
-                                        .map(Metadata::getResultset)
-                                        .map(Metadata.ResultSet::getCount)
+                                        .map(EdinetResponse::metadata)
+                                        .map(Metadata::resultset)
+                                        .map(Metadata.ResultSet::count)
                                         .orElse("0")
                         ),
                         Category.DOCUMENT,

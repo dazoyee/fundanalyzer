@@ -75,7 +75,7 @@ public class StockInteractor implements StockUseCase {
     public void importStockPrice(final DateInputData inputData, final SourceOfStockPrice place) {
         final long startTime = System.currentTimeMillis();
         final List<CodeInputData> inputDataList = documentSpecification.inquiryTargetDocuments(inputData).stream()
-                .map(document -> companySpecification.findCompanyByEdinetCode(document.getEdinetCode()))
+                .map(document -> companySpecification.findCompanyByEdinetCode(document.edinetCode()))
                 .filter(Optional::isPresent)
                 .map(c -> c.get().code())
                 .map(CodeInputData::of)

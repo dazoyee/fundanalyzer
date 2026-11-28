@@ -184,18 +184,18 @@ class IndustrySpecificationTest {
         @Test
         void ok() {
             final AnalysisCoefficient actual = industrySpecification.resolveCoefficient(12);
-            assertEquals(BigDecimal.valueOf(15), actual.getOperatingProfitWeight());
-            assertEquals(BigDecimal.valueOf(1.1), actual.getCurrentLiabilitiesRatio());
-            assertEquals(BigDecimal.valueOf(0.10), actual.getCostOfEquity());
+            assertEquals(BigDecimal.valueOf(15), actual.operatingProfitWeight());
+            assertEquals(BigDecimal.valueOf(1.1), actual.currentLiabilitiesRatio());
+            assertEquals(BigDecimal.valueOf(0.10), actual.costOfEquity());
         }
 
         @DisplayName("resolveCoefficient : 業種ごとに正しい行の係数を返す（取り違えない）")
         @Test
         void differentIndustry() {
             final AnalysisCoefficient actual = industrySpecification.resolveCoefficient(14);
-            assertEquals(BigDecimal.valueOf(6), actual.getOperatingProfitWeight());
-            assertEquals(BigDecimal.valueOf(1.2), actual.getCurrentLiabilitiesRatio());
-            assertEquals(BigDecimal.valueOf(0.06), actual.getCostOfEquity());
+            assertEquals(BigDecimal.valueOf(6), actual.operatingProfitWeight());
+            assertEquals(BigDecimal.valueOf(1.2), actual.currentLiabilitiesRatio());
+            assertEquals(BigDecimal.valueOf(0.06), actual.costOfEquity());
         }
 
         @DisplayName("resolveCoefficient : 業種IDがnullのときは例外")

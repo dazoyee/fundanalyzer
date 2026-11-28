@@ -99,15 +99,15 @@ public class ScrapingInteractor implements ScrapingUseCase {
         try {
             // ファイル取得
             edinetClient.acquisition(
-                    makeTargetPath(pathEdinet, document.getSubmitDate()),
-                    new AcquisitionRequestParameter(document.getDocumentId(), AcquisitionType.DEFAULT)
+                    makeTargetPath(pathEdinet, document.submitDate()),
+                    new AcquisitionRequestParameter(document.documentId(), AcquisitionType.DEFAULT)
             );
             documentSpecification.updateDownloadToDone(document);
 
             // ファイル解凍
             fileOperator.decodeZipFile(
-                    makeTargetPath(pathEdinet, document.getSubmitDate(), document.getDocumentId()),
-                    makeTargetPath(pathDecode, document.getSubmitDate(), document.getDocumentId())
+                    makeTargetPath(pathEdinet, document.submitDate(), document.documentId()),
+                    makeTargetPath(pathDecode, document.submitDate(), document.documentId())
             );
             documentSpecification.updateDecodeToDone(document);
 
@@ -116,8 +116,8 @@ public class ScrapingInteractor implements ScrapingUseCase {
                     MessageFormat.format(
                             "書類のダウンロード処理に失敗しました。スタックトレースから原因を確認してください。" +
                             "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
-                            document.getSubmitDate(),
-                            document.getDocumentId(),
+                            document.submitDate(),
+                            document.documentId(),
                             e.getMessage()
                     ),
                     document,
@@ -135,8 +135,8 @@ public class ScrapingInteractor implements ScrapingUseCase {
                     MessageFormat.format(
                             "zipファイルの解凍処理に失敗しました。スタックトレースから原因を確認してください。" +
                             "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
-                            document.getSubmitDate(),
-                            document.getDocumentId(),
+                            document.submitDate(),
+                            document.documentId(),
                             e.getMessage()
                     ),
                     document,
@@ -170,7 +170,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                                     FinancialStatementEnum.BALANCE_SHEET,
                                     subject.getId(),
                                     document,
-                                    parseValue(resultBean.getCurrentValue(), resultBean.getUnit(), document).orElse(null),
+                                    parseValue(resultBean.currentValue(), resultBean.unit(), document).orElse(null),
                                     CreatedType.AUTO
                             ))
                     );
@@ -203,7 +203,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                                     FinancialStatementEnum.PROFIT_AND_LESS_STATEMENT,
                                     subject.getId(),
                                     document,
-                                    parseValue(resultBean.getCurrentValue(), resultBean.getUnit(), document).orElse(null),
+                                    parseValue(resultBean.currentValue(), resultBean.unit(), document).orElse(null),
                                     CreatedType.AUTO
                             ))
                     );
@@ -310,7 +310,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                             "[貸借対照表] の \"固定負債合計\" が存在しなかったため、\"0\" にてデータベースに登録しました。" +
                             "\t企業コード:{0}\t書類ID:{1}\t流動負債合計:{2}\t負債合計:{3}",
                             company.code(),
-                            document.getDocumentId(),
+                            document.documentId(),
                             totalCurrentLiabilities.get(),
                             totalLiabilities.get()
                     ),
@@ -333,7 +333,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                 DocumentTypeCode.DTC_150,
                 DocumentTypeCode.DTC_160,
                 DocumentTypeCode.DTC_170
-        ).contains(document.getDocumentTypeCode())
+        ).contains(document.documentTypeCode())
             && !financialStatementSpecification.isPresentTotalInvestmentsAndOtherAssets(document)) {
             financialStatementSpecification.insertWithoutValidation(
                     company,
@@ -349,8 +349,8 @@ public class ScrapingInteractor implements ScrapingUseCase {
                             "[貸借対照表] の \"投資その他の資産合計\" が存在しなかったため、\"0\" にてデータベースに登録しました。" +
                             "\t企業コード:{0}\t書類ID:{1}\t書類種別コード:{2}",
                             company.code(),
-                            document.getDocumentId(),
-                            document.getDocumentTypeCode().toValue() + "（" + document.getDocumentTypeCode().getName() + "）"
+                            document.documentId(),
+                            document.documentTypeCode().toValue() + "（" + document.documentTypeCode().getName() + "）"
                     ),
                     document,
                     Category.SCRAPING,
@@ -371,9 +371,9 @@ public class ScrapingInteractor implements ScrapingUseCase {
             final Document document,
             final BiConsumer<Company, Pair<File, ScrapingKeywordEntity>> doScraping) {
         final long startTime = System.currentTimeMillis();
-        final Company company = companySpecification.findCompanyByEdinetCode(document.getEdinetCode())
+        final Company company = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                 .orElseThrow(FundanalyzerRuntimeException::new);
-        final File targetDirectory = makeDocumentPath(pathDecode, document.getSubmitDate(), document.getDocumentId());
+        final File targetDirectory = makeDocumentPath(pathDecode, document.submitDate(), document.documentId());
 
         logScrapingStart(fs, document, targetDirectory, startTime);
 

@@ -103,7 +103,7 @@ class AsyncSchedulingConfigTest {
     @Configuration
     @EnableAsync
     @EnableScheduling
-    @Import({AppConfig.class, RestClientProperties.class})
+    @Import(AppConfig.class)
     static class TestConfig {
 
         @Bean

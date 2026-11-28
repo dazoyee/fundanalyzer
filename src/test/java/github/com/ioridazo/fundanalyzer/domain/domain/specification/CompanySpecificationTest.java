@@ -2,6 +2,7 @@ package github.com.ioridazo.fundanalyzer.domain.domain.specification;
 
 import github.com.ioridazo.fundanalyzer.client.csv.bean.EdinetCsvResultBean;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
+import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.master.CompanyDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.CompanyEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.Consolidated;
@@ -64,8 +65,7 @@ class CompanySpecificationTest {
         @DisplayName("insertIfNotExist : データベースに存在したらinsertしない")
         @Test
         void exist() {
-            var results = new Results();
-            results.setEdinetCode("edinetCode");
+            var results = ResultsFixture.of(null, "edinetCode", null, null, null);
 
             when(companyDao.selectByEdinetCode("edinetCode")).thenReturn(Optional.of(defaultCompanyEntity()));
 
@@ -76,8 +76,7 @@ class CompanySpecificationTest {
         @DisplayName("insertIfNotExist : データベースに存在しなかったらinsertする")
         @Test
         void not_exist() {
-            var results = new Results();
-            results.setEdinetCode("edinetCode");
+            var results = ResultsFixture.of(null, "edinetCode", null, null, null);
 
             when(companyDao.selectByEdinetCode("edinetCode")).thenReturn(Optional.empty());
 

@@ -87,7 +87,7 @@ public class ViewEdinetInteractor implements ViewEdinetUseCase {
         final List<DocumentViewModel> documentView = documentSpecification.findTargetList(inputData).stream()
                 .filter(document -> !documentSpecification.allStatusDone(document))
                 .map(document -> DocumentViewModel.of(
-                        companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).orElseThrow(FundanalyzerRuntimeException::new),
+                        companySpecification.findCompanyByEdinetCode(document.edinetCode()).orElseThrow(FundanalyzerRuntimeException::new),
                         document,
                         financialStatementSpecification.getFinanceValueViewModel(document)
                 ))

@@ -147,7 +147,7 @@ public class AnalysisResultSpecification {
      * @param analysisResult 分析結果
      */
     public void insert(final Document document, final AnalysisResult analysisResult) {
-        final Company company = companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).orElseThrow(FundanalyzerNotExistException::new);
+        final Company company = companySpecification.findCompanyByEdinetCode(document.edinetCode()).orElseThrow(FundanalyzerNotExistException::new);
         try {
             // BPS/EPS/ROE/ROA は財務諸表値から都度計算する（永続列は持たない）。
             // corporate_value / rim_value は算出時点の係数を凍結した値として書き込みを継続する
@@ -156,10 +156,10 @@ public class AnalysisResultSpecification {
                     document.getDocumentPeriod().orElseThrow(() -> new FundanalyzerNotExistException("documentPeriod")),
                     analysisResult.getCorporateValue(),
                     analysisResult.getRimValue().orElse(null),
-                    document.getDocumentTypeCode(),
-                    document.getQuarterType(),
-                    document.getSubmitDate(),
-                    document.getDocumentId(),
+                    document.documentTypeCode(),
+                    document.quarterType(),
+                    document.submitDate(),
+                    document.documentId(),
                     nowLocalDateTime()
             ));
         } catch (final NestedRuntimeException e) {
@@ -171,8 +171,8 @@ public class AnalysisResultSpecification {
                                 "analysis_result",
                                 company.code(),
                                 document.getDocumentPeriod().map(LocalDate::toString).orElse("null"),
-                                document.getDocumentTypeCode().toValue(),
-                                document.getSubmitDate()
+                                document.documentTypeCode().toValue(),
+                                document.submitDate()
                         ),
                         document,
                         Category.ANALYSIS,
@@ -305,7 +305,7 @@ public class AnalysisResultSpecification {
             return false;
         }
 
-        final Optional<Company> company = companySpecification.findCompanyByEdinetCode(document.getEdinetCode());
+        final Optional<Company> company = companySpecification.findCompanyByEdinetCode(document.edinetCode());
         //noinspection OptionalIsPresent
         if (company.isEmpty()) {
             return false;
@@ -314,8 +314,8 @@ public class AnalysisResultSpecification {
         return analysisResultDao.selectByUniqueKey(
                 company.get().code(),
                 documentPeriod.get(),
-                document.getDocumentTypeCode().toValue(),
-                document.getSubmitDate()
+                document.documentTypeCode().toValue(),
+                document.submitDate()
         ).isPresent();
     }
 

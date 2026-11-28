@@ -1,45 +1,46 @@
 package github.com.ioridazo.fundanalyzer.domain.value;
 
-import lombok.Value;
-
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value(staticConstructor = "of")
-public class FinanceValue {
+public record FinanceValue(
+        // 流動資産合計
+        Long totalCurrentAssets,
+        // 投資その他の資産合計
+        Long totalInvestmentsAndOtherAssets,
+        // 総資産
+        Long totalAssets,
+        // 流動負債合計
+        Long totalCurrentLiabilities,
+        // 固定負債合計
+        Long totalFixedLiabilities,
+        // 新株予約権
+        Long subscriptionWarrant,
+        // 純資産
+        Long netAssets,
+        // 営業利益
+        Long operatingProfit,
+        // 経常利益
+        Long ordinaryIncome,
+        // 当期純利益
+        Long netIncome,
+        // 株式総数
+        Long numberOfShares
+) {
 
-    // 流動資産合計
-    private final Long totalCurrentAssets;
-
-    // 投資その他の資産合計
-    private final Long totalInvestmentsAndOtherAssets;
-
-    // 総資産
-    private final Long totalAssets;
-
-    // 流動負債合計
-    private final Long totalCurrentLiabilities;
-
-    // 固定負債合計
-    private final Long totalFixedLiabilities;
-
-    // 新株予約権
-    private final Long subscriptionWarrant;
-
-    // 純資産
-    private final Long netAssets;
-
-    // 営業利益
-    private final Long operatingProfit;
-
-    // 経常利益
-    private final Long ordinaryIncome;
-
-    // 当期純利益
-    private final Long netIncome;
-
-    // 株式総数
-    private final Long numberOfShares;
+    public static FinanceValue of(
+            final Long totalCurrentAssets,
+            final Long totalInvestmentsAndOtherAssets,
+            final Long totalAssets,
+            final Long totalCurrentLiabilities,
+            final Long totalFixedLiabilities,
+            final Long subscriptionWarrant,
+            final Long netAssets,
+            final Long operatingProfit,
+            final Long ordinaryIncome,
+            final Long netIncome,
+            final Long numberOfShares) {
+        return new FinanceValue(totalCurrentAssets, totalInvestmentsAndOtherAssets, totalAssets, totalCurrentLiabilities, totalFixedLiabilities, subscriptionWarrant, netAssets, operatingProfit, ordinaryIncome, netIncome, numberOfShares);
+    }
 
     public Optional<Long> getTotalCurrentAssets() {
         return Optional.ofNullable(totalCurrentAssets);

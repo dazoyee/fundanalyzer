@@ -127,17 +127,17 @@ class EdinetClientTest {
 
             assertAll("EdinetResponse",
                     () -> assertAll("Metadata",
-                            () -> assertEquals("提出された書類を把握するための API", actual.getMetadata().getTitle()),
+                            () -> assertEquals("提出された書類を把握するための API", actual.metadata().title()),
                             () -> assertAll("Parameter",
-                                    () -> assertEquals("2019-04-01", actual.getMetadata().getParameter().getDate()),
-                                    () -> assertEquals("1", actual.getMetadata().getParameter().getType())
+                                    () -> assertEquals("2019-04-01", actual.metadata().parameter().date()),
+                                    () -> assertEquals("1", actual.metadata().parameter().type())
                             ),
                             () -> assertAll("ResultSet",
-                                    () -> assertEquals("1", actual.getMetadata().getResultset().getCount())
+                                    () -> assertEquals("1", actual.metadata().resultset().count())
                             ),
-                            () -> assertEquals("2019-04-01 13:01", actual.getMetadata().getProcessDateTime()),
-                            () -> assertEquals("200", actual.getMetadata().getStatus()),
-                            () -> assertEquals("OK", actual.getMetadata().getMessage())
+                            () -> assertEquals("2019-04-01 13:01", actual.metadata().processDateTime()),
+                            () -> assertEquals("200", actual.metadata().status()),
+                            () -> assertEquals("OK", actual.metadata().message())
                     )
             );
         }
@@ -210,46 +210,46 @@ class EdinetClientTest {
 
             assertAll("EdinetResponse",
                     () -> assertAll("Metadata",
-                            () -> assertEquals("提出された書類を把握するための API", actual.getMetadata().getTitle()),
+                            () -> assertEquals("提出された書類を把握するための API", actual.metadata().title()),
                             () -> assertAll("Parameter",
-                                    () -> assertEquals("2019-04-01", actual.getMetadata().getParameter().getDate()),
-                                    () -> assertEquals("2", actual.getMetadata().getParameter().getType())
+                                    () -> assertEquals("2019-04-01", actual.metadata().parameter().date()),
+                                    () -> assertEquals("2", actual.metadata().parameter().type())
                             ),
                             () -> assertAll("ResultSet",
-                                    () -> assertEquals("2", actual.getMetadata().getResultset().getCount())
+                                    () -> assertEquals("2", actual.metadata().resultset().count())
                             ),
-                            () -> assertEquals("2019-04-01 13:01", actual.getMetadata().getProcessDateTime()),
-                            () -> assertEquals("200", actual.getMetadata().getStatus()),
-                            () -> assertEquals("OK", actual.getMetadata().getMessage())
+                            () -> assertEquals("2019-04-01 13:01", actual.metadata().processDateTime()),
+                            () -> assertEquals("200", actual.metadata().status()),
+                            () -> assertEquals("OK", actual.metadata().message())
                     ),
                     () -> assertAll("",
-                            () -> assertEquals("1", actual.getResults().get(0).getSeqNumber()),
-                            () -> assertEquals("S1000001", actual.getResults().get(0).getDocId()),
-                            () -> assertEquals("E10001", actual.getResults().get(0).getEdinetCode().orElseThrow()),
-                            () -> assertEquals("10000", actual.getResults().get(0).getSecCode()),
-                            () -> assertEquals("6000012010023", actual.getResults().get(0).getJcn()),
-                            () -> assertEquals("エディネット株式会社", actual.getResults().get(0).getFilerName()),
-                            () -> assertEquals("G00001", actual.getResults().get(0).getFundCode()),
-                            () -> assertEquals("030", actual.getResults().get(0).getOrdinanceCode()),
-                            () -> assertEquals("04A000", actual.getResults().get(0).getFormCode()),
-                            () -> assertEquals("030", actual.getResults().get(0).getDocTypeCode().orElseThrow()),
-                            () -> assertEquals("2019-04-01", actual.getResults().get(0).getPeriodStart()),
-                            () -> assertEquals("2020-03-31", actual.getResults().get(0).getPeriodEnd().orElseThrow()),
-                            () -> assertEquals("2019-04-01 12:34", actual.getResults().get(0).getSubmitDateTime()),
-                            () -> assertEquals("有価証券届出書（内国投資信託受益証券）", actual.getResults().get(0).getDocDescription()),
-                            () -> assertNull(actual.getResults().get(0).getIssuerEdinetCode()),
-                            () -> assertNull(actual.getResults().get(0).getSubjectEdinetCode()),
-                            () -> assertNull(actual.getResults().get(0).getSubsidiaryEdinetCode()),
-                            () -> assertNull(actual.getResults().get(0).getCurrentReportReason()),
-                            () -> assertNull(actual.getResults().get(0).getParentDocID().orElse(null)),
-                            () -> assertNull(actual.getResults().get(0).getOpeDateTime()),
-                            () -> assertEquals("0", actual.getResults().get(0).getWithdrawalStatus()),
-                            () -> assertEquals("0", actual.getResults().get(0).getDocInfoEditStatus()),
-                            () -> assertEquals("0", actual.getResults().get(0).getDisclosureStatus()),
-                            () -> assertEquals("1", actual.getResults().get(0).getXbrlFlag()),
-                            () -> assertEquals("1", actual.getResults().get(0).getPdfFlag()),
-                            () -> assertEquals("1", actual.getResults().get(0).getAttachDocFlag()),
-                            () -> assertEquals("0", actual.getResults().get(0).getEnglishDocFlag())
+                            () -> assertEquals("1", actual.results().get(0).seqNumber()),
+                            () -> assertEquals("S1000001", actual.results().get(0).docId()),
+                            () -> assertEquals("E10001", actual.results().get(0).getEdinetCode().orElseThrow()),
+                            () -> assertEquals("10000", actual.results().get(0).secCode()),
+                            () -> assertEquals("6000012010023", actual.results().get(0).jcn()),
+                            () -> assertEquals("エディネット株式会社", actual.results().get(0).filerName()),
+                            () -> assertEquals("G00001", actual.results().get(0).fundCode()),
+                            () -> assertEquals("030", actual.results().get(0).ordinanceCode()),
+                            () -> assertEquals("04A000", actual.results().get(0).formCode()),
+                            () -> assertEquals("030", actual.results().get(0).getDocTypeCode().orElseThrow()),
+                            () -> assertEquals("2019-04-01", actual.results().get(0).periodStart()),
+                            () -> assertEquals("2020-03-31", actual.results().get(0).getPeriodEnd().orElseThrow()),
+                            () -> assertEquals("2019-04-01 12:34", actual.results().get(0).submitDateTime()),
+                            () -> assertEquals("有価証券届出書（内国投資信託受益証券）", actual.results().get(0).docDescription()),
+                            () -> assertNull(actual.results().get(0).issuerEdinetCode()),
+                            () -> assertNull(actual.results().get(0).subjectEdinetCode()),
+                            () -> assertNull(actual.results().get(0).subsidiaryEdinetCode()),
+                            () -> assertNull(actual.results().get(0).currentReportReason()),
+                            () -> assertNull(actual.results().get(0).getParentDocID().orElse(null)),
+                            () -> assertNull(actual.results().get(0).opeDateTime()),
+                            () -> assertEquals("0", actual.results().get(0).withdrawalStatus()),
+                            () -> assertEquals("0", actual.results().get(0).docInfoEditStatus()),
+                            () -> assertEquals("0", actual.results().get(0).disclosureStatus()),
+                            () -> assertEquals("1", actual.results().get(0).xbrlFlag()),
+                            () -> assertEquals("1", actual.results().get(0).pdfFlag()),
+                            () -> assertEquals("1", actual.results().get(0).attachDocFlag()),
+                            () -> assertEquals("0", actual.results().get(0).englishDocFlag())
                     )
             );
         }

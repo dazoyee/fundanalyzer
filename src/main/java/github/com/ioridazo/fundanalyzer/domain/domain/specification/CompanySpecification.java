@@ -110,13 +110,13 @@ public class CompanySpecification {
     public void insertIfNotExist(final Results results) {
         results.getEdinetCode().ifPresent(edinetCode -> {
             if (companyDao.selectByEdinetCode(edinetCode).isEmpty()) {
-                companyDao.insert(CompanyEntity.ofSqlForeignKey(edinetCode, results.getFilerName(), nowLocalDateTime()));
+                companyDao.insert(CompanyEntity.ofSqlForeignKey(edinetCode, results.filerName(), nowLocalDateTime()));
 
                 log.info(FundanalyzerLogClient.toSpecificationLogObject(
                         MessageFormat.format(
                                 "企業情報が登録されていないため、仮情報を登録します。\tEDINETコード:{0}\t企業名:{1}",
                                 edinetCode,
-                                results.getFilerName()
+                                results.filerName()
                         ),
                         edinetCode,
                         Category.DOCUMENT,

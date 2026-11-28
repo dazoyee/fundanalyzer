@@ -10,6 +10,7 @@ import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.Timeout;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.support.RetryTemplate;
@@ -25,6 +26,7 @@ import org.springframework.web.util.DefaultUriBuilderFactory;
 import java.util.List;
 
 @Configuration
+@EnableConfigurationProperties(RestClientProperties.class)
 public class AppConfig {
 
     private static final String EDINET = "edinet";
@@ -33,17 +35,17 @@ public class AppConfig {
 
     @Bean("restEdinet")
     public RestClient restClientEdinet(final RestClientProperties properties) {
-        return edinetRestClient(properties.getRestClient().get(EDINET));
+        return edinetRestClient(properties.restClient().get(EDINET));
     }
 
     @Bean("restEdinetCodeList")
     public RestClient restClientEdinetCodeList(final RestClientProperties properties) {
-        return edinetRestClient(properties.getRestClient().get(EDINET_CODE_LIST));
+        return edinetRestClient(properties.restClient().get(EDINET_CODE_LIST));
     }
 
     @Bean("restJsoup")
     public RestClient restClientJsoup(final RestClientProperties properties) {
-        final RestClientProperties.Settings settings = properties.getRestClient().get(JSOUP);
+        final RestClientProperties.Settings settings = properties.restClient().get(JSOUP);
         // 組み立て済みの URL をそのまま渡すため、URI 変数の展開後にエンコードする方式にする
         final DefaultUriBuilderFactory uriBuilderFactory = new DefaultUriBuilderFactory();
         uriBuilderFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
@@ -102,7 +104,7 @@ public class AppConfig {
 
     @Bean("retryEdinet")
     public RetryTemplate retryTemplateEdinet(final RestClientProperties properties) {
-        final RestClientProperties.Settings settings = properties.getRestClient().get(EDINET);
+        final RestClientProperties.Settings settings = properties.restClient().get(EDINET);
         return new RetryTemplateBuilder()
                 .maxAttempts(settings.getMaxAttempts())
                 .fixedBackoff(settings.getBackOff().toMillis())
@@ -111,7 +113,7 @@ public class AppConfig {
 
     @Bean("retryEdinetCodeList")
     public RetryTemplate retryTemplateEdinetCodeList(final RestClientProperties properties) {
-        final RestClientProperties.Settings settings = properties.getRestClient().get(EDINET_CODE_LIST);
+        final RestClientProperties.Settings settings = properties.restClient().get(EDINET_CODE_LIST);
         return new RetryTemplateBuilder()
                 .maxAttempts(settings.getMaxAttempts())
                 .fixedBackoff(settings.getBackOff().toMillis())
@@ -120,7 +122,7 @@ public class AppConfig {
 
     @Bean("retryJsoup")
     public RetryTemplate retryTemplateJsoup(final RestClientProperties properties) {
-        final RestClientProperties.Settings settings = properties.getRestClient().get(JSOUP);
+        final RestClientProperties.Settings settings = properties.restClient().get(JSOUP);
         // サーキットブレーカーやレートリミッターで通信せずに失敗した場合は、待って再試行しても結果が変わらない
         return new RetryTemplateBuilder()
                 .maxAttempts(settings.getMaxAttempts())

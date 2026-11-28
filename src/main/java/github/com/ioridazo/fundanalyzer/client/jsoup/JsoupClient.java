@@ -81,7 +81,7 @@ public class JsoupClient {
         return NikkeiResultBean.ofJsoup(getForHtml(
                 NIKKEI,
                 code,
-                UriComponentsBuilder.fromUriString(properties.getRestClient().get(NIKKEI).getBaseUri())
+                UriComponentsBuilder.fromUriString(properties.restClient().get(NIKKEI).getBaseUri())
                         .path("/nkd/company/")
                         .queryParam("scode", code.substring(0, 4))
                         .toUriString()
@@ -95,7 +95,7 @@ public class JsoupClient {
      * @return 株価情報
      */
     public List<StockPriceResultBean> kabuoji3(final String code) {
-        final String url = UriComponentsBuilder.fromUriString(properties.getRestClient().get(KABUOJI3).getBaseUri())
+        final String url = UriComponentsBuilder.fromUriString(properties.restClient().get(KABUOJI3).getBaseUri())
                 .path("/stock/{code}/")
                 .buildAndExpand(code.substring(0, 4))
                 .toUriString();
@@ -122,7 +122,7 @@ public class JsoupClient {
         return MinkabuResultBean.ofJsoup(getForHtml(
                 MINKABU,
                 code,
-                UriComponentsBuilder.fromUriString(properties.getRestClient().get(MINKABU).getBaseUri())
+                UriComponentsBuilder.fromUriString(properties.restClient().get(MINKABU).getBaseUri())
                         .path("/stock/{code}/analysis")
                         .buildAndExpand(code.substring(0, 4))
                         .toUriString()
@@ -139,7 +139,7 @@ public class JsoupClient {
         return MinkabuResultBean.isLivedCompany(getForHtml(
                 MINKABU,
                 code,
-                UriComponentsBuilder.fromUriString(properties.getRestClient().get(MINKABU).getBaseUri())
+                UriComponentsBuilder.fromUriString(properties.restClient().get(MINKABU).getBaseUri())
                         .path("/stock/{code}")
                         .buildAndExpand(code.substring(0, 4))
                         .toUriString()
@@ -153,7 +153,7 @@ public class JsoupClient {
      * @return 株価情報
      */
     public List<StockPriceResultBean> minkabuForStock(final String code) {
-        final String url = UriComponentsBuilder.fromUriString(properties.getRestClient().get(MINKABU).getBaseUri())
+        final String url = UriComponentsBuilder.fromUriString(properties.restClient().get(MINKABU).getBaseUri())
                 .path("/stock/{code}/daily_bar")
                 .buildAndExpand(code.substring(0, 4))
                 .toUriString();
@@ -181,7 +181,7 @@ public class JsoupClient {
 
         int page = 1;
         while (page <= yahooPages) {     // 13ページまでを取得
-            final String url = UriComponentsBuilder.fromUriString(properties.getRestClient().get(YAHOO_FINANCE).getBaseUri())
+            final String url = UriComponentsBuilder.fromUriString(properties.restClient().get(YAHOO_FINANCE).getBaseUri())
                     .path("/quote/{code}/history?from={fromDate}&to={toDate}&timeFrame=d&page={page}")
                     .buildAndExpand(
                             code.substring(0, 4),

@@ -264,8 +264,8 @@ public class ViewSpecification {
         return CorporateViewModel.of(
                 company.code().substring(0, 4),
                 company.companyName(),
-                document.getSubmitDate(),
-                document.getDocumentTypeCode().toValue(),
+                document.submitDate(),
+                document.documentTypeCode().toValue(),
                 isAnnualReport(document),
                 corporateValue.getLatestCorporateValue().orElse(null),
                 averageCorporateValueOf(corporateValue, AverageInfo.Year.THREE),
@@ -311,7 +311,7 @@ public class ViewSpecification {
      * @return DTC_120 または DTC_130 のとき true
      */
     private boolean isAnnualReport(final Document document) {
-        return isAnnualReport(document.getDocumentTypeCode().toValue());
+        return isAnnualReport(document.documentTypeCode().toValue());
     }
 
     public static boolean isAnnualReport(final String documentTypeCode) {
@@ -395,10 +395,10 @@ public class ViewSpecification {
         final Pair<List<Document>, List<Document>> analyzedList = documentSpecification.extractAnalyzedList(scrapedList.getFirst());
 
         final String notAnalyzedId = analyzedList.getSecond().stream()
-                .map(Document::getDocumentId)
+                .map(Document::documentId)
                 .collect(Collectors.joining(","));
         final String cantScrapedId = scrapedList.getSecond().stream()
-                .map(Document::getDocumentId)
+                .map(Document::documentId)
                 .collect(Collectors.joining(","));
 
         return EdinetListViewModel.of(

@@ -136,7 +136,7 @@ public class StockSpecification {
     public Stock findStock(final Company company) {
         final List<StockPriceEntity> stockPriceList = stockPriceDao.selectByCode(company.code());
         final Optional<LocalDate> basisDate = documentSpecification.findLatestDocument(company)
-                .map(Document::getSubmitDate);
+                .map(Document::submitDate);
         // findActions()はDB問い合わせ＋全株価履歴の走査を伴うため、株価件数分ループするadjustToBasis経由の
         // 都度呼び出し(N+1)を避けて1回だけ取得し、adjustToBasisWithActionsで使い回す。
         final List<CorporateActionSpecification.CorporateAction> actions =

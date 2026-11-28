@@ -2,6 +2,7 @@ package github.com.ioridazo.fundanalyzer.domain.domain.specification;
 
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.EdinetResponse;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
+import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.transaction.EdinetDocumentDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.EdinetDocumentEntity;
 import org.junit.jupiter.api.BeforeEach;
@@ -137,10 +138,8 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("insert : データベースに存在しなければ登録する")
         @Test
         void _insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
             when(edinetDocumentDao.selectBySubmitDate(submitDate.toString())).thenReturn(List.of());
 
@@ -151,10 +150,8 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("insert : データベースに存在すれば登録しない")
         @Test
         void not_insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
             var edinetDocument = new EdinetDocumentEntity();
             edinetDocument.setDocId(documentId);

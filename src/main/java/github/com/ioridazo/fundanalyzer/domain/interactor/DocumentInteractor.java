@@ -142,7 +142,7 @@ public class DocumentInteractor implements DocumentUseCase {
         try {
             // EDINETに提出書類の問い合わせ
             final int count = Integer.parseInt(edinetClient.list(new ListRequestParameter(inputData.getDate(), ListType.DEFAULT))
-                    .getMetadata().getResultset().getCount());
+                    .metadata().resultset().count());
 
             if (0 == count) {
                 log.info(FundanalyzerLogClient.toInteractorLogObject(
@@ -173,7 +173,7 @@ public class DocumentInteractor implements DocumentUseCase {
                     edinetDocumentSpecification.insert(inputData.getDate(), edinetResponse);
 
                     // company
-                    edinetResponse.getResults().forEach(companySpecification::insertIfNotExist);
+                    edinetResponse.results().forEach(companySpecification::insertIfNotExist);
 
                     // document
                     documentSpecification.insert(inputData.getDate(), edinetResponse);
@@ -268,8 +268,8 @@ public class DocumentInteractor implements DocumentUseCase {
                         "次のドキュメントに対してスクレイピング処理を正常に終了しました。\t書類ID:{0}",
                         inputData.getId()
                 ),
-                document.getDocumentId(),
-                document.getEdinetCode(),
+                document.documentId(),
+                document.edinetCode(),
                 Category.DOCUMENT,
                 Process.SCRAPING,
                 System.currentTimeMillis() - startTime
@@ -357,7 +357,7 @@ public class DocumentInteractor implements DocumentUseCase {
             log.info(FundanalyzerLogClient.toInteractorLogObject(
                     MessageFormat.format("すべての処理ステータスを完了に更新しました。\t書類ID:{0}", inputData.getId()),
                     inputData.getId(),
-                    documentSpecification.findDocument(inputData).getEdinetCode(),
+                    documentSpecification.findDocument(inputData).edinetCode(),
                     Category.DOCUMENT,
                     Process.UPDATE,
                     System.currentTimeMillis() - startTime
@@ -372,7 +372,7 @@ public class DocumentInteractor implements DocumentUseCase {
                             inputData.getId()
                     ),
                     inputData.getId(),
-                    documentSpecification.findDocument(inputData).getEdinetCode(),
+                    documentSpecification.findDocument(inputData).edinetCode(),
                     Category.DOCUMENT,
                     Process.UPDATE,
                     System.currentTimeMillis() - startTime
@@ -398,7 +398,7 @@ public class DocumentInteractor implements DocumentUseCase {
                 log.info(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "分析対象の書類で対象期間が存在しないためリカバリ更新しました。\t書類ID:{0}\t対象期間:{1}",
-                                document.getDocumentId(),
+                                document.documentId(),
                                 periodDocument
                         ),
                         document,
@@ -423,7 +423,7 @@ public class DocumentInteractor implements DocumentUseCase {
         log.info(FundanalyzerLogClient.toInteractorLogObject(
                 MessageFormat.format("ドキュメントを処理対象外にしました。\t書類ID:{0}", inputData.getId()),
                 inputData.getId(),
-                documentSpecification.findDocument(inputData).getEdinetCode(),
+                documentSpecification.findDocument(inputData).edinetCode(),
                 Category.DOCUMENT,
                 Process.REMOVE,
                 System.currentTimeMillis() - startTime
@@ -441,12 +441,12 @@ public class DocumentInteractor implements DocumentUseCase {
         documentSpecification.inquiryTargetDocuments(inputData).stream()
                 .filter(document -> {
                     // 特定の会社を除外する
-                    if (noTargetEdinetCodes.stream().anyMatch(noTarget -> document.getEdinetCode().equals(noTarget))) {
+                    if (noTargetEdinetCodes.stream().anyMatch(noTarget -> document.edinetCode().equals(noTarget))) {
                         return true;
                     } else {
                         // 四半期報告書において特定の会社を除外する
-                        return removeTypeCodes.stream().anyMatch(noTarget -> document.getDocumentTypeCode().toValue().equals(noTarget))
-                               && removeEdinetCodes.stream().anyMatch(noTarget -> document.getEdinetCode().equals(noTarget));
+                        return removeTypeCodes.stream().anyMatch(noTarget -> document.documentTypeCode().toValue().equals(noTarget))
+                               && removeEdinetCodes.stream().anyMatch(noTarget -> document.edinetCode().equals(noTarget));
                     }
                 })
                 .forEach(document -> {
@@ -454,8 +454,8 @@ public class DocumentInteractor implements DocumentUseCase {
                     log.info(FundanalyzerLogClient.toInteractorLogObject(
                             MessageFormat.format(
                                     "ドキュメントを処理対象外にしました。\t書類ID:{0}\tEDINETコード:{1}",
-                                    document.getDocumentId(),
-                                    document.getEdinetCode()
+                                    document.documentId(),
+                                    document.edinetCode()
                             ),
                             document,
                             Category.DOCUMENT,
@@ -466,11 +466,11 @@ public class DocumentInteractor implements DocumentUseCase {
         // 四半期報告書単位
         documentSpecification.removeTargetList(inputData).stream()
                 // download is done
-                .filter(document -> DocumentStatus.DONE.equals(document.getDownloaded()))
+                .filter(document -> DocumentStatus.DONE.equals(document.downloaded()))
                 // decode is done
-                .filter(document -> DocumentStatus.DONE.equals(document.getDecoded()))
+                .filter(document -> DocumentStatus.DONE.equals(document.decoded()))
                 // ns is not null
-                .filter(document -> !DocumentStatus.NOT_YET.equals(document.getScrapedNumberOfShares()))
+                .filter(document -> !DocumentStatus.NOT_YET.equals(document.scrapedNumberOfShares()))
                 // bs path is null
                 .filter(document -> document.getBsDocumentPath().isEmpty())
                 // pl path is null
@@ -480,8 +480,8 @@ public class DocumentInteractor implements DocumentUseCase {
                     log.info(FundanalyzerLogClient.toInteractorLogObject(
                             MessageFormat.format(
                                     "ドキュメントを処理対象外にしました。\t書類ID:{0}\t書類種別コード:{1}",
-                                    document.getDocumentId(),
-                                    document.getDocumentTypeCode().getName()
+                                    document.documentId(),
+                                    document.documentTypeCode().getName()
                             ),
                             document,
                             Category.DOCUMENT,
@@ -510,20 +510,20 @@ public class DocumentInteractor implements DocumentUseCase {
         if (Stream.of(
                 DocumentStatus.NOT_YET,
                 DocumentStatus.HALF_WAY
-        ).anyMatch(ds -> ds == document.getDownloaded())) {
-            final boolean isPresent = fileOperator.findDecodedFile(document.getSubmitDate()).stream()
-                    .anyMatch(folderList -> folderList.stream().anyMatch(document.getDocumentId()::equals));
+        ).anyMatch(ds -> ds == document.downloaded())) {
+            final boolean isPresent = fileOperator.findDecodedFile(document.submitDate()).stream()
+                    .anyMatch(folderList -> folderList.stream().anyMatch(document.documentId()::equals));
 
             if (isPresent) {
                 documentSpecification.updateStoreToDone(document);
             } else {
                 scraping.download(document);
             }
-        } else if (DocumentStatus.ERROR == document.getDownloaded()) {
+        } else if (DocumentStatus.ERROR == document.downloaded()) {
             log.warn(FundanalyzerLogClient.toInteractorLogObject(
                     MessageFormat.format(
                             "書類のダウンロードが完了していません。詳細を確認してください。\t書類ID:{0}",
-                            document.getDocumentId()
+                            document.documentId()
                     ),
                     document,
                     Category.DOCUMENT,
@@ -538,17 +538,17 @@ public class DocumentInteractor implements DocumentUseCase {
      * @param document ドキュメント
      */
     private void scrapeFinancialStatementsIfDecoded(final Document document) {
-        final Document decodedDocument = documentSpecification.findDocument(document.getDocumentId());
-        if (DocumentStatus.DONE != decodedDocument.getDecoded()) {
+        final Document decodedDocument = documentSpecification.findDocument(document.documentId());
+        if (DocumentStatus.DONE != decodedDocument.decoded()) {
             return;
         }
-        if (DocumentStatus.DONE != decodedDocument.getScrapedBs()) {
+        if (DocumentStatus.DONE != decodedDocument.scrapedBs()) {
             scraping.bs(document);
         }
-        if (DocumentStatus.DONE != decodedDocument.getScrapedPl()) {
+        if (DocumentStatus.DONE != decodedDocument.scrapedPl()) {
             scraping.pl(document);
         }
-        if (DocumentStatus.DONE != decodedDocument.getScrapedNumberOfShares()) {
+        if (DocumentStatus.DONE != decodedDocument.scrapedNumberOfShares()) {
             scraping.ns(document);
         }
     }
@@ -559,17 +559,17 @@ public class DocumentInteractor implements DocumentUseCase {
      * @param document ドキュメント
      */
     private void markAsRemovedIfAllError(final Document document) {
-        final Document processedDocument = documentSpecification.findDocument(document.getDocumentId());
+        final Document processedDocument = documentSpecification.findDocument(document.documentId());
         if (Stream.of(
-                processedDocument.getScrapedBs(),
-                processedDocument.getScrapedPl(),
-                processedDocument.getScrapedNumberOfShares()
+                processedDocument.scrapedBs(),
+                processedDocument.scrapedPl(),
+                processedDocument.scrapedNumberOfShares()
         ).allMatch(status -> DocumentStatus.ERROR == status)) {
             documentSpecification.updateRemoved(document);
             log.info(FundanalyzerLogClient.toInteractorLogObject(
                     MessageFormat.format(
                             "処理ステータスがすべて [9（ERROR）] となったため、除外フラグをONにしました。\t書類ID:{0}",
-                            document.getDocumentId()
+                            document.documentId()
                     ),
                     document,
                     Category.DOCUMENT,

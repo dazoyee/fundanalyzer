@@ -71,7 +71,7 @@ public class DocumentEntity {
             final Results results,
             final LocalDateTime nowLocalDateTime) {
         return DocumentEntity.builder()
-                .documentId(results.getDocId())
+                .documentId(results.docId())
                 .documentTypeCode(results.getDocTypeCode().orElse(null))
                 .edinetCode(results.getEdinetCode().orElse(null))
                 .documentPeriod(documentPeriod)
@@ -83,7 +83,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateStoreToDone(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.DONE.toValue())
                 .decoded(DocumentStatus.DONE.toValue())
                 .updatedAt(updatedAt)
@@ -92,7 +92,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToDone(final Document document, final LocalDateTime nowLocalDateTime) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.DONE.toValue())
                 .updatedAt(nowLocalDateTime)
                 .build();
@@ -100,7 +100,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToHalfWay(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.HALF_WAY.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -108,7 +108,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToError(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.ERROR.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -116,7 +116,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDecodeToDone(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .decoded(DocumentStatus.DONE.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -124,7 +124,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDecodeToError(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .decoded(DocumentStatus.ERROR.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -153,7 +153,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateRemoved(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .removed(Flag.ON.getValue())
                 .updatedAt(updatedAt)
                 .build();

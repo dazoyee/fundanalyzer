@@ -224,7 +224,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .toList();
 
         final Optional<LocalDate> basisDate = documentSpecification.findLatestDocument(company)
-                .map(Document::getSubmitDate);
+                .map(Document::submitDate);
 
         final List<CorporateActionSpecification.CorporateAction> actions =
                 corporateActionSpecification.findActions(company.code());
@@ -266,7 +266,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
 
         // investment_indicator への書き込みは停止しているため、株価日次リストと分析結果履歴から都度突合する
         final List<IndicatorViewModel> indicatorList = investmentIndicatorReconciliationService
-                .reconcile(company.code(), stock.getStockPriceEntityList(), analysisResultEntities).stream()
+                .reconcile(company.code(), stock.stockPriceEntityList(), analysisResultEntities).stream()
                 .filter(indicatorValue -> indicatorValue.getGrahamIndex().isPresent())
                 .map(IndicatorViewModel::of)
                 .sorted(Comparator.comparing(IndicatorViewModel::targetDate).reversed())
@@ -304,7 +304,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                 .sorted()
                 .toList();
         final Optional<LocalDate> basisDate = documentSpecification.findLatestDocument(company)
-                .map(Document::getSubmitDate);
+                .map(Document::submitDate);
 
         return CorporateDetailViewModel.of(
                 CompanyViewModel.of(company, stock),
@@ -314,12 +314,12 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                 analysisResultList,
                 indicatorList,
                 fsList,
-                stock.getMinkabuEntityList().stream()
+                stock.minkabuEntityList().stream()
                         .filter(minkabuEntity -> minkabuEntity.getGoalsStock().isPresent())
                         .map(MinkabuViewModel::of)
                         .sorted(Comparator.comparing(MinkabuViewModel::targetDate).reversed())
                         .toList(),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .map(entity -> toAdjustedViewModelFast(entity, basisDate, actions))
                         .sorted(Comparator.comparing(StockPriceViewModel::targetDate).reversed())
                         .toList(),
@@ -468,7 +468,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         try {
             parallelUpdateView(
                     documentSpecification.inquiryTargetDocuments(inputData).stream()
-                            .map(Document::getEdinetCode)
+                            .map(Document::edinetCode)
                             .map(companySpecification::findCompanyByEdinetCode)
                             .filter(Optional::isPresent)
                             .map(Optional::get)
@@ -590,7 +590,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         return latestAnalysisResultEntity
                 .map(entity -> {
                     final Document analysisDocument =
-                            Objects.equals(latestDocument.getDocumentId(), entity.getDocumentId())
+                            Objects.equals(latestDocument.documentId(), entity.getDocumentId())
                                     ? latestDocument
                                     : documentSpecification.findDocument(entity.getDocumentId());
                     return AnalysisResult.of(

@@ -249,11 +249,11 @@ public class DocumentSpecification {
      */
     public void insert(final LocalDate submitDate, final EdinetResponse edinetResponse) {
         final List<DocumentEntity> insertedList = documentDao.selectBySubmitDate(submitDate);
-        edinetResponse.getResults().stream()
+        edinetResponse.results().stream()
                 .filter(results -> insertedList.stream()
                         .map(DocumentEntity::getDocumentId)
-                        .noneMatch(inserted -> results.getDocId().equals(inserted)))
-                .filter(results -> documentDao.selectByDocumentId(results.getDocId()).isEmpty())
+                        .noneMatch(inserted -> results.docId().equals(inserted)))
+                .filter(results -> documentDao.selectByDocumentId(results.docId()).isEmpty())
                 .forEach(results -> insert(submitDate, results));
     }
 
@@ -273,12 +273,12 @@ public class DocumentSpecification {
                                 "一意制約違反のため、データベースへの登録をスキップします。" +
                                 "\tテーブル名:{0}\t書類ID:{1}\tEDINETコード:{2}\t提出者名:{3}\t書類種別コード:{4}",
                                 "document",
-                                results.getDocId(),
+                                results.docId(),
                                 results.getEdinetCode().orElse("null"),
-                                results.getFilerName(),
+                                results.filerName(),
                                 results.getDocTypeCode().orElse("null")
                         ),
-                        results.getDocId(),
+                        results.docId(),
                         results.getEdinetCode().orElse("null"),
                         Category.DOCUMENT,
                         Process.REGISTER
@@ -286,7 +286,7 @@ public class DocumentSpecification {
             } else if (e.contains(SQLIntegrityConstraintViolationException.class)) {
                 log.error(FundanalyzerLogClient.toSpecificationLogObject(
                         "参照整合性制約違反が発生しました。スタックトレースを参考に原因を確認してください。",
-                        results.getDocId(),
+                        results.docId(),
                         results.getEdinetCode().orElse("null"),
                         Category.DOCUMENT,
                         Process.REGISTER
@@ -362,7 +362,7 @@ public class DocumentSpecification {
     public void updateFsToDone(final Document document, final FinancialStatementEnum fs, final String path) {
         documentDao.update(DocumentEntity.ofUpdateSwitchFs(
                 fs,
-                document.getDocumentId(),
+                document.documentId(),
                 DocumentStatus.DONE,
                 path,
                 nowLocalDateTime()
@@ -378,7 +378,7 @@ public class DocumentSpecification {
     public void updateFsToError(final Document document, final FinancialStatementEnum fs) {
         documentDao.update(DocumentEntity.ofUpdateSwitchFs(
                 fs,
-                document.getDocumentId(),
+                document.documentId(),
                 DocumentStatus.ERROR,
                 null,
                 nowLocalDateTime()
@@ -395,10 +395,10 @@ public class DocumentSpecification {
         try {
             switch (fs) {
                 case BALANCE_SHEET -> {
-                    if (DocumentStatus.DONE == document.getScrapedBs()) {
+                    if (DocumentStatus.DONE == document.scrapedBs()) {
                         documentDao.update(DocumentEntity.ofUpdateSwitchFs(
                                 fs,
-                                document.getDocumentId(),
+                                document.documentId(),
                                 DocumentStatus.HALF_WAY,
                                 null,
                                 nowLocalDateTime()
@@ -406,10 +406,10 @@ public class DocumentSpecification {
                     }
                 }
                 case PROFIT_AND_LESS_STATEMENT -> {
-                    if (DocumentStatus.DONE == document.getScrapedPl()) {
+                    if (DocumentStatus.DONE == document.scrapedPl()) {
                         documentDao.update(DocumentEntity.ofUpdateSwitchFs(
                                 fs,
-                                document.getDocumentId(),
+                                document.documentId(),
                                 DocumentStatus.HALF_WAY,
                                 null,
                                 nowLocalDateTime()
@@ -417,10 +417,10 @@ public class DocumentSpecification {
                     }
                 }
                 case TOTAL_NUMBER_OF_SHARES -> {
-                    if (DocumentStatus.DONE == document.getScrapedNumberOfShares()) {
+                    if (DocumentStatus.DONE == document.scrapedNumberOfShares()) {
                         documentDao.update(DocumentEntity.ofUpdateSwitchFs(
                                 fs,
-                                document.getDocumentId(),
+                                document.documentId(),
                                 DocumentStatus.HALF_WAY,
                                 null,
                                 nowLocalDateTime()
@@ -435,11 +435,11 @@ public class DocumentSpecification {
                         MessageFormat.format(
                                 "期待値1件に対し、複数のドキュメントが見つかりました。次の項目を確認してください。" +
                                 "\t会社コード:{0}\t書類ID:{1}\t書類種別コード:{2}\t提出日:{3}\t対象年:{4}",
-                                companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).map(Company::code).orElse("null"),
-                                document.getDocumentId(),
-                                document.getEdinetCode(),
-                                document.getDocumentTypeCode().toValue(),
-                                document.getSubmitDate(),
+                                companySpecification.findCompanyByEdinetCode(document.edinetCode()).map(Company::code).orElse("null"),
+                                document.documentId(),
+                                document.edinetCode(),
+                                document.documentTypeCode().toValue(),
+                                document.submitDate(),
                                 document.getDocumentPeriod().map(String::valueOf).orElse("null")
                         ),
                         document,
@@ -470,7 +470,7 @@ public class DocumentSpecification {
      */
     public void updateDocumentPeriod(final LocalDate periodDocument, final Document document) {
         documentDao.update(DocumentEntity.ofUpdateDocumentPeriod(
-                document.getDocumentId(), periodDocument, nowLocalDateTime()));
+                document.documentId(), periodDocument, nowLocalDateTime()));
     }
 
     /**
@@ -499,9 +499,9 @@ public class DocumentSpecification {
      */
     public boolean allStatusDone(final Document document) {
         return Stream.of(
-                document.getScrapedBs(),
-                document.getScrapedPl(),
-                document.getScrapedNumberOfShares()
+                document.scrapedBs(),
+                document.scrapedPl(),
+                document.scrapedNumberOfShares()
         ).allMatch(DocumentStatus.DONE::equals);
     }
 
@@ -515,7 +515,7 @@ public class DocumentSpecification {
         if (document.getDocumentPeriod().isPresent()) {
             return document.getDocumentPeriod().orElseThrow();
         } else {
-            final EdinetDocument edinetDocument = edinetDocumentSpecification.inquiryLimitedEdinetDocument(document.getDocumentId());
+            final EdinetDocument edinetDocument = edinetDocumentSpecification.inquiryLimitedEdinetDocument(document.documentId());
             return parseDocumentPeriod(
                     edinetDocument.getPeriodEnd().map(LocalDate::toString).orElse(null),
                     edinetDocument.getParentDocId().orElse(null)
@@ -606,7 +606,7 @@ public class DocumentSpecification {
      * @return boolean
      */
     private boolean isTarget(final Document document) {
-        return companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).stream()
+        return companySpecification.findCompanyByEdinetCode(document.edinetCode()).stream()
                 .anyMatch(company -> industrySpecification.isTarget(company.industryId()));
     }
 }

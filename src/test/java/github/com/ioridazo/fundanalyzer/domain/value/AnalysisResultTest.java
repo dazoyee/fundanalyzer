@@ -1059,11 +1059,11 @@ class AnalysisResultTest {
     private BigDecimal expectedCorporateValue(final AnalysisCoefficient coefficient, final QuarterType quarterType) {
         var weightingQuarterType = quarterType == null || quarterType.getWeight() == null ? BigDecimal.valueOf(4) : BigDecimal.valueOf(quarterType.getWeight());
 
-        return BigDecimal.valueOf(10005).multiply(coefficient.getOperatingProfitWeight())
+        return BigDecimal.valueOf(10005).multiply(coefficient.operatingProfitWeight())
                 .divide(weightingQuarterType, 10, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(4))
                 .add(BigDecimal.valueOf(1001))
-                .subtract(BigDecimal.valueOf(1003).multiply(coefficient.getCurrentLiabilitiesRatio())).add(BigDecimal.valueOf(1002))
+                .subtract(BigDecimal.valueOf(1003).multiply(coefficient.currentLiabilitiesRatio())).add(BigDecimal.valueOf(1002))
                 .subtract(BigDecimal.valueOf(1004))
                 .divide(BigDecimal.valueOf(1006), 10, RoundingMode.HALF_UP);
     }
@@ -1071,9 +1071,9 @@ class AnalysisResultTest {
     private BigDecimal expectedCorporateValueLegacy(final AnalysisCoefficient coefficient, final QuarterType quarterType) {
         var weightingQuarterType = quarterType == null || quarterType.getWeight() == null ? BigDecimal.valueOf(4) : BigDecimal.valueOf(quarterType.getWeight());
 
-        return BigDecimal.valueOf(10005).multiply(coefficient.getOperatingProfitWeight())
+        return BigDecimal.valueOf(10005).multiply(coefficient.operatingProfitWeight())
                 .add(BigDecimal.valueOf(1001))
-                .subtract(BigDecimal.valueOf(1003).multiply(coefficient.getCurrentLiabilitiesRatio())).add(BigDecimal.valueOf(1002))
+                .subtract(BigDecimal.valueOf(1003).multiply(coefficient.currentLiabilitiesRatio())).add(BigDecimal.valueOf(1002))
                 .subtract(BigDecimal.valueOf(1004))
                 .divide(weightingQuarterType, 10, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(4))
@@ -1086,7 +1086,7 @@ class AnalysisResultTest {
             final BigDecimal subscriptionWarrant) {
         var weightingQuarterType = quarterType == null || quarterType.getWeight() == null ? BigDecimal.valueOf(4) : BigDecimal.valueOf(quarterType.getWeight());
 
-        return BigDecimal.valueOf(10005).multiply(coefficient.getOperatingProfitWeight())
+        return BigDecimal.valueOf(10005).multiply(coefficient.operatingProfitWeight())
                 .divide(weightingQuarterType, 10, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(4))
                 .add(BigDecimal.valueOf(1001))
