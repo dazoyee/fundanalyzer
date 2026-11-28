@@ -14,6 +14,16 @@ spring:
     active: dev
   application:
     name: @pom.artifactId@
+  threads:
+    virtual:
+      enabled: true  # @Async・@Scheduled・リクエスト処理を仮想スレッドで実行する
+  task:
+    execution:
+      simple:
+        concurrency-limit: 50  # @Async の同時実行数の上限。Hikari の最大プール（prod は 50）を超えない値にする
+    scheduling:
+      simple:
+        concurrency-limit: 1   # @Scheduled を直列に実行する（毎時 0 分に複数のジョブが同時に起動するため）
 
 management:
   info:
@@ -192,11 +202,6 @@ app:
         base-uri: https://minkabu.jp
       yahoo-finance:
         base-uri: https://finance.yahoo.co.jp
-
-    executor:
-      core-pool-size: 50
-      queue-capacity: 50
-      max-pool-size: 500
 
     analysis:
       ranking-size: 50

@@ -123,11 +123,6 @@ app:
       yahoo-finance:
         base-uri: https://finance.yahoo.co.jp
 
-    executor:
-      core-pool-size: 50
-      queue-capacity: 50
-      max-pool-size: 500
-
     view:
       discount-rate: 120  # 以上を表示
       outlier-of-standard-deviation: 10000  # 除外する標準偏差の外れ値

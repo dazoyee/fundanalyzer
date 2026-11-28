@@ -10,13 +10,10 @@ import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.Timeout;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.retry.support.RetryTemplateBuilder;
-import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpRequestFactory;
@@ -26,9 +23,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.util.List;
-import java.util.concurrent.Executor;
 
-@EnableAsync
 @Configuration
 public class AppConfig {
 
@@ -132,19 +127,6 @@ public class AppConfig {
                 .fixedBackoff(settings.getBackOff().toMillis())
                 .notRetryOn(List.of(FundanalyzerShortCircuitException.class, FundanalyzerRateLimiterException.class))
                 .build();
-    }
-
-    @Bean
-    public Executor executor(
-            @Value("${app.config.executor.core-pool-size}") final int corePoolSize,
-            @Value("${app.config.executor.queue-capacity}") final int queueCapacity,
-            @Value("${app.config.executor.max-pool-size}") final int maxPoolSize) {
-        final var executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(corePoolSize);
-        executor.setQueueCapacity(queueCapacity);
-        executor.setMaxPoolSize(maxPoolSize);
-        executor.initialize();
-        return executor;
     }
 
     @Bean
