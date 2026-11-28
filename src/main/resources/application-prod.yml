@@ -64,7 +64,7 @@ management:
     health:
       show-details: when-authorized
     env:
-      enabled: false
+      access: none
   info:
     env:
       enabled: false

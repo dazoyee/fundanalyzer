@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.1.0</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -18,15 +18,12 @@
 
     <properties>
         <java.version>17</java.version>
-        <spring-cloud.version>2022.0.3</spring-cloud.version>
+        <spring-cloud.version>2025.0.3</spring-cloud.version>
 
-        <spring-retry.version>2.0.1</spring-retry.version>
         <jsoup.version>1.15.4</jsoup.version>
-        <doma-spring-boot-starter.version>1.7.0</doma-spring-boot-starter.version>
-        <doma-processor.version>2.53.2</doma-processor.version>
-        <thymeleaf-layout-dialect.version>3.2.0</thymeleaf-layout-dialect.version>
+        <doma-spring-boot-starter.version>2.4.0</doma-spring-boot-starter.version>
+        <doma.version>3.15.0</doma.version>
         <ecs-logging-java.version>1.5.0</ecs-logging-java.version>
-        <caffeine.version>3.1.5</caffeine.version>
         <opencsv.version>5.7.1</opencsv.version>
         <okhttp3.version>4.10.0</okhttp3.version>
 
@@ -90,7 +87,6 @@
         <dependency>
             <groupId>org.springframework.retry</groupId>
             <artifactId>spring-retry</artifactId>
-            <version>${spring-retry.version}</version>
         </dependency>
 
         <!-- scraping -->
@@ -118,9 +114,8 @@
         </dependency>
         <dependency>
             <groupId>org.seasar.doma</groupId>
-            <artifactId>doma-processor</artifactId>
-            <version>${doma-processor.version}</version>
-            <scope>provided</scope>
+            <artifactId>doma-core</artifactId>
+            <version>${doma.version}</version>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -135,7 +130,6 @@
         <dependency>
             <groupId>nz.net.ultraq.thymeleaf</groupId>
             <artifactId>thymeleaf-layout-dialect</artifactId>
-            <version>${thymeleaf-layout-dialect.version}</version>
         </dependency>
 
         <!-- elastic-->
@@ -159,7 +153,6 @@
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
-            <version>${caffeine.version}</version>
         </dependency>
 
         <!-- resilience4j -->
@@ -280,7 +273,7 @@
                         <path>
                             <groupId>org.seasar.doma</groupId>
                             <artifactId>doma-processor</artifactId>
-                            <version>${doma-processor.version}</version>
+                            <version>${doma.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

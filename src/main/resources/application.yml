@@ -15,12 +15,6 @@ spring:
   application:
     name: @pom.artifactId@
 
-logging:
-  level:
-    org.seasar.doma:
-      jdbc:
-        UtilLoggingJdbcLogger: WARN
-
 management:
   info:
     git:

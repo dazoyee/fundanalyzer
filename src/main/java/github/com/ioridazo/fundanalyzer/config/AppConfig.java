@@ -70,8 +70,8 @@ public class AppConfig {
     public RestTemplate restTemplateJsoup(final RestClientProperties properties) {
         final RestClientProperties.Settings settings = properties.getRestClient().get(JSOUP);
         RestTemplateBuilder builder = new RestTemplateBuilder()
-                .setConnectTimeout(settings.getConnectTimeout())
-                .setReadTimeout(settings.getReadTimeout());
+                .connectTimeout(settings.getConnectTimeout())
+                .readTimeout(settings.getReadTimeout());
         if (StringUtils.hasText(settings.getUserAgent())) {
             builder = builder.defaultHeader(HttpHeaders.USER_AGENT, settings.getUserAgent());
         }
