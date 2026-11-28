@@ -132,8 +132,8 @@ public class DocumentSpecification {
                         .filter(entity -> entity.getDocumentPeriod().isPresent())
                         .filter(entity -> latestDocumentPeriod.equals(entity.getDocumentPeriod().get()))
                         // latest submit date
-                        .max(Comparator.comparing(DocumentEntity::getSubmitDate))
-                        .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.getDocumentId())))
+                        .max(Comparator.comparing(DocumentEntity::submitDate))
+                        .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
                 );
     }
 
@@ -146,7 +146,7 @@ public class DocumentSpecification {
     public List<Document> documentList(final DateInputData inputData) {
         return documentDao.selectByTypeAndSubmitDate(targetTypeCodes, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.getDocumentId())))
+                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
                 .toList();
     }
 
@@ -170,7 +170,7 @@ public class DocumentSpecification {
     public List<Document> noDocumentPeriodList(final DateInputData inputData) {
         return documentDao.selectByTypeAndNoPeriodAndSubmitDate(targetTypeCodes, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.getDocumentId())))
+                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
                 .filter(Document::isTarget)
                 .toList();
     }
@@ -184,7 +184,7 @@ public class DocumentSpecification {
     public List<Document> removeTargetList(final DateInputData inputData) {
         return documentDao.selectByTypeAndSubmitDate(targetTypeCodesToRemove, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.getDocumentId())))
+                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
                 .filter(this::isTarget)
                 .filter(Document::isTarget)
                 .toList();
@@ -251,7 +251,7 @@ public class DocumentSpecification {
         final List<DocumentEntity> insertedList = documentDao.selectBySubmitDate(submitDate);
         edinetResponse.results().stream()
                 .filter(results -> insertedList.stream()
-                        .map(DocumentEntity::getDocumentId)
+                        .map(DocumentEntity::documentId)
                         .noneMatch(inserted -> results.docId().equals(inserted)))
                 .filter(results -> documentDao.selectByDocumentId(results.docId()).isEmpty())
                 .forEach(results -> insert(submitDate, results));
@@ -542,7 +542,7 @@ public class DocumentSpecification {
     public List<Document> findTargetList(final DateInputData inputData) {
         return documentDao.selectByTypeAndSubmitDate(targetTypeCodes, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.getDocumentId())))
+                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
                 .filter(this::isTarget)
                 .filter(Document::isTarget)
                 .toList();

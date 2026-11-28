@@ -160,7 +160,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                 document,
                 (company, targetFile) -> {
                     final List<FinancialTableResultBean> resultBeanList =
-                            xbrlScraping.scrapeFinancialStatement(targetFile.getFirst(), targetFile.getSecond().getKeyword());
+                            xbrlScraping.scrapeFinancialStatement(targetFile.getFirst(), targetFile.getSecond().keyword());
 
                     resultBeanList.forEach(resultBean -> resultBean.getSubject()
                             .map(this::normalizeSubjectForMatching)
@@ -193,7 +193,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                 document,
                 (company, targetFile) -> {
                     final List<FinancialTableResultBean> resultBeanList =
-                            xbrlScraping.scrapeFinancialStatement(targetFile.getFirst(), targetFile.getSecond().getKeyword());
+                            xbrlScraping.scrapeFinancialStatement(targetFile.getFirst(), targetFile.getSecond().keyword());
 
                     resultBeanList.forEach(resultBean -> resultBean.getSubject()
                             .map(this::normalizeSubjectForMatching)
@@ -222,7 +222,7 @@ public class ScrapingInteractor implements ScrapingUseCase {
                 FinancialStatementEnum.TOTAL_NUMBER_OF_SHARES,
                 document,
                 (company, targetFile) -> {
-                    final String value = xbrlScraping.scrapeNumberOfShares(targetFile.getFirst(), targetFile.getSecond().getKeyword());
+                    final String value = xbrlScraping.scrapeNumberOfShares(targetFile.getFirst(), targetFile.getSecond().keyword());
                     final Long parsedValue = parseValue(value, document)
                             .orElseThrow(() -> new FundanalyzerScrapingException("株式総数を数値として解釈できなかったため、株式総数取得に失敗しました。"));
                     validateNumberOfShares(parsedValue);

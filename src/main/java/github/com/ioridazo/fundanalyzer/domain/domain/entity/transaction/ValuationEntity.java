@@ -1,6 +1,5 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -13,44 +12,43 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "valuation")
-public class ValuationEntity {
+public record ValuationEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private final String companyCode;
+        String companyCode,
 
-    private final LocalDate submitDate;
+        LocalDate submitDate,
 
-    private final LocalDate targetDate;
+        LocalDate targetDate,
 
-    private final Integer stockPriceId;
+        Integer stockPriceId,
 
-    private final BigDecimal stockPrice;
+        BigDecimal stockPrice,
 
-    private final Integer investmentIndicatorId;
+        Integer investmentIndicatorId,
 
-    private final BigDecimal grahamIndex;
+        BigDecimal grahamIndex,
 
-    private final Long daySinceSubmitDate;
+        Long daySinceSubmitDate,
 
-    private final BigDecimal differenceFromSubmitDate;
+        BigDecimal differenceFromSubmitDate,
 
-    private final BigDecimal submitDateRatio;
+        BigDecimal submitDateRatio,
 
-    private final BigDecimal discountValue;
+        BigDecimal discountValue,
 
-    private final BigDecimal discountRate;
+        BigDecimal discountRate,
 
-    private final Integer analysisResultId;
+        Integer analysisResultId,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt
+) {
 
     public static ValuationEntity of(
             final String companyCode,

@@ -205,12 +205,12 @@ public class ValuationInteractor implements ValuationUseCase {
         while (i < 5) {
             if (Stream.of(27, 28, 29, 30, 31).anyMatch(day -> targetDate.getDayOfMonth() == day)) {
                 final Optional<StockPriceEntity> stock = stockSpecification.findStock(companyCode, targetDate.minusDays(i));
-                if (stock.map(StockPriceEntity::getStockPrice).isPresent()) {
+                if (stock.map(StockPriceEntity::stockPrice).isPresent()) {
                     return stock;
                 }
             } else {
                 final Optional<StockPriceEntity> stock = stockSpecification.findStock(companyCode, targetDate.plusDays(i));
-                if (stock.map(StockPriceEntity::getStockPrice).isPresent()) {
+                if (stock.map(StockPriceEntity::stockPrice).isPresent()) {
                     return stock;
                 }
             }
@@ -236,11 +236,11 @@ public class ValuationInteractor implements ValuationUseCase {
     }
 
     private LocalDate nextTargetDate(final String companyCode, final AnalysisResultEntity latestAnalysisResult) {
-        return valuationSpecification.findLatestValuation(companyCode, latestAnalysisResult.getSubmitDate())
-                .map(ValuationEntity::getTargetDate)
-                .map(td -> generateValuationDate(td, latestAnalysisResult.getSubmitDate()))
+        return valuationSpecification.findLatestValuation(companyCode, latestAnalysisResult.submitDate())
+                .map(ValuationEntity::targetDate)
+                .map(td -> generateValuationDate(td, latestAnalysisResult.submitDate()))
                 .map(td -> td.plusMonths(1))
-                .orElseGet(latestAnalysisResult::getSubmitDate);
+                .orElseGet(latestAnalysisResult::submitDate);
     }
 
     private boolean isCatchUpTarget(final EvaluationTarget target) {
@@ -258,7 +258,7 @@ public class ValuationInteractor implements ValuationUseCase {
 
     private Optional<LocalDate> latestStockDate(final String companyCode) {
         return stockSpecification.findLatestStock(companyCode)
-                .map(StockPriceEntity::getTargetDate);
+                .map(StockPriceEntity::targetDate);
     }
 
     private record EvaluationTarget(

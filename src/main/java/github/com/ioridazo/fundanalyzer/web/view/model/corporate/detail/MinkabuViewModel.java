@@ -11,7 +11,7 @@ public record MinkabuViewModel(
 
     public static MinkabuViewModel of(final MinkabuEntity entity) {
         return new MinkabuViewModel(
-                entity.getTargetDate(),
+                entity.targetDate(),
                 entity.getGoalsStock().orElse(null),
                 entity.getTheoreticalStock().orElse(null)
         );

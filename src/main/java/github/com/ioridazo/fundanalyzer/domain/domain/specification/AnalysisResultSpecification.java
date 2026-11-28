@@ -86,8 +86,8 @@ public class AnalysisResultSpecification {
     public Optional<AnalysisResultEntity> findLatestAnalysisResult(final String companyCode) {
         return analysisTargetList(companyCode, latestTypeCodes).stream()
                 // latest
-                .max(Comparator.comparing(AnalysisResultEntity::getDocumentPeriod)
-                        .thenComparing(AnalysisResultEntity::getSubmitDate));
+                .max(Comparator.comparing(AnalysisResultEntity::documentPeriod)
+                        .thenComparing(AnalysisResultEntity::submitDate));
     }
 
     /**
@@ -199,11 +199,11 @@ public class AnalysisResultSpecification {
 
             return Optional.of(targetList.stream()
                     // sort
-                    .sorted(Comparator.comparing(AnalysisResultEntity::getDocumentPeriod).reversed())
+                    .sorted(Comparator.comparing(AnalysisResultEntity::documentPeriod).reversed())
                     .toList()
                     // filter
                     .subList(0, year).stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // sum
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
                     // average
@@ -223,7 +223,7 @@ public class AnalysisResultSpecification {
             return Optional.empty();
         } else {
             return Optional.of(targetList.stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // sum
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
                     // average
@@ -244,7 +244,7 @@ public class AnalysisResultSpecification {
             return Optional.empty();
         } else {
             return Optional.of(targetList.stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // (value - average) ^2
                     .map(value -> value.subtract(averageCorporateValue).pow(2))
                     // sum
@@ -330,14 +330,14 @@ public class AnalysisResultSpecification {
         final List<AnalysisResultEntity> analysisTargetList = analysisResultDao.selectByCompanyCodeAndType(companyCode, documentTypeCode);
 
         return analysisTargetList.stream()
-                .map(AnalysisResultEntity::getDocumentPeriod)
+                .map(AnalysisResultEntity::documentPeriod)
                 // null のときはEPOCHとなるため、除外する
                 .filter(period -> !LocalDate.EPOCH.isEqual(period))
                 .distinct()
                 // 最新の企業価値を取得する
                 .map(dp -> analysisTargetList.stream()
-                        .filter(e -> dp.equals(e.getDocumentPeriod()))
-                        .max(Comparator.comparing(AnalysisResultEntity::getSubmitDate)))
+                        .filter(e -> dp.equals(e.documentPeriod()))
+                        .max(Comparator.comparing(AnalysisResultEntity::submitDate)))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();

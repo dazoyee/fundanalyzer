@@ -124,14 +124,14 @@ public class AnalysisResult {
     public static AnalysisResult of(
             final AnalysisResultEntity entity, final FinanceValue financeValue, final Document document) {
         return new AnalysisResult(
-                entity.getCorporateValue(),
+                entity.corporateValue(),
                 entity.getRimValue().orElse(null),
                 computeIndicatorQuietly(() -> calculateBps(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateEps(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateRoe(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateRoa(financeValue, document)),
-                entity.getSubmitDate(),
-                entity.getDocumentId()
+                entity.submitDate(),
+                entity.documentId()
         );
     }
 

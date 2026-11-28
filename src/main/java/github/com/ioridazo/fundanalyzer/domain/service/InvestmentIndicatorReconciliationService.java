@@ -70,7 +70,7 @@ public class InvestmentIndicatorReconciliationService {
         }
 
         final List<AnalysisResultEntity> sortedBySubmitDate = analysisResultList.stream()
-                .sorted(Comparator.comparing(AnalysisResultEntity::getSubmitDate))
+                .sorted(Comparator.comparing(AnalysisResultEntity::submitDate))
                 .toList();
 
         final Map<String, AnalysisResult> computedByDocumentId = resolveAnalysisResults(sortedBySubmitDate);
@@ -78,8 +78,8 @@ public class InvestmentIndicatorReconciliationService {
 
         return stockPriceList.stream()
                 .map(stockPrice -> reconcileOne(
-                        stockPrice.getTargetDate(),
-                        BigDecimal.valueOf(stockPrice.getStockPrice()),
+                        stockPrice.targetDate(),
+                        BigDecimal.valueOf(stockPrice.stockPrice()),
                         sortedBySubmitDate,
                         computedByDocumentId,
                         actions))
@@ -109,16 +109,16 @@ public class InvestmentIndicatorReconciliationService {
             final StockPriceEntity stockPrice,
             final AnalysisResultEntity analysisResultEntity,
             final AnalysisResult precomputedAnalysisResult) {
-        if (analysisResultEntity.getSubmitDate().isAfter(
-                stockPrice.getTargetDate())) {
+        if (analysisResultEntity.submitDate().isAfter(
+                stockPrice.targetDate())) {
             return Optional.empty();
         }
         final List<CorporateActionSpecification.CorporateAction> actions =
                 corporateActionSpecification.findActions(companyCode);
         return Optional.of(buildIndicatorValue(
-                stockPrice.getTargetDate(),
-                BigDecimal.valueOf(stockPrice.getStockPrice()),
-                analysisResultEntity.getSubmitDate(),
+                stockPrice.targetDate(),
+                BigDecimal.valueOf(stockPrice.stockPrice()),
+                analysisResultEntity.submitDate(),
                 precomputedAnalysisResult,
                 actions));
     }
@@ -134,17 +134,17 @@ public class InvestmentIndicatorReconciliationService {
     private Map<String, AnalysisResult> resolveAnalysisResults(final List<AnalysisResultEntity> sortedBySubmitDate) {
         final Map<String, AnalysisResult> computedByDocumentId = new HashMap<>();
         for (final AnalysisResultEntity entity : sortedBySubmitDate) {
-            if (computedByDocumentId.containsKey(entity.getDocumentId())) {
+            if (computedByDocumentId.containsKey(entity.documentId())) {
                 continue;
             }
             try {
-                final Document document = documentSpecification.findDocument(entity.getDocumentId());
+                final Document document = documentSpecification.findDocument(entity.documentId());
                 computedByDocumentId.put(
-                        entity.getDocumentId(),
+                        entity.documentId(),
                         AnalysisResult.of(entity, financialStatementSpecification.getFinanceValue(document), document));
             } catch (final FundanalyzerNotExistException e) {
                 log.warn(FundanalyzerLogClient.toSpecificationLogObject(
-                        "書類が存在しないため、投資指標の突合対象から除外しました。\t書類ID:" + entity.getDocumentId(),
+                        "書類が存在しないため、投資指標の突合対象から除外しました。\t書類ID:" + entity.documentId(),
                         Category.ANALYSIS,
                         Process.INDICATE
                 ), e);
@@ -161,19 +161,19 @@ public class InvestmentIndicatorReconciliationService {
             final List<CorporateActionSpecification.CorporateAction> actions) {
 
         final Optional<AnalysisResultEntity> effective = sortedBySubmitDate.stream()
-                .filter(entity -> !entity.getSubmitDate().isAfter(targetDate))
-                .max(Comparator.comparing(AnalysisResultEntity::getSubmitDate));
+                .filter(entity -> !entity.submitDate().isAfter(targetDate))
+                .max(Comparator.comparing(AnalysisResultEntity::submitDate));
         if (effective.isEmpty()) {
             return Optional.empty();
         }
 
         final AnalysisResultEntity entity = effective.get();
-        final AnalysisResult computed = computedByDocumentId.get(entity.getDocumentId());
+        final AnalysisResult computed = computedByDocumentId.get(entity.documentId());
         if (computed == null) {
             return Optional.empty();
         }
 
-        return Optional.of(buildIndicatorValue(targetDate, stockPrice, entity.getSubmitDate(), computed, actions));
+        return Optional.of(buildIndicatorValue(targetDate, stockPrice, entity.submitDate(), computed, actions));
     }
 
     private IndicatorValue buildIndicatorValue(

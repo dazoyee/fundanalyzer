@@ -431,9 +431,9 @@ class CompanySpecificationTest {
             verify(companyDao, times(1)).update(captor.capture());
             final CompanyEntity captured = captor.getValue();
             assertAll(
-                    () -> assertEquals("edinetCode", captured.getEdinetCode()),
-                    () -> assertEquals("1", captured.getRemoved()),
-                    () -> assertNull(captured.getFavorite())
+                    () -> assertEquals("edinetCode", captured.edinetCode()),
+                    () -> assertEquals("1", captured.removed()),
+                    () -> assertNull(captured.favorite())
             );
         }
     }

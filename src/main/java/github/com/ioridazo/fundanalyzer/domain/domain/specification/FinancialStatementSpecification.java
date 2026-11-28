@@ -262,13 +262,13 @@ public class FinancialStatementSpecification {
             final String dId,
             final Document document) {
         return findByCompany(company).stream()
-                .filter(entity -> Objects.equals(entity.getFinancialStatementId(), fs.getId()))
-                .filter(entity -> Objects.equals(entity.getSubjectId(), dId))
-                .filter(entity -> entity.getPeriodEnd() != null)
+                .filter(entity -> Objects.equals(entity.financialStatementId(), fs.getId()))
+                .filter(entity -> Objects.equals(entity.subjectId(), dId))
+                .filter(entity -> entity.periodEnd() != null)
                 .filter(entity -> document.periodEnd() != null)
-                .filter(entity -> entity.getPeriodEnd().isBefore(document.periodEnd()))
+                .filter(entity -> entity.periodEnd().isBefore(document.periodEnd()))
                 .filter(entity -> isComparablePeriod(fs, document, entity))
-                .max(Comparator.comparing(FinancialStatementEntity::getPeriodEnd));
+                .max(Comparator.comparing(FinancialStatementEntity::periodEnd));
     }
 
     /**
@@ -293,11 +293,11 @@ public class FinancialStatementSpecification {
         final String currentQuarterType = document.quarterType() == null
                 ? null
                 : document.quarterType().toValue();
-        if (!Objects.equals(currentQuarterType, entity.getQuarterType())) {
+        if (!Objects.equals(currentQuarterType, entity.quarterType())) {
             return false;
         }
         final Optional<Long> currentMonths = periodMonths(document.periodStart(), document.periodEnd());
-        final Optional<Long> previousMonths = periodMonths(entity.getPeriodStart(), entity.getPeriodEnd());
+        final Optional<Long> previousMonths = periodMonths(entity.periodStart(), entity.periodEnd());
         if (currentMonths.isEmpty() || previousMonths.isEmpty()) {
             return false;
         }
@@ -388,7 +388,7 @@ public class FinancialStatementSpecification {
                         dId,
                         document.documentId(),
                         document.periodEnd(),
-                        previousStatement.getPeriodEnd(),
+                        previousStatement.periodEnd(),
                         previousValue,
                         currentValue,
                         ratio,
@@ -516,12 +516,12 @@ public class FinancialStatementSpecification {
      */
     public List<FinancialStatementValueViewModel> parseBsSubjectValue(final List<FinancialStatementEntity> entityList) {
         return entityList.stream()
-                .filter(entity -> FinancialStatementEnum.BALANCE_SHEET.equals(FinancialStatementEnum.fromId(entity.getFinancialStatementId())))
+                .filter(entity -> FinancialStatementEnum.BALANCE_SHEET.equals(FinancialStatementEnum.fromId(entity.financialStatementId())))
                 .map(entity -> {
-                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.getFinancialStatementId());
+                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.financialStatementId());
 
                     return FinancialStatementValueViewModel.of(
-                            subjectSpecification.findSubject(fs, entity.getSubjectId()).getName(),
+                            subjectSpecification.findSubject(fs, entity.subjectId()).getName(),
                             entity.getValue().orElse(null)
                     );
                 })
@@ -536,12 +536,12 @@ public class FinancialStatementSpecification {
      */
     public List<FinancialStatementValueViewModel> parsePlSubjectValue(final List<FinancialStatementEntity> entityList) {
         return entityList.stream()
-                .filter(entity -> FinancialStatementEnum.PROFIT_AND_LESS_STATEMENT.equals(FinancialStatementEnum.fromId(entity.getFinancialStatementId())))
+                .filter(entity -> FinancialStatementEnum.PROFIT_AND_LESS_STATEMENT.equals(FinancialStatementEnum.fromId(entity.financialStatementId())))
                 .map(entity -> {
-                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.getFinancialStatementId());
+                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.financialStatementId());
 
                     return FinancialStatementValueViewModel.of(
-                            subjectSpecification.findSubject(fs, entity.getSubjectId()).getName(),
+                            subjectSpecification.findSubject(fs, entity.subjectId()).getName(),
                             entity.getValue().orElse(null)
                     );
                 })

@@ -75,3 +75,76 @@
 - CSRF トークン・nonce・時刻・ポートを正規化して比較し、`/v3/analysis/backtest` を除く全てが完全一致。
 - `/v3/analysis/backtest` の `data-points` は、キーの並びが `{y,x}` と `{x,y}` で違う。生成元は `AnalysisPresenter` の `Map.of("x", ..., "y", ...)` で、`Map.of` の反復順は JVM 起動ごとにソルトで変わるため、今回の変更とは無関係。値は同じ。
 - 起動後ログに SpEL / Thymeleaf の例外なし。プロセスは停止済み。外部サイトへの実リクエストは出していない。
+
+# 段階 ⑦-b エンティティ record 化の試作 証跡
+
+## 結果: 成立
+
+- 前提: 既存の record エンティティ 4 件（`IndustryEntity`、`PlSubjectEntity`、`ViewFilterSettingEntity`、`EdinetListViewBean`）には DAO テストが無かったため、record 化の前に追加して通した（`IndustryDaoTest`、`PlSubjectDaoTest`、`ViewFilterSettingDaoTest`、`EdinetListViewDaoTest` 各 1 件）。
+- 試作: `SystemEventEntity`（IDENTITY 生成キー・登録）と `ValuationEntity`（係数再計算 SQL・Optional getter 3 件）。候補は設計書のまま変えていない。
+- record 化の**前**に現行実装へ追加して通したテスト: `SystemEventDaoTest.insertReturnsGeneratedKey`（生成キーが `Result<E>` の entity に入り、再取得した値と equals）、`ValuationDaoTest`（登録・`Result<E>` の entity の生成キー・`selectByUnique` / `selectByCode` / `selectAll` / `selectByCodeAndSubmitDate`・`updateGrahamIndexById`）。
+- record 化後、上記と `RecalculationSqlIntegrationTest` がアサーションの変更なし（アクセサ名の書き換えのみ）で通った。全テスト 1080 件成功（1074 + 追加 6）。
+
+## 確かめられた Doma 3 の挙動
+
+- `@Entity(immutable = true)` の record で、`@Id @GeneratedValue(strategy = IDENTITY)` のコンポーネントに、`insert` の `Result<E>.getEntity()` で生成キーが入る。
+- `@Column(updatable = false)` のコンポーネント（`createdAt`）は `@Update` で更新されない（`EdinetListViewDaoTest`）。
+- record 本体に残した追加メソッド（`Optional<X> getFoo()`、`getEventTypeEnum()`、静的ファクトリ）は Doma に影響しない。
+- SQL ファイルは `/*%expand*/*` と引数名の参照のみで、エンティティのプロパティ名を参照する式は無く、SQL ファイルの編集は不要。
+
+## 書き換え
+
+- 呼び出し元の getter は、コンパイラの指摘位置に従い機械的に `getFoo()` から `foo()` へ書き換えた。Optional getter（`ValuationEntity` の `getStockPriceId` / `getInvestmentIndicatorId` / `getGrahamIndex`）は名前を変えていない。
+- `@Value` 由来の equals / hashCode / toString は全フィールドが対象で、record と同じ意味。
+
+# 段階 ⑦-c エンティティ全件 証跡
+
+## バッチ 1（master）: `CompanyEntity`、`ScrapingKeywordEntity`
+
+- record 化。`CompanyEntity.getCode()`（Optional）と `ScrapingKeywordEntity` の Optional getter 2 件は名前を変えずに残した。静的ファクトリと定数 `OTHER_INDUSTRY_ID` は本体に残した。
+- 追加テスト: `CompanyDaoTest`（登録・検索 3 種・`excludeNull` 更新で他列と `createdAt` が保たれる）、`ScrapingKeywordDaoTest`。既存の `CompanyEntityTest` も通る。
+
+## バッチ 2（view）: `CorporateViewBean`、`ValuationViewBean`
+
+- record 化。`@Id` の複合キー（`CorporateViewBean` は `code` と `latestDocumentTypeCode`）と `@Column(updatable = false)` はコンポーネントへ付与。Optional getter（`CorporateViewBean` 32 件、`ValuationViewBean` 3 件）は名前を変えずに残した。`CorporateViewBean.of()` と `of(viewModel, now)` は維持（入力の `CorporateViewModel` は可変クラスのまま）。
+- 追加テスト: `CorporateViewDaoTest`、`ValuationViewDaoTest`（登録・検索・更新、Optional getter の値と空、`createdAt` が更新されない）。view テーブルの `code` 列は 4 桁のため、テストの会社コードは 4 桁。
+
+## バッチ 3（transaction その 1）: `AnalysisResultEntity`、`FinancialStatementEntity`、`InvestmentIndicatorEntity`、`MinkabuEntity`
+
+- record 化。Optional getter（`AnalysisResultEntity.getRimValue`、`FinancialStatementEntity.getCompanyCode` / `getValue`、`InvestmentIndicatorEntity` の 3 件、`MinkabuEntity` の 5 件）は名前を変えずに残した。`of(...)` の検証ロジック（四半期種別が無いと例外）は維持。
+- 追加テスト: `AnalysisResultDaoTest`（生成キー・検索・係数更新 SQL）、`FinancialStatementDaoTest`（生成キー・検索 3 種）、`MinkabuDaoTest`。`RecalculationSqlIntegrationTest` も通る。
+
+## バッチ 4（transaction その 2）: `StockPriceEntity`、`StockPriceLatestTargetDateEntity`、`EdinetDocumentEntity`
+
+- `StockPriceEntity`・`StockPriceLatestTargetDateEntity`: record 化。`StockPriceEntity` の Optional getter 11 件は名前を変えずに残した。
+- `EdinetDocumentEntity`: 全フィールドが `private`（final でない）で、引数なしコンストラクタと setter（コメント「for test」）を持っていたが、setter の呼び出しは `EdinetDocumentSpecificationTest` のみだった（本体の `setXxx` 呼び出しは別型 `EdinetDocument` 向け）。record 化し、`@NoArgsConstructor` と setter を削除、`getDocId` / `getDocTypeCode` / `getSubmitDateTime` は `docId()` などへ。Optional getter 5 件は残した。テストは検証に使う 4 項目だけを指定する `EdinetDocumentEntityFixture`（テスト側）に置き換えた。設定する値と断言は同じ。
+- 追加テスト: `StockPriceDaoTest`（生成キー・検索 7 種・`excludeNull` 更新・削除）、`InvestmentIndicatorDaoTest`（書き込み用 DAO が無いため行は JDBC で投入して参照系を確認）、`EdinetDocumentDaoTest`（生成キー・全列・件数）。
+
+## バッチ 5: `DocumentEntity`（`@Builder`）
+
+- record 化。`builder()` の呼び出しは本体 13 箇所とテスト 23 箇所あり、19 引数のコンストラクタへ置き換えると可読性が落ちて引数の取り違えも起きやすいため、record に Lombok の `@Builder` を付けて `builder()` の API をそのまま保った（未指定の項目は従来どおり null）。Doma の注釈処理と共存し、`DocumentDaoTest` を含む全テストが通る。Optional getter 6 件は名前を変えずに残した。
+- 既存の `DocumentDaoTest` が登録・検索・更新を確認している。
+
+## record にしなかったエンティティ
+
+- `BsSubjectEntity`: `Subject` を継承するため対象外（設計どおり）。
+
+## 全テスト（⑦-c 完了時点）
+
+- `./mvnw -B clean test -DexcludedGroups=playwright`: 1090 件成功（1074 + 追加 16）。
+
+## 最終確認（⑦-b・⑦-c）
+
+実行環境: OpenJDK 25 / Spring Boot 4.1.3。
+
+| 条件 | 結果 |
+|---|---|
+| C1 | 1090 件成功 |
+| C2 | BUILD SUCCESS |
+| C3 | PMD 2111 / CPD 47 / SpotBugs 177 / Checkstyle 4144（基準 4478 から -334）。PMD・CPD・SpotBugs は基準と同数 |
+| C4 | Flyway 33 本、health UP、主要画面と fragment が 200、起動後ログに Doma / SpEL / Thymeleaf の例外なし |
+
+- 更新操作（`GET /v1/update/corporate/view`・`/v1/update/edinet/view`、再計算 preview（`/v1/admin/analysis/recalculate/preview`、`/v1/admin/valuation/catch-up/preview`）、`POST /v1/admin/analysis/recalculate`、`/v3/index` と `/v3/corporate` の favorite・star トグル）が通る。ビュー更新の WARN（条件を満たさない企業の `FundanalyzerNotExistException`、20 件）は、`git archive HEAD` の変更前アプリで同じ操作をした場合と同数（WARN 32、ERROR 0）。
+- 画面の前後比較: ⑦-a と同じ 18 本を、変更前（ポート 18889 / 18989）と変更後で比較した。ステータスは全て同じ。CSRF トークン・nonce・時刻・ポートを正規化すると 17 本が完全一致し、`/v3/analysis/backtest` は `data-points` のキー順のみ異なる（`Map.of` の反復順）。キーを整列した値は一致。
+- SQL ファイル（META-INF 配下）の変更はなし。エンティティのプロパティ名を参照する式が無いため。既存 Flyway マイグレーションは未編集。
+- Lombok の依存は削除していない（`DocumentEntity` の `@Builder` ほか、`@Log4j2` 等の利用が残る）。

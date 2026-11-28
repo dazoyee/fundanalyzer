@@ -461,7 +461,7 @@ class AnalysisResultSpecificationTest {
             final Optional<AnalysisResultEntity> actual = analysisResultSpecification.findAnalysisResult("doc-1");
 
             assertTrue(actual.isPresent());
-            assertEquals("doc-1", actual.get().getDocumentId());
+            assertEquals("doc-1", actual.get().documentId());
         }
 
         @DisplayName("findAnalysisResult(String) : 該当なしのときは空で返却する")
@@ -494,7 +494,7 @@ class AnalysisResultSpecificationTest {
             final Optional<AnalysisResultEntity> actual = analysisResultSpecification.findLatestAnalysisResult("code");
 
             assertTrue(actual.isPresent());
-            assertEquals(2, actual.get().getId());
+            assertEquals(2, actual.get().id());
         }
 
         @DisplayName("findLatestAnalysisResult : documentPeriod 同一なら submitDate が新しいものを返却する")
@@ -512,7 +512,7 @@ class AnalysisResultSpecificationTest {
             final Optional<AnalysisResultEntity> actual = analysisResultSpecification.findLatestAnalysisResult("code");
 
             assertTrue(actual.isPresent());
-            assertEquals(2, actual.get().getId());
+            assertEquals(2, actual.get().id());
         }
 
         @DisplayName("findLatestAnalysisResult : 半期報告書は latest 母集団に含まれる")
@@ -530,7 +530,7 @@ class AnalysisResultSpecificationTest {
             final Optional<AnalysisResultEntity> actual = analysisResultSpecification.findLatestAnalysisResult("code");
 
             assertTrue(actual.isPresent());
-            assertEquals(2, actual.get().getId());
+            assertEquals(2, actual.get().id());
         }
 
         @DisplayName("findLatestAnalysisResult : 対象がないときは空で返却する")
@@ -677,7 +677,7 @@ class AnalysisResultSpecificationTest {
             final List<AnalysisResultEntity> actual = analysisResultSpecification.analysisTargetList("code", annualStatTypeCodes);
 
             assertEquals(1, actual.size());
-            assertEquals(2, actual.get(0).getId());
+            assertEquals(2, actual.get(0).id());
         }
 
         @DisplayName("analysisTargetList : 同一 documentPeriod では submitDate が最大のものを採用する")
@@ -698,9 +698,9 @@ class AnalysisResultSpecificationTest {
             final List<AnalysisResultEntity> actual = analysisResultSpecification.analysisTargetList("code", annualStatTypeCodes);
 
             assertEquals(2, actual.size());
-            assertTrue(actual.stream().anyMatch(e -> e.getId() == 2));
-            assertTrue(actual.stream().anyMatch(e -> e.getId() == 3));
-            assertFalse(actual.stream().anyMatch(e -> e.getId() == 1));
+            assertTrue(actual.stream().anyMatch(e -> e.id() == 2));
+            assertTrue(actual.stream().anyMatch(e -> e.id() == 3));
+            assertFalse(actual.stream().anyMatch(e -> e.id() == 1));
         }
 
         @DisplayName("analysisTargetList : DAO が空のときは空リストを返す")
@@ -734,8 +734,8 @@ class AnalysisResultSpecificationTest {
             final List<AnalysisResultEntity> latestActual =
                     analysisResultSpecification.analysisTargetList("code", latestTypeCodes);
 
-            assertEquals(List.of(1), annualActual.stream().map(AnalysisResultEntity::getId).toList());
-            assertEquals(List.of(1, 2), latestActual.stream().map(AnalysisResultEntity::getId).toList());
+            assertEquals(List.of(1), annualActual.stream().map(AnalysisResultEntity::id).toList());
+            assertEquals(List.of(1, 2), latestActual.stream().map(AnalysisResultEntity::id).toList());
         }
     }
 
@@ -841,7 +841,7 @@ class AnalysisResultSpecificationTest {
             final ArgumentCaptor<AnalysisResultEntity> captor = ArgumentCaptor.forClass(AnalysisResultEntity.class);
             verify(analysisResultDao).insert(captor.capture());
             final AnalysisResultEntity actual = captor.getValue();
-            assertEquals(BigDecimal.valueOf(500), actual.getCorporateValue());
+            assertEquals(BigDecimal.valueOf(500), actual.corporateValue());
             assertEquals(BigDecimal.valueOf(77), actual.getRimValue().orElseThrow());
         }
 

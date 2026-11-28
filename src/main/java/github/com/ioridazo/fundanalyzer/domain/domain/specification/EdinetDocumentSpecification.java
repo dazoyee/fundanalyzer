@@ -147,7 +147,7 @@ public class EdinetDocumentSpecification {
         final List<EdinetDocumentEntity> insertedList = edinetDocumentDao.selectBySubmitDate(submitDate.toString());
         edinetResponse.results().stream()
                 .filter(results -> insertedList.stream()
-                        .map(EdinetDocumentEntity::getDocId)
+                        .map(EdinetDocumentEntity::docId)
                         .noneMatch(inserted -> results.docId().equals(inserted)))
                 .filter(results -> edinetDocumentDao.selectByDocId(results.docId()).isEmpty())
                 .forEach(this::insert);

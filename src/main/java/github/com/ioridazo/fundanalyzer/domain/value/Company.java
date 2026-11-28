@@ -47,17 +47,17 @@ public record Company(
     public static Company of(final CompanyEntity entity, final String industryName) {
         return new Company(
                 entity.getCode().orElse(null),
-                entity.getCompanyName(),
-                entity.getIndustryId(),
+                entity.companyName(),
+                entity.industryId(),
                 industryName,
-                entity.getEdinetCode(),
-                ListCategories.fromValue(entity.getListCategories()),
-                Consolidated.fromValue(entity.getConsolidated()),
-                entity.getCapitalStock(),
-                entity.getSettlementDate(),
-                Objects.equals(entity.getFavorite(), "1"),
-                Objects.equals(entity.getStar(), "1"),
-                Objects.equals(entity.getRemoved(), "0")
+                entity.edinetCode(),
+                ListCategories.fromValue(entity.listCategories()),
+                Consolidated.fromValue(entity.consolidated()),
+                entity.capitalStock(),
+                entity.settlementDate(),
+                Objects.equals(entity.favorite(), "1"),
+                Objects.equals(entity.star(), "1"),
+                Objects.equals(entity.removed(), "0")
         );
     }
 

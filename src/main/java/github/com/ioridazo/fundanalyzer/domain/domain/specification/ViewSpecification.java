@@ -425,7 +425,7 @@ public class ViewSpecification {
         if (allEntities.isEmpty()) {
             return List.of();
         }
-        final String companyCode = allEntities.get(0).getCompanyCode();
+        final String companyCode = allEntities.get(0).companyCode();
 
         // 企業情報を1回取得
         final Optional<Company> company = companySpecification.findCompanyByCode(companyCode);
@@ -437,17 +437,17 @@ public class ViewSpecification {
         // 提出日ごとの最小 daySinceSubmitDate エンティティのマップ構築
         final Map<LocalDate, ValuationEntity> submitDateEntityMap = allEntities.stream()
                 .collect(Collectors.toMap(
-                        ValuationEntity::getSubmitDate,
+                        ValuationEntity::submitDate,
                         e -> e,
-                        (a, b) -> a.getDaySinceSubmitDate() <= b.getDaySinceSubmitDate() ? a : b
+                        (a, b) -> a.daySinceSubmitDate() <= b.daySinceSubmitDate() ? a : b
                 ));
 
         // 対象日ごとに最新提出日エンティティを選択（findValuationと同ロジック）
         final List<ValuationEntity> deduplicated = allEntities.stream()
                 .collect(Collectors.toMap(
-                        ValuationEntity::getTargetDate,
+                        ValuationEntity::targetDate,
                         e -> e,
-                        (a, b) -> a.getSubmitDate().compareTo(b.getSubmitDate()) >= 0 ? a : b
+                        (a, b) -> a.submitDate().compareTo(b.submitDate()) >= 0 ? a : b
                 ))
                 .values().stream()
                 .toList();
@@ -459,27 +459,27 @@ public class ViewSpecification {
                 .map(entity -> {
                     final Optional<AnalysisResultEntity> analysisResult =
                             analysisResultCache.computeIfAbsent(
-                                    entity.getAnalysisResultId(),
+                                    entity.analysisResultId(),
                                     id -> analysisResultSpecification.findAnalysisResult(id));
                     final ValuationEntity submitDateEntity =
-                            submitDateEntityMap.get(entity.getSubmitDate());
+                            submitDateEntityMap.get(entity.submitDate());
                     return new CompanyValuationViewModel(
-                            entity.getCompanyCode().substring(0, 4),
+                            entity.companyCode().substring(0, 4),
                             company.map(Company::companyName).orElseThrow(),
-                            entity.getTargetDate(),
-                            entity.getStockPrice(),
+                            entity.targetDate(),
+                            entity.stockPrice(),
                             entity.getGrahamIndex().orElse(null),
-                            entity.getDiscountValue(),
-                            entity.getDiscountRate(),
-                            entity.getSubmitDate(),
-                            submitDateEntity.getStockPrice(),
-                            entity.getDaySinceSubmitDate(),
-                            entity.getDifferenceFromSubmitDate(),
-                            entity.getSubmitDateRatio(),
+                            entity.discountValue(),
+                            entity.discountRate(),
+                            entity.submitDate(),
+                            submitDateEntity.stockPrice(),
+                            entity.daySinceSubmitDate(),
+                            entity.differenceFromSubmitDate(),
+                            entity.submitDateRatio(),
                             // 提出日のグレアム指数: 同一提出日で最も提出日に近い評価行（submitDateEntity）自身の
                             // グレアム指数を用いる（都度計算値は評価時に valuation.graham_index として保存済み）
                             submitDateEntity.getGrahamIndex().orElse(null),
-                            analysisResult.map(AnalysisResultEntity::getCorporateValue).orElseThrow(),
+                            analysisResult.map(AnalysisResultEntity::corporateValue).orElseThrow(),
                             dividendYield
                     );
                 })
@@ -490,7 +490,7 @@ public class ViewSpecification {
             final String companyCode, final List<StockPriceEntity> entityList) {
         return entityList.stream()
                 .filter(stockPriceEntity -> stockPriceEntity.getDividendYield().isPresent())
-                .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                .max(Comparator.comparing(StockPriceEntity::targetDate))
                 .flatMap(StockPriceEntity::getDividendYield)
                 .filter(dividendYield -> !"N/A".equals(dividendYield))
                 .map(v -> {
@@ -521,30 +521,30 @@ public class ViewSpecification {
      * @return 株価評価ビュー
      */
     public CompanyValuationViewModel generateCompanyValuationView(final ValuationEntity entity) {
-        final Optional<Company> company = companySpecification.findCompanyByCode(entity.getCompanyCode());
+        final Optional<Company> company = companySpecification.findCompanyByCode(entity.companyCode());
         // 提出日の評価行（daySinceSubmitDate 最小）を1回取得し、提出日株価・提出日のグレアム指数の両方に使い回す
         final Optional<ValuationEntity> valuationOfSubmitDate =
-                valuationSpecification.findValuationOfSubmitDate(entity.getCompanyCode(), entity.getSubmitDate());
-        final Optional<AnalysisResultEntity> analysisResult = analysisResultSpecification.findAnalysisResult(entity.getAnalysisResultId());
+                valuationSpecification.findValuationOfSubmitDate(entity.companyCode(), entity.submitDate());
+        final Optional<AnalysisResultEntity> analysisResult = analysisResultSpecification.findAnalysisResult(entity.analysisResultId());
 
         return new CompanyValuationViewModel(
-                entity.getCompanyCode().substring(0, 4),
+                entity.companyCode().substring(0, 4),
                 company.map(Company::companyName).orElseThrow(),
-                entity.getTargetDate(),
-                entity.getStockPrice(),
+                entity.targetDate(),
+                entity.stockPrice(),
                 entity.getGrahamIndex().orElse(null),
-                entity.getDiscountValue(),
-                entity.getDiscountRate(),
-                entity.getSubmitDate(),
-                valuationOfSubmitDate.map(ValuationEntity::getStockPrice).orElseThrow(),
-                entity.getDaySinceSubmitDate(),
-                entity.getDifferenceFromSubmitDate(),
-                entity.getSubmitDateRatio(),
+                entity.discountValue(),
+                entity.discountRate(),
+                entity.submitDate(),
+                valuationOfSubmitDate.map(ValuationEntity::stockPrice).orElseThrow(),
+                entity.daySinceSubmitDate(),
+                entity.differenceFromSubmitDate(),
+                entity.submitDateRatio(),
                 valuationOfSubmitDate.flatMap(ValuationEntity::getGrahamIndex).orElse(null),
-                analysisResult.map(AnalysisResultEntity::getCorporateValue).orElseThrow(),
-                stockSpecification.findEntityList(entity.getCompanyCode()).stream()
+                analysisResult.map(AnalysisResultEntity::corporateValue).orElseThrow(),
+                stockSpecification.findEntityList(entity.companyCode()).stream()
                         .filter(stockPriceEntity -> stockPriceEntity.getDividendYield().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getDividendYield)
                         .filter(dividendYield -> !"N/A".equals(dividendYield))
                         .map(v -> {
@@ -558,7 +558,7 @@ public class ViewSpecification {
                                         MessageFormat.format(
                                                 "予想配当利回りを数値に変換できませんでした。\t値:{0}", v
                                         ),
-                                        companySpecification.findCompanyByCode(entity.getCompanyCode()).map(Company::edinetCode).orElse("null"),
+                                        companySpecification.findCompanyByCode(entity.companyCode()).map(Company::edinetCode).orElse("null"),
                                         Category.STOCK,
                                         Process.EVALUATE
                                 ), e.getCause());

@@ -1,6 +1,5 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -13,36 +12,35 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "investment_indicator")
-public class InvestmentIndicatorEntity {
+public record InvestmentIndicatorEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private final Integer stockId;
+        Integer stockId,
 
-    private final Integer analysisResultId;
+        Integer analysisResultId,
 
-    private final String companyCode;
+        String companyCode,
 
-    private final LocalDate targetDate;
+        LocalDate targetDate,
 
-    private final BigDecimal priceCorporateValueRatio;
+        BigDecimal priceCorporateValueRatio,
 
-    private final BigDecimal per;
+        BigDecimal per,
 
-    private final BigDecimal pbr;
+        BigDecimal pbr,
 
-    private final BigDecimal grahamIndex;
+        BigDecimal grahamIndex,
 
-    private final String documentId;
+        String documentId,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt
+) {
 
     public static InvestmentIndicatorEntity of(
             final Integer stockId,

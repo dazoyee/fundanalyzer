@@ -4,7 +4,6 @@ import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
 import github.com.ioridazo.fundanalyzer.domain.value.Document;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRuntimeException;
 import lombok.Builder;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.Id;
@@ -14,56 +13,55 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
 @Builder
-@Value
 @Entity(immutable = true)
 @Table(name = "document")
-public class DocumentEntity {
+public record DocumentEntity(
 
-    private final Integer id;
+        Integer id,
 
-    @Id
-    private final String documentId;
+        @Id
+        String documentId,
 
-    @Column(updatable = false)
-    private final String documentTypeCode;
+        @Column(updatable = false)
+        String documentTypeCode,
 
-    @Column(updatable = false)
-    private final String edinetCode;
+        @Column(updatable = false)
+        String edinetCode,
 
-    @Column
-    private final LocalDate documentPeriod;
+        @Column
+        LocalDate documentPeriod,
 
-    @Column(updatable = false)
-    private final LocalDate submitDate;
+        @Column(updatable = false)
+        LocalDate submitDate,
 
-    private final String downloaded;
+        String downloaded,
 
-    private final String decoded;
+        String decoded,
 
-    private final String scrapedNumberOfShares;
+        String scrapedNumberOfShares,
 
-    private final String numberOfSharesDocumentPath;
+        String numberOfSharesDocumentPath,
 
-    private final String scrapedBs;
+        String scrapedBs,
 
-    private final String bsDocumentPath;
+        String bsDocumentPath,
 
-    private final String scrapedPl;
+        String scrapedPl,
 
-    private final String plDocumentPath;
+        String plDocumentPath,
 
-    private final String scrapedCf;
+        String scrapedCf,
 
-    private final String cfDocumentPath;
+        String cfDocumentPath,
 
-    private final String removed;
+        String removed,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    private final LocalDateTime updatedAt;
+        LocalDateTime updatedAt
+) {
 
     public static DocumentEntity of(
             final LocalDate submitDate,

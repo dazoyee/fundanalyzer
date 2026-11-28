@@ -30,7 +30,7 @@ public record Document(
 
     public static Document of(final DocumentEntity entity, final EdinetDocument edinetDocument) {
         return new Document(
-                entity.getDocumentId(),
+                entity.documentId(),
                 DocumentTypeCode.fromValue(entity.getDocumentTypeCode().orElse(null)),
                 QuarterType.from(
                         DocumentTypeCode.fromValue(entity.getDocumentTypeCode().orElse(null)),
@@ -38,18 +38,18 @@ public record Document(
                 ),
                 entity.getEdinetCode().orElse(null),
                 entity.getDocumentPeriod().orElse(null),
-                entity.getSubmitDate(),
+                entity.submitDate(),
                 edinetDocument.getPeriodStart().orElse(null),
                 edinetDocument.getPeriodEnd().orElse(null),
-                DocumentStatus.fromValue(entity.getDownloaded()),
-                DocumentStatus.fromValue(entity.getDecoded()),
-                DocumentStatus.fromValue(entity.getScrapedNumberOfShares()),
+                DocumentStatus.fromValue(entity.downloaded()),
+                DocumentStatus.fromValue(entity.decoded()),
+                DocumentStatus.fromValue(entity.scrapedNumberOfShares()),
                 entity.getNumberOfSharesDocumentPath().orElse(null),
-                DocumentStatus.fromValue(entity.getScrapedBs()),
+                DocumentStatus.fromValue(entity.scrapedBs()),
                 entity.getBsDocumentPath().orElse(null),
-                DocumentStatus.fromValue(entity.getScrapedPl()),
+                DocumentStatus.fromValue(entity.scrapedPl()),
                 entity.getPlDocumentPath().orElse(null),
-                "1".equals(entity.getRemoved())
+                "1".equals(entity.removed())
         );
     }
 

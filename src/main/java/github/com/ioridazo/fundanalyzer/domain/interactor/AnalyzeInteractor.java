@@ -209,7 +209,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
         // 最新企業価値
         final Optional<BigDecimal> latestCorporateValue =
                 analysisResultSpecification.findLatestAnalysisResult(company.code())
-                        .map(AnalysisResultEntity::getCorporateValue);
+                        .map(AnalysisResultEntity::corporateValue);
         if (latestCorporateValue.isEmpty()) {
             return corporateValue;
         } else {
@@ -309,7 +309,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
         for (final AnalysisResultEntity entity : targetList) {
             try {
-                final Document document = documentSpecification.findDocument(entity.getDocumentId());
+                final Document document = documentSpecification.findDocument(entity.documentId());
                 final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
                 final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                         .map(Company::industryId)
@@ -324,7 +324,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
                 if (hasChanged(entity, recalculated)) {
                     analysisResultSpecification.updateCorporateValueAndRimValue(
-                            entity.getId(),
+                            entity.id(),
                             recalculated.getCorporateValue(),
                             recalculated.getRimValue().orElse(null)
                     );
@@ -337,8 +337,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "入力値が存在しないため、再計算をスキップしました。\t書類ID:{0}\tID:{1}",
-                                entity.getDocumentId(),
-                                entity.getId()
+                                entity.documentId(),
+                                entity.id()
                         ),
                         Category.ANALYSIS,
                         Process.ANALYSIS
@@ -350,8 +350,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "再計算中に想定外のエラーが発生したため、該当行をスキップしました。\t書類ID:{0}\tID:{1}",
-                                entity.getDocumentId(),
-                                entity.getId()
+                                entity.documentId(),
+                                entity.id()
                         ),
                         Category.ANALYSIS,
                         Process.ANALYSIS
@@ -401,7 +401,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
      * @return 変化があるとき true
      */
     static boolean hasChanged(final AnalysisResultEntity before, final AnalysisResult after) {
-        return bigDecimalChanged(before.getCorporateValue(), after.getCorporateValue())
+        return bigDecimalChanged(before.corporateValue(), after.getCorporateValue())
                || bigDecimalChanged(before.getRimValue().orElse(null), after.getRimValue().orElse(null));
     }
 

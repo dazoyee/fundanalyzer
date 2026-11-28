@@ -99,7 +99,7 @@ public class StockSpecification {
     public Optional<StockPriceEntity> findLatestStock(final String companyCode) {
         return stockPriceDao.selectByCode(companyCode).stream()
                 // latest
-                .max(Comparator.comparing(StockPriceEntity::getTargetDate));
+                .max(Comparator.comparing(StockPriceEntity::targetDate));
     }
 
     /**
@@ -143,18 +143,18 @@ public class StockSpecification {
                 corporateActionSpecification.findActions(company.code());
 
         final Optional<StockPriceEntity> latestStockEntity = stockPriceList.stream()
-                .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                .max(Comparator.comparing(StockPriceEntity::targetDate))
                 ;
 
-        final Optional<LocalDate> importDate = latestStockEntity.map(StockPriceEntity::getTargetDate);
+        final Optional<LocalDate> importDate = latestStockEntity.map(StockPriceEntity::targetDate);
 
         final Optional<BigDecimal> latestStock = latestStockEntity
-                .map(stockPrice -> BigDecimal.valueOf(stockPrice.getStockPrice()));
+                .map(stockPrice -> BigDecimal.valueOf(stockPrice.stockPrice()));
         final Optional<BigDecimal> adjustedLatestStock = latestStockEntity
                 .flatMap(stockPrice -> basisDate.map(submitDate -> corporateActionSpecification.adjustToBasisWithActions(
-                        BigDecimal.valueOf(stockPrice.getStockPrice()),
+                        BigDecimal.valueOf(stockPrice.stockPrice()),
                         actions,
-                        stockPrice.getTargetDate(),
+                        stockPrice.targetDate(),
                         submitDate,
                         true
                 )));
@@ -164,7 +164,7 @@ public class StockSpecification {
 
         final List<MinkabuEntity> minkabuList = minkabuDao.selectByCode(company.code());
         final Optional<BigDecimal> latestForecastStock = minkabuList.stream()
-                .max(Comparator.comparing(MinkabuEntity::getTargetDate))
+                .max(Comparator.comparing(MinkabuEntity::targetDate))
                 .flatMap(MinkabuEntity::getGoalsStock)
                 .map(BigDecimal::new);
 
@@ -189,12 +189,12 @@ public class StockSpecification {
                 .map(Company::code)
                 // 会社毎に最新の登録日を抽出する
                 .map(code -> stockPriceDao.selectByCode(code).stream()
-                        .max(Comparator.comparing(StockPriceEntity::getCreatedAt)))
+                        .max(Comparator.comparing(StockPriceEntity::createdAt)))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
-                .sorted(Comparator.comparing(StockPriceEntity::getCreatedAt))
+                .sorted(Comparator.comparing(StockPriceEntity::createdAt))
                 .limit(targetCompanyNumber)
-                .map(StockPriceEntity::getCompanyCode)
+                .map(StockPriceEntity::companyCode)
                 .toList();
     }
 
@@ -225,14 +225,14 @@ public class StockSpecification {
         if (Parser.parseDoubleNikkei(nikkei.stockPrice()).isEmpty()) {
             final LocalDate targetDate = LocalDate.parse(nikkei.targetDate(), DateTimeFormatter.ofPattern("yyyy/M/d"));
             final Double stockPrice = findStock(code, targetDate)
-                    .map(StockPriceEntity::getStockPrice)
+                    .map(StockPriceEntity::stockPrice)
                     .orElseThrow(() -> new FundanalyzerScrapingException("株価取得スクレイピング処理において株価終値を取得できませんでした"));
             entity = StockPriceEntity.ofNikkeiResultBean(code, stockPrice, nikkei, nowLocalDateTime());
         } else {
             entity = StockPriceEntity.ofNikkeiResultBean(code, nikkei, nowLocalDateTime());
         }
 
-        if (stockPriceDao.selectByUniqueKey(entity.getCompanyCode(), entity.getTargetDate(), SourceOfStockPrice.NIKKEI.toValue()).isEmpty()) {
+        if (stockPriceDao.selectByUniqueKey(entity.companyCode(), entity.targetDate(), SourceOfStockPrice.NIKKEI.toValue()).isEmpty()) {
             insert(entity, SourceOfStockPrice.NIKKEI);
         } else {
             stockPriceDao.update(entity);
@@ -265,7 +265,7 @@ public class StockSpecification {
             default -> throw new FundanalyzerRuntimeException();
         };
 
-        if (stockPriceDao.selectByCodeAndDate(entity.getCompanyCode(), entity.getTargetDate()).isEmpty()) {
+        if (stockPriceDao.selectByCodeAndDate(entity.companyCode(), entity.targetDate()).isEmpty()) {
             insert(entity, price);
         } else {
             stockPriceDao.update(entity);
@@ -273,7 +273,7 @@ public class StockSpecification {
     }
 
     void insert(final StockPriceEntity entity, final SourceOfStockPrice price) {
-        if (entity.getTargetDate().isAfter(nowLocalDate())) {
+        if (entity.targetDate().isAfter(nowLocalDate())) {
             throw new FundanalyzerScrapingException("株価取得スクレイピング処理において対象日を正しく取得できませんでした");
         }
 
@@ -283,9 +283,9 @@ public class StockSpecification {
             handleDaoError(
                     e,
                     "stock_price",
-                    entity.getCompanyCode(),
-                    entity.getTargetDate(),
-                    entity.getStockPrice(),
+                    entity.companyCode(),
+                    entity.targetDate(),
+                    entity.stockPrice(),
                     price.getMemo()
             );
         }
@@ -394,12 +394,12 @@ public class StockSpecification {
             final List<StockPriceEntity> stockPriceList,
             final List<CorporateActionSpecification.CorporateAction> actions) {
         final List<BigDecimal> certainPeriodList = stockPriceList.stream()
-                .filter(stockPrice -> targetDate.minusDays(daysToAverageStockPrice).isBefore(stockPrice.getTargetDate()))
-                .filter(stockPrice -> targetDate.isAfter(stockPrice.getTargetDate()))
+                .filter(stockPrice -> targetDate.minusDays(daysToAverageStockPrice).isBefore(stockPrice.targetDate()))
+                .filter(stockPrice -> targetDate.isAfter(stockPrice.targetDate()))
                 .map(stockPrice -> corporateActionSpecification.adjustToBasisWithActions(
-                        BigDecimal.valueOf(stockPrice.getStockPrice()),
+                        BigDecimal.valueOf(stockPrice.stockPrice()),
                         actions,
-                        stockPrice.getTargetDate(),
+                        stockPrice.targetDate(),
                         targetDate,
                         true
                 ))

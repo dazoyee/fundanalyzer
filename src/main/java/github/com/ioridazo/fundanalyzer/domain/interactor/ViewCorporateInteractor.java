@@ -277,9 +277,9 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         final List<FinancialStatementEntity> allFinancialStatements = financialStatementSpecification.findByCompany(company);
         final Map<List<Object>, List<FinancialStatementEntity>> financialStatementsByPeriodKey = allFinancialStatements.stream()
                 .collect(Collectors.groupingBy(entity -> Arrays.asList(
-                        entity.getPeriodEnd(),
-                        entity.getDocumentTypeCode(),
-                        entity.getSubmitDate()
+                        entity.periodEnd(),
+                        entity.documentTypeCode(),
+                        entity.submitDate()
                 )));
         final List<FinancialStatementViewModel> fsList = allFinancialStatements.stream()
                 .map(FinancialStatementKeyViewModel::of)
@@ -336,11 +336,11 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         }
         final LocalDate basis = basisDate.orElseThrow();
         return new StockPriceViewModel(
-                entity.getTargetDate(),
+                entity.targetDate(),
                 corporateActionSpecification.adjustToBasis(
-                        BigDecimal.valueOf(entity.getStockPrice()),
+                        BigDecimal.valueOf(entity.stockPrice()),
                         companyCode,
-                        entity.getTargetDate(),
+                        entity.targetDate(),
                         basis,
                         true
                 ).doubleValue(),
@@ -348,7 +348,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -357,7 +357,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -366,7 +366,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -383,24 +383,24 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         }
         final LocalDate basis = basisDate.orElseThrow();
         return new StockPriceViewModel(
-                entity.getTargetDate(),
+                entity.targetDate(),
                 corporateActionSpecification.adjustToBasisWithActions(
-                        BigDecimal.valueOf(entity.getStockPrice()), actions,
-                        entity.getTargetDate(), basis, true).doubleValue(),
+                        BigDecimal.valueOf(entity.stockPrice()), actions,
+                        entity.targetDate(), basis, true).doubleValue(),
                 entity.getOpeningPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null),
                 entity.getHighPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null),
                 entity.getLowPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null)
         );
     }
@@ -590,9 +590,9 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         return latestAnalysisResultEntity
                 .map(entity -> {
                     final Document analysisDocument =
-                            Objects.equals(latestDocument.documentId(), entity.getDocumentId())
+                            Objects.equals(latestDocument.documentId(), entity.documentId())
                                     ? latestDocument
-                                    : documentSpecification.findDocument(entity.getDocumentId());
+                                    : documentSpecification.findDocument(entity.documentId());
                     return AnalysisResult.of(
                             entity,
                             financialStatementSpecification.getFinanceValue(analysisDocument),

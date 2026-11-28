@@ -53,7 +53,7 @@ public class CompanySpecification {
     public Optional<Company> findCompanyByEdinetCode(final String edinetCode) {
         return companyDao.selectByEdinetCode(edinetCode)
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.getIndustryId())));
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())));
     }
 
     /**
@@ -64,7 +64,7 @@ public class CompanySpecification {
      */
     public Optional<Company> findCompanyByCode(final String code) {
         return companyDao.selectByCode(code)
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.getIndustryId())));
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())));
     }
 
     /**
@@ -86,7 +86,7 @@ public class CompanySpecification {
     public List<Company> findFavoriteCompanies() {
         return companyDao.selectByFavorite().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.getIndustryId())))
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
                 .toList();
     }
 
@@ -98,7 +98,7 @@ public class CompanySpecification {
     public List<Company> findStarCompanies() {
         return companyDao.selectByStar().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.getIndustryId())))
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
                 .toList();
     }
 
@@ -217,7 +217,7 @@ public class CompanySpecification {
     @CachePut(CACHE_KEY_ALL_TARGET_COMPANIES)
     public List<Company> findAllTargetCompanies() {
         return companyDao.selectByCodeIsNotNull().stream()
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.getIndustryId())))
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
                 .filter(Company::lived)
                 .filter(company -> industrySpecification.isTarget(company.industryId()))
                 .toList();
