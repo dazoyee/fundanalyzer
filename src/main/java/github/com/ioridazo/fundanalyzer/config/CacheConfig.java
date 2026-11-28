@@ -3,7 +3,6 @@ package github.com.ioridazo.fundanalyzer.config;
 import com.github.benmanes.caffeine.cache.Cache;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.boot.autoconfigure.cache.CacheProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.annotation.EnableCaching;
@@ -60,9 +59,8 @@ public class CacheConfig {
             this.meterRegistry = meterRegistry;
         }
 
-        @NotNull
         @Override
-        protected Cache<Object, Object> createNativeCaffeineCache(@NotNull final String name) {
+        protected Cache<Object, Object> createNativeCaffeineCache(final String name) {
             final Cache<Object, Object> nativeCache = super.createNativeCaffeineCache(name);
             CaffeineCacheMetrics.monitor(meterRegistry, nativeCache, name, Collections.emptyList());
             return nativeCache;

@@ -19,16 +19,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.UnknownContentTypeException;
 
 import java.io.File;
@@ -39,7 +36,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.MessageFormat;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -51,7 +47,7 @@ public class EdinetClient {
 
     private static final String EDINET = "edinet";
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final RetryTemplate retryTemplate;
     private final CircuitBreakerRegistry circuitBreaker;
     private final RateLimiterRegistry rateLimiterRegistry;
@@ -60,11 +56,11 @@ public class EdinetClient {
     String subscriptionKey;
 
     public EdinetClient(
-            @Qualifier("restEdinet") final RestTemplate restTemplate,
+            @Qualifier("restEdinet") final RestClient restClient,
             @Qualifier("retryEdinet") final RetryTemplate retryTemplate,
             final CircuitBreakerRegistry circuitBreaker,
             final RateLimiterRegistry rateLimiterRegistry) {
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.retryTemplate = retryTemplate;
         this.circuitBreaker = circuitBreaker;
         this.rateLimiterRegistry = rateLimiterRegistry;
@@ -131,15 +127,16 @@ public class EdinetClient {
 
                                         try {
                                             // send
-                                            return restTemplate.getForObject(
-                                                    "/api/v2/documents.json?date={date}&type={type}&Subscription-Key={subscriptionKey}",
-                                                    EdinetResponse.class,
-                                                    Map.of(
-                                                            "date", parameter.date().toString(),
-                                                            "type", parameter.type().toValue(),
-                                                            "subscriptionKey", subscriptionKey
-                                                    )
-                                            );
+                                            return restClient.get()
+                                                    .uri(
+                                                            "/api/v2/documents.json?date={date}&type={type}&Subscription-Key={subscriptionKey}",
+                                                            Map.of(
+                                                                    "date", parameter.date().toString(),
+                                                                    "type", parameter.type().toValue(),
+                                                                    "subscriptionKey", subscriptionKey
+                                                            ))
+                                                    .retrieve()
+                                                    .body(EdinetResponse.class);
                                         } catch (final RestClientResponseException e) {
                                             if (e.getStatusCode().is3xxRedirection()) {
                                                 throw redirected(e, Category.DOCUMENT, Process.EDINET);
@@ -156,13 +153,13 @@ public class EdinetClient {
                                                     Process.EDINET
                                             ));
 
-                                            if (HttpStatusCode.valueOf(400) == e.getStatusCode()) {
+                                            if (e.getStatusCode().value() == 400) {
                                                 throw new FundanalyzerRestClientException(
                                                         "リクエスト内容が誤っています。リクエストの内容（エンドポイント、パラメータの形式等）を見直してください。", e);
-                                            } else if (HttpStatusCode.valueOf(404) == e.getStatusCode()) {
+                                            } else if (e.getStatusCode().value() == 404) {
                                                 throw new FundanalyzerCircuitBreakerRecordException(
                                                         "データが取得できません。パラメータの設定値を見直してください。", e);
-                                            } else if (HttpStatusCode.valueOf(500) == e.getStatusCode()) {
+                                            } else if (e.getStatusCode().value() == 500) {
                                                 throw new FundanalyzerCircuitBreakerRecordException(
                                                         "EDINET のトップページ又は金融庁ウェブサイトの各種情報検索サービスにてメンテナンス等の情報を確認してください。", e);
                                             } else {
@@ -269,25 +266,25 @@ public class EdinetClient {
 
                                         try {
                                             // send
-                                            return restTemplate.execute(
-                                                    "/api/v2/documents/{docId}?type={type}&Subscription-Key={subscriptionKey}",
-                                                    HttpMethod.GET,
-                                                    request -> request
-                                                            .getHeaders()
-                                                            .setAccept(Arrays.asList(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL)),
-                                                    response -> copyFile(response, Paths.get(storagePath + "/" + parameter.docId() + ".zip")),
-                                                    Map.of(
-                                                            "docId", parameter.docId(),
-                                                            "type", parameter.type().toValue(),
-                                                            "subscriptionKey", subscriptionKey
-                                                    )
-                                            );
+                                            return restClient.get()
+                                                    .uri(
+                                                            "/api/v2/documents/{docId}?type={type}&Subscription-Key={subscriptionKey}",
+                                                            Map.of(
+                                                                    "docId", parameter.docId(),
+                                                                    "type", parameter.type().toValue(),
+                                                                    "subscriptionKey", subscriptionKey
+                                                            ))
+                                                    .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL)
+                                                    .exchange((request, response) -> {
+                                                        EdinetResponseErrorHandler.requireSuccess(request, response);
+                                                        return copyFile(response, Paths.get(storagePath + "/" + parameter.docId() + ".zip"));
+                                                    });
                                         } catch (final RestClientResponseException e) {
                                             if (e.getStatusCode().is3xxRedirection()) {
                                                 throw redirected(e, Category.DOCUMENT, Process.DOWNLOAD);
                                             }
 
-                                            if (HttpStatusCode.valueOf(403) == e.getStatusCode()) {
+                                            if (e.getStatusCode().value() == 403) {
                                                 log.info(FundanalyzerLogClient.toClientLogObject(
                                                         MessageFormat.format(
                                                                 "EDINETから200以外のHTTPステータスコードが返却されました。" +
@@ -313,17 +310,17 @@ public class EdinetClient {
                                                 ));
                                             }
 
-                                            if (HttpStatusCode.valueOf(400) == e.getStatusCode()) {
+                                            if (e.getStatusCode().value() == 400) {
                                                 throw new FundanalyzerRestClientException(
                                                         "リクエスト内容が誤っています。リクエストの内容（エンドポイント、パラメータの形式等）を見直してください。", e);
-                                            } else if (HttpStatus.valueOf(404) == e.getStatusCode()) {
+                                            } else if (e.getStatusCode().value() == 404) {
                                                 throw new FundanalyzerCircuitBreakerRecordException(
                                                         "データが取得できません。パラメータの設定値を見直してください。対象の書類が非開示となっている可能性があります。", e);
-                                            } else if (HttpStatusCode.valueOf(403) == e.getStatusCode()
+                                            } else if (e.getStatusCode().value() == 403
                                                        && "The request is blocked.".contains(e.getResponseBodyAsString())) {
                                                 throw new FundanalyzerCircuitBreakerRecordException(
                                                         "リクエストがブロックされました。対象の書類を確認してください。", e);
-                                            } else if (HttpStatusCode.valueOf(500) == e.getStatusCode()) {
+                                            } else if (e.getStatusCode().value() == 500) {
                                                 throw new FundanalyzerCircuitBreakerRecordException(
                                                         "EDINET のトップページ又は金融庁ウェブサイトの各種情報検索サービスにてメンテナンス等の情報を確認してください。", e);
                                             } else {

@@ -1,5 +1,7 @@
 package github.com.ioridazo.fundanalyzer.client.edinet;
 
+import github.com.ioridazo.fundanalyzer.config.AppConfig;
+import github.com.ioridazo.fundanalyzer.config.RestClientProperties;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRestClientException;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
@@ -12,15 +14,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.retry.support.RetryTemplate;
-import org.springframework.http.client.OkHttp3ClientHttpRequestFactory;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.DefaultUriBuilderFactory;
+import org.springframework.web.client.RestClient;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,16 +38,13 @@ class EdinetCodeListClientTest {
     void setUp() throws IOException {
         server = new MockWebServer();
         server.start();
-        final RestTemplate restTemplate = new RestTemplate(new OkHttp3ClientHttpRequestFactory(
-                new okhttp3.OkHttpClient.Builder()
-                        .followRedirects(false)
-                        .followSslRedirects(false)
-                        .connectTimeout(Duration.ofSeconds(2))
-                        .readTimeout(Duration.ofSeconds(2))
-                        .build()));
-        restTemplate.setErrorHandler(new EdinetResponseErrorHandler());
-        restTemplate.setUriTemplateHandler(new DefaultUriBuilderFactory(server.url("/").toString()));
-        client = new EdinetCodeListClient(restTemplate, RetryTemplate.builder().maxAttempts(3).fixedBackoff(1).build(),
+        final RestClientProperties.Settings settings = new RestClientProperties.Settings();
+        settings.setBaseUri(server.url("/").toString());
+        settings.setConnectTimeout(Duration.ofSeconds(2));
+        settings.setReadTimeout(Duration.ofSeconds(2));
+        final RestClient restClient = new AppConfig().restClientEdinetCodeList(
+                new RestClientProperties(Map.of("edinet-codelist", settings)));
+        client = new EdinetCodeListClient(restClient, RetryTemplate.builder().maxAttempts(3).fixedBackoff(1).build(),
                 new CircuitBreakerRegistry.Builder().build(), new RateLimiterRegistry.Builder().build());
     }
 

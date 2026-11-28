@@ -25,7 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.springframework.retry.support.RetryTemplate;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.io.File;
 import java.io.IOException;
@@ -45,12 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 @Timeout(10)
 class EdinetClientTest {
@@ -58,7 +54,7 @@ class EdinetClientTest {
     private static final String CIRCUIT_BREAKER_EDINET = "edinet";
 
     private static MockWebServer server;
-    private RestTemplate restTemplate;
+    private RestClient restClient;
     private RetryTemplate retryTemplate;
     private CircuitBreakerRegistry circuitBreakerRegistry;
     private RateLimiterRegistry rateLimiterRegistry;
@@ -70,12 +66,12 @@ class EdinetClientTest {
         server = new MockWebServer();
         server.start();
 
-        this.restTemplate = Mockito.spy(new AppConfig().restTemplateEdinet(properties()));
+        this.restClient = new AppConfig().restClientEdinet(properties());
         this.retryTemplate = new AppConfig().retryTemplateEdinet(properties());
         this.circuitBreakerRegistry = new CircuitBreakerRegistry.Builder().build();
         this.rateLimiterRegistry = new RateLimiterRegistry.Builder().build();
         this.client = Mockito.spy(new EdinetClient(
-                restTemplate,
+                restClient,
                 retryTemplate,
                 circuitBreakerRegistry,
                 rateLimiterRegistry
@@ -280,7 +276,7 @@ class EdinetClientTest {
         @Nested
         class circuitBreaker {
 
-            private RestTemplate restTemplate;
+            private RestClient restClient;
             private CircuitBreakerRegistry circuitBreakerRegistry;
             private EdinetClient client;
 
@@ -289,7 +285,7 @@ class EdinetClientTest {
                 server = new MockWebServer();
                 server.start();
 
-                this.restTemplate = Mockito.spy(new AppConfig().restTemplateEdinet(properties()));
+                this.restClient = new AppConfig().restClientEdinet(properties());
                 this.circuitBreakerRegistry = new CircuitBreakerRegistry.Builder()
                         .withCircuitBreakerConfig(
                                 new CircuitBreakerConfig.Builder()
@@ -302,7 +298,7 @@ class EdinetClientTest {
                         )
                         .build();
                 this.client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -329,7 +325,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("list : HTTPステータス500のときにサーキットブレーカーがオープンすること")
@@ -348,7 +344,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("list : HTTPステータス502のときにサーキットブレーカーがオープンすること")
@@ -367,7 +363,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("list : 通信タイムアウトのときにサーキットブレーカーがオープンすること")
@@ -386,7 +382,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("list : サーキットブレーカーがオープンしないこと")
@@ -408,7 +404,7 @@ class EdinetClientTest {
                 assertEquals("CLOSED", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
                 // オープンしないからリトライは4回
-                verify(restTemplate, times(4)).getForObject(anyString(), any(), anyMap());
+                assertEquals(4, server.getRequestCount());
             }
         }
 
@@ -431,7 +427,7 @@ class EdinetClientTest {
                         )
                         .build();
                 client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -447,7 +443,7 @@ class EdinetClientTest {
                 assertTrue(Objects.requireNonNull(actual.getMessage()).contains("との通信でレートリミッターが作動しました。"));
                 assertEquals("edinet", rateLimiterRegistry.rateLimiter("edinet").getName());
 
-                verify(restTemplate, times(1)).getForObject(anyString(), any(), anyMap());
+                assertEquals(1, server.getRequestCount());
             }
 
             @DisplayName("list : レートリミッターが作動しないこと")
@@ -463,7 +459,7 @@ class EdinetClientTest {
                         )
                         .build();
                 client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -477,7 +473,7 @@ class EdinetClientTest {
 
                 assertDoesNotThrow(() -> client.list(parameter));
                 assertDoesNotThrow(() -> client.list(parameter));
-                verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
         }
 
@@ -493,7 +489,7 @@ class EdinetClientTest {
                     () -> assertEquals("/api/v2/documents.json?date=2019-04-01&type=1&Subscription-Key=subscriptionKey", recordedRequest.getPath()),
                     () -> assertEquals("GET", recordedRequest.getMethod())
             );
-            verify(restTemplate, times(2)).getForObject(anyString(), any(), anyMap());
+            assertEquals(2, server.getRequestCount());
             assertEquals(2, circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getMetrics().getNumberOfFailedCalls());
         }
     }
@@ -549,7 +545,7 @@ class EdinetClientTest {
         @Nested
         class circuitBreaker {
 
-            private RestTemplate restTemplate;
+            private RestClient restClient;
             private CircuitBreakerRegistry circuitBreakerRegistry;
             private EdinetClient client;
 
@@ -558,7 +554,7 @@ class EdinetClientTest {
                 server = new MockWebServer();
                 server.start();
 
-                this.restTemplate = Mockito.spy(new AppConfig().restTemplateEdinet(properties()));
+                this.restClient = new AppConfig().restClientEdinet(properties());
                 this.circuitBreakerRegistry = new CircuitBreakerRegistry.Builder()
                         .withCircuitBreakerConfig(
                                 new CircuitBreakerConfig.Builder()
@@ -571,7 +567,7 @@ class EdinetClientTest {
                         )
                         .build();
                 this.client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -602,7 +598,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("acquisition : HTTPステータス500のときにサーキットブレーカーがオープンすること")
@@ -625,7 +621,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("acquisition : HTTPステータス502のときにサーキットブレーカーがオープンすること")
@@ -648,7 +644,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("acquisition : 通信タイムアウトのときにサーキットブレーカーがオープンすること")
@@ -672,7 +668,7 @@ class EdinetClientTest {
                 assertEquals("edinetとの通信でサーキットブレーカーがオープンしました。", actual2.getMessage());
                 assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
-                verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
 
             @DisplayName("acquisition : サーキットブレーカーがオープンしないこと")
@@ -698,21 +694,21 @@ class EdinetClientTest {
                 assertEquals("CLOSED", circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getState().name());
 
                 // オープンしないからリトライは4回
-                verify(restTemplate, times(4)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(4, server.getRequestCount());
             }
         }
 
         @Nested
         class rateLimiter {
 
-            private RestTemplate restTemplate;
+            private RestClient restClient;
             private RateLimiterRegistry rateLimiterRegistry;
             private EdinetClient client;
 
             @DisplayName("acquisition : レートリミッターが作動すること")
             @Test
             void rateLimiter_do() throws IOException {
-                restTemplate = Mockito.spy(new AppConfig().restTemplateEdinet(properties()));
+                restClient = new AppConfig().restClientEdinet(properties());
                 rateLimiterRegistry = new RateLimiterRegistry.Builder()
                         .withRateLimiterConfig(
                                 new RateLimiterConfig.Builder()
@@ -723,7 +719,7 @@ class EdinetClientTest {
                         )
                         .build();
                 client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -743,13 +739,13 @@ class EdinetClientTest {
                 assertTrue(Objects.requireNonNull(actual.getMessage()).contains("との通信でレートリミッターが作動しました。"));
                 assertEquals("edinet", rateLimiterRegistry.rateLimiter("edinet").getName());
 
-                verify(restTemplate, times(1)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(1, server.getRequestCount());
             }
 
             @DisplayName("acquisition : レートリミッターが作動しないこと")
             @Test
             void rateLimiter_dont() throws IOException {
-                restTemplate = Mockito.spy(new AppConfig().restTemplateEdinet(properties()));
+                restClient = new AppConfig().restClientEdinet(properties());
                 rateLimiterRegistry = new RateLimiterRegistry.Builder()
                         .withRateLimiterConfig(
                                 new RateLimiterConfig.Builder()
@@ -760,7 +756,7 @@ class EdinetClientTest {
                         )
                         .build();
                 client = Mockito.spy(new EdinetClient(
-                        restTemplate,
+                        restClient,
                         retryTemplate,
                         circuitBreakerRegistry,
                         rateLimiterRegistry
@@ -778,7 +774,7 @@ class EdinetClientTest {
 
                 assertDoesNotThrow(() -> client.acquisition(storagePath, parameter));
                 assertDoesNotThrow(() -> client.acquisition(storagePath, parameter));
-                verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+                assertEquals(2, server.getRequestCount());
             }
         }
 
@@ -798,7 +794,7 @@ class EdinetClientTest {
                     () -> assertEquals("/api/v2/documents/docId?type=1&Subscription-Key=subscriptionKey", recordedRequest.getPath()),
                     () -> assertEquals("GET", recordedRequest.getMethod())
             );
-            verify(restTemplate, times(2)).execute(anyString(), any(), any(), any(), anyMap());
+            assertEquals(2, server.getRequestCount());
             assertEquals(2, circuitBreakerRegistry.circuitBreaker(CIRCUIT_BREAKER_EDINET).getMetrics().getNumberOfFailedCalls());
         }
     }

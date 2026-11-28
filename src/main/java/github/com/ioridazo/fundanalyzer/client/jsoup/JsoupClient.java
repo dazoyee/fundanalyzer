@@ -24,8 +24,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.text.MessageFormat;
@@ -48,7 +48,7 @@ public class JsoupClient {
     private static final String YAHOO_FINANCE = "yahoo-finance";
 
     private final RestClientProperties properties;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final RetryTemplate retryTemplate;
     private final CircuitBreakerRegistry circuitBreakerRegistry;
     private final RateLimiterRegistry rateLimiterRegistry;
@@ -56,12 +56,12 @@ public class JsoupClient {
 
     public JsoupClient(
             final RestClientProperties properties,
-            @Qualifier("restJsoup") final RestTemplate restTemplate,
+            @Qualifier("restJsoup") final RestClient restClient,
             @Qualifier("retryJsoup") final RetryTemplate retryTemplate,
             final CircuitBreakerRegistry circuitBreakerRegistry,
             final RateLimiterRegistry rateLimiterRegistry) {
         this.properties = properties;
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.retryTemplate = retryTemplate;
         this.circuitBreakerRegistry = circuitBreakerRegistry;
         this.rateLimiterRegistry = rateLimiterRegistry;
@@ -238,7 +238,7 @@ public class JsoupClient {
 
                                             try {
                                                 // scraping
-                                                return Jsoup.parse(Objects.requireNonNull(restTemplate.getForObject(url, String.class)));
+                                                return Jsoup.parse(Objects.requireNonNull(restClient.get().uri(url).retrieve().body(String.class)));
                                             } catch (final NullPointerException e) {
                                                 throw new FundanalyzerScrapingException(MessageFormat.format(
                                                         "{0}からHTMLを取得できませんでした。\t企業コード:{1}\tURL:{2}",
