@@ -1,6 +1,143 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@import "./theme-v3.css";
+
+@plugin "@tailwindcss/forms";
+
+@source "../../resources/templates";
+@source "../../java/github/com/ioridazo/fundanalyzer/web/view/model";
+
+/* ダークモードは html 要素の .dark クラスで切り替える（OS 設定には追従しない） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-xs: 375px;
+}
+
+/*
+ * Tailwind 3 から見た目を変えないための互換スタイル。
+ * 既定値が変わった項目（枠線色・ボタンのカーソル・プレースホルダ色）を 3 系の値へ戻す。
+ */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+/*
+ * 影の合成を 3 系と同じ構成（ring-offset・ring・影の 3 層）にする。
+ * 4 系は inset の 2 層が加わり、計算済みスタイルの box-shadow が 5 層になるため。
+ * 見た目は変わらない。variant 付き（hover:shadow-* など）は詳細度が高いので影響しない。
+ */
+@layer utilities {
+  .shadow,
+  .shadow-sm,
+  .shadow-lg,
+  .shadow-xl {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }
+}
+
+/*
+ * space-y-* を 3 系の挙動に合わせる。
+ * 3 系は「[hidden] 属性でない直前の兄弟がある要素」の上に余白を付ける。
+ * 4 系は「最後の子でない要素」の下に余白を付けるため、display:none の兄弟
+ * （hidden クラスなど）があると余白の位置が変わる。
+ */
+@layer utilities {
+  .space-y-1 {
+    :where(& > :not(:last-child)) {
+      margin-block: 0;
+    }
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: calc(var(--spacing) * 1);
+    }
+  }
+
+  .space-y-2 {
+    :where(& > :not(:last-child)) {
+      margin-block: 0;
+    }
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: calc(var(--spacing) * 2);
+    }
+  }
+
+  .space-y-3 {
+    :where(& > :not(:last-child)) {
+      margin-block: 0;
+    }
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: calc(var(--spacing) * 3);
+    }
+  }
+
+  .space-y-4 {
+    :where(& > :not(:last-child)) {
+      margin-block: 0;
+    }
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: calc(var(--spacing) * 4);
+    }
+  }
+
+  .space-y-6 {
+    :where(& > :not(:last-child)) {
+      margin-block: 0;
+    }
+
+    & > :not([hidden]) ~ :not([hidden]) {
+      margin-top: calc(var(--spacing) * 6);
+    }
+  }
+}
+
+/*
+ * フォーム部品の focus 時の枠線色（blue-600）を 3 系と同じ優先順位にする。
+ * 3 系は @tailwindcss/forms の規則が詳細度で border-* ユーティリティに勝つが、
+ * 4 系はユーティリティがレイヤーで優先されるため、色指定のあるフォーム部品で枠線色が変わらなくなる。
+ * ダークモードは dark:border-* ユーティリティが勝つ（3 系と同じ）ため対象外にする。
+ */
+html:not(.dark) :is(
+  input:where([type="text"], :not([type]), [type="email"], [type="url"], [type="password"], [type="number"],
+    [type="date"], [type="datetime-local"], [type="month"], [type="search"], [type="tel"], [type="time"],
+    [type="week"]),
+  select,
+  textarea
+):focus {
+  border-color: var(--color-blue-600);
+}
+
+/*
+ * 半透明色を 3 系と同じ rgb() 表記で出力する。
+ * 4 系は color-mix(in oklab) で出力し、計算済みスタイルが oklab() 表記になるため。
+ * 色の値は変わらない。レイヤー外に置いて utilities より優先させる。
+ */
+.dark .dark\:border-amber-500\/40 {
+  border-color: rgb(245 158 11 / 0.4);
+}
+
+.dark .dark\:bg-amber-500\/10 {
+  background-color: rgb(245 158 11 / 0.1);
+}
 
 @layer base {
   /*

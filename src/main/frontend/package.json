@@ -11,11 +11,10 @@
     "watch:js": "esbuild ./scripts/app.js --bundle --outfile=../../../target/classes/static/js/app.js --watch"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/forms": "^0.5.7",
-    "autoprefixer": "^10.4.19",
     "esbuild": "^0.28.2",
-    "postcss": "^8.4.40",
-    "tailwindcss": "^3.4.10"
+    "tailwindcss": "^4.3.5"
   },
   "dependencies": {
     "alpinejs": "^3.17.5",
