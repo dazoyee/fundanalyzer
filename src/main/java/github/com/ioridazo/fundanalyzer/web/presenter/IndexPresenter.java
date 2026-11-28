@@ -1,7 +1,5 @@
 package github.com.ioridazo.fundanalyzer.web.presenter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import github.com.ioridazo.fundanalyzer.domain.service.AnalysisService;
 import github.com.ioridazo.fundanalyzer.domain.service.ViewService;
 import github.com.ioridazo.fundanalyzer.domain.usecase.SystemEventUseCase;
@@ -31,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Controller
 public class IndexPresenter {
@@ -282,7 +282,7 @@ public class IndexPresenter {
             model.addAttribute("labelsJson", objectMapper.writeValueAsString(labelList));
             model.addAttribute("cvJson", objectMapper.writeValueAsString(cvList));
             model.addAttribute("stJson", objectMapper.writeValueAsString(stList));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("チャートデータのJSON変換に失敗: code={}", model.getAttribute("chartId"), e);
             model.addAttribute("labelsJson", "[]");
             model.addAttribute("cvJson", "[]");

@@ -8,7 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
  * dev プロファイル専用のセキュリティ設定。H2 コンソールへのアクセスを許可する。
@@ -34,9 +34,9 @@ public class DevSecurityConfig {
     public SecurityFilterChain h2ConsoleSecurityFilterChain(final HttpSecurity http) throws Exception {
         // H2 コンソールは DispatcherServlet を経由しない専用 Servlet で処理されるため、
         // デフォルトの MVC ベース securityMatcher（HandlerMappingIntrospector 依存）ではマッチせず
-        // 主チェーンにフォールバックしてしまう。AntPathRequestMatcher で明示的にパス一致させる。
+        // 主チェーンにフォールバックしてしまう。PathPatternRequestMatcher で明示的にパス一致させる。
         http
-                .securityMatcher(new AntPathRequestMatcher("/h2-console/**"))
+                .securityMatcher(PathPatternRequestMatcher.withDefaults().matcher("/h2-console/**"))
                 .authorizeHttpRequests(a -> a.anyRequest().permitAll())
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(h -> h.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
