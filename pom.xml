@@ -38,9 +38,9 @@
         <spotbugs.version>4.10.5</spotbugs.version>
 
         <!-- frontend build pipeline (画面刷新タスク Phase 1) -->
-        <frontend-maven-plugin.version>1.15.0</frontend-maven-plugin.version>
-        <node.version>v20.18.0</node.version>
-        <npm.version>10.8.2</npm.version>
+        <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+        <node.version>v26.13.1</node.version>
+        <npm.version>11.20.0</npm.version>
         <frontend.src.directory>${project.basedir}/src/main/frontend</frontend.src.directory>
     </properties>
 
