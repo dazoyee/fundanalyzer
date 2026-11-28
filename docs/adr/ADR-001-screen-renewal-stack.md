@@ -3,6 +3,7 @@
 - **日付**: 2026-04-29
 - **ステータス**: 承認済（2026-04-29、iori-oiso 承認）
 - **決定者**: iori-oiso（プロジェクトオーナー）
+- **注記**: 採用ライブラリの版・Node.js 版・CI の前提は [ADR-0002](ADR-002-stack-modernization.md) で更新している（Tailwind CSS 4、Node.js 26、CI は GitHub Actions）。本文は決定当時の記録として残す
 
 ---
 
@@ -141,3 +142,4 @@
 | 2026-04-29 | 1.0 | iori-oiso + AI（Claude Opus 4.7） | 初版作成・承認 |
 | 2026-04-29 | 1.1 | iori-oiso + AI（Claude Opus 4.7） | §影響 §ネガティブ で Jenkins ノード到達性に関する記述を取消し線に変更し、本タスクではスコープアウト・別タスクで対応する旨を注記（マスタープラン Gate 1 再実施同日記録） |
 | 2026-05-03 | 1.2 | iori-oiso + AI（Claude Opus 4.7） | スマホ UI 刷新タスク（[T20260502-mobile-ui-renewal.md](../notes/T20260502-mobile-ui-renewal.md)）にて **PNG ビジュアルリグレッション採用** に方針変更。初版で「フルカラー比較は不採用」としていたが、モバイル特化の視覚回帰検出が必要と判断し、Playwright Java の `assertThat(page).hasScreenshot()` ベースの baseline 比較（`src/test/resources/playwright-baselines/<screen>-<viewport>.png` 配置・差分許容閾値 `setMaxDiffPixelRatio(0.02)`）を併用する。DOM 構造アサーション（既存 `Phase8ScreenSnapshotTest`）は継続。baseline 更新運用は本 ADR ではなく [T20260502-mobile-ui-renewal.md](../notes/T20260502-mobile-ui-renewal.md) §3.3 を一次情報源とする |
+| 2026-11-28 | 1.3 | iori-oiso + AI（Claude Sonnet 5.5） | 状態欄に注記を追加し、版と CI の前提を [ADR-0002](ADR-002-stack-modernization.md) が更新する旨を示した（本文は変更なし） |

@@ -1,7 +1,6 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.view;
 
 import github.com.ioridazo.fundanalyzer.web.view.model.valuation.CompanyValuationViewModel;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.Id;
@@ -12,62 +11,61 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "valuation_view")
-public class ValuationViewBean {
+public record ValuationViewBean(
 
-    // 証券コード
-    @Id
-    private final String code;
+        // 証券コード
+        @Id
+        String code,
 
-    // 会社名
-    private final String name;
+        // 会社名
+        String name,
 
-    // 対象日付
-    private final LocalDate targetDate;
+        // 対象日付
+        LocalDate targetDate,
 
-    // 株価終値
-    private final BigDecimal stockPrice;
+        // 株価終値
+        BigDecimal stockPrice,
 
-    // グレアム指数
-    private final BigDecimal grahamIndex;
+        // グレアム指数
+        BigDecimal grahamIndex,
 
-    // 割安値
-    private final BigDecimal discountValue;
+        // 割安値
+        BigDecimal discountValue,
 
-    // 割安度
-    private final BigDecimal discountRate;
+        // 割安度
+        BigDecimal discountRate,
 
-    // 提出日
-    private final LocalDate submitDate;
+        // 提出日
+        LocalDate submitDate,
 
-    // 提出日の株価終値
-    private final BigDecimal stockPriceOfSubmitDate;
+        // 提出日の株価終値
+        BigDecimal stockPriceOfSubmitDate,
 
-    // 提出日からの日数
-    private final Long daySinceSubmitDate;
+        // 提出日からの日数
+        Long daySinceSubmitDate,
 
-    // 提出日との株価の差
-    private final BigDecimal differenceFromSubmitDate;
+        // 提出日との株価の差
+        BigDecimal differenceFromSubmitDate,
 
-    // 提出日との株価比率
-    private final BigDecimal submitDateRatio;
+        // 提出日との株価比率
+        BigDecimal submitDateRatio,
 
-    // 提出日のグレアム指数
-    private final BigDecimal grahamIndexOfSubmitDate;
+        // 提出日のグレアム指数
+        BigDecimal grahamIndexOfSubmitDate,
 
-    // 企業価値
-    private final BigDecimal corporateValue;
+        // 企業価値
+        BigDecimal corporateValue,
 
-    // 予想配当利回り
-    private final BigDecimal dividendYield;
+        // 予想配当利回り
+        BigDecimal dividendYield,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    private final LocalDateTime updatedAt;
+        LocalDateTime updatedAt
+) {
 
     public static ValuationViewBean of(final CompanyValuationViewModel viewModel, final LocalDateTime nowLocalDateTime) {
         return new ValuationViewBean(

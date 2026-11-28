@@ -13,14 +13,13 @@ import io.micrometer.observation.annotation.Observed;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,7 +29,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.text.MessageFormat;
-import java.util.Arrays;
 import java.util.function.Predicate;
 
 @Component
@@ -40,17 +38,17 @@ public class EdinetCodeListClient {
     private static final String EDINET_CODE_LIST = "edinet-codelist";
     private static final String FILE_NAME = "Edinetcode.zip";
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final RetryTemplate retryTemplate;
     private final CircuitBreakerRegistry circuitBreakerRegistry;
     private final RateLimiterRegistry rateLimiterRegistry;
 
     public EdinetCodeListClient(
-            @Qualifier("restEdinetCodeList") final RestTemplate restTemplate,
+            @Qualifier("restEdinetCodeList") final RestClient restClient,
             @Qualifier("retryEdinetCodeList") final RetryTemplate retryTemplate,
             final CircuitBreakerRegistry circuitBreakerRegistry,
             final RateLimiterRegistry rateLimiterRegistry) {
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.retryTemplate = retryTemplate;
         this.circuitBreakerRegistry = circuitBreakerRegistry;
         this.rateLimiterRegistry = rateLimiterRegistry;
@@ -79,12 +77,13 @@ public class EdinetCodeListClient {
                 return circuitBreakerRegistry.circuitBreaker(EDINET_CODE_LIST).executeSupplier(() ->
                         rateLimiterRegistry.rateLimiter(EDINET_CODE_LIST).executeSupplier(() -> {
                             try {
-                                return restTemplate.execute(
-                                        "/searchdocument/codelist/Edinetcode.zip",
-                                        HttpMethod.GET,
-                                        request -> request.getHeaders().setAccept(Arrays.asList(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL)),
-                                        response -> copyFile(response, filePath)
-                                );
+                                return restClient.get()
+                                        .uri("/searchdocument/codelist/Edinetcode.zip")
+                                        .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL)
+                                        .exchange((request, response) -> {
+                                            EdinetResponseErrorHandler.requireSuccess(request, response);
+                                            return copyFile(response, filePath);
+                                        });
                             } catch (final RestClientResponseException e) {
                                 if (e.getStatusCode().is3xxRedirection()) {
                                     throw EdinetClient.redirected(e, Category.COMPANY, Process.DOWNLOAD);

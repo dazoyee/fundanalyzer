@@ -86,8 +86,8 @@ public class AnalysisResultSpecification {
     public Optional<AnalysisResultEntity> findLatestAnalysisResult(final String companyCode) {
         return analysisTargetList(companyCode, latestTypeCodes).stream()
                 // latest
-                .max(Comparator.comparing(AnalysisResultEntity::getDocumentPeriod)
-                        .thenComparing(AnalysisResultEntity::getSubmitDate));
+                .max(Comparator.comparing(AnalysisResultEntity::documentPeriod)
+                        .thenComparing(AnalysisResultEntity::submitDate));
     }
 
     /**
@@ -147,7 +147,7 @@ public class AnalysisResultSpecification {
      * @param analysisResult 分析結果
      */
     public void insert(final Document document, final AnalysisResult analysisResult) {
-        final Company company = companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).orElseThrow(FundanalyzerNotExistException::new);
+        final Company company = companySpecification.findCompanyByEdinetCode(document.edinetCode()).orElseThrow(FundanalyzerNotExistException::new);
         try {
             // BPS/EPS/ROE/ROA は財務諸表値から都度計算する（永続列は持たない）。
             // corporate_value / rim_value は算出時点の係数を凍結した値として書き込みを継続する
@@ -156,10 +156,10 @@ public class AnalysisResultSpecification {
                     document.getDocumentPeriod().orElseThrow(() -> new FundanalyzerNotExistException("documentPeriod")),
                     analysisResult.getCorporateValue(),
                     analysisResult.getRimValue().orElse(null),
-                    document.getDocumentTypeCode(),
-                    document.getQuarterType(),
-                    document.getSubmitDate(),
-                    document.getDocumentId(),
+                    document.documentTypeCode(),
+                    document.quarterType(),
+                    document.submitDate(),
+                    document.documentId(),
                     nowLocalDateTime()
             ));
         } catch (final NestedRuntimeException e) {
@@ -171,8 +171,8 @@ public class AnalysisResultSpecification {
                                 "analysis_result",
                                 company.code(),
                                 document.getDocumentPeriod().map(LocalDate::toString).orElse("null"),
-                                document.getDocumentTypeCode().toValue(),
-                                document.getSubmitDate()
+                                document.documentTypeCode().toValue(),
+                                document.submitDate()
                         ),
                         document,
                         Category.ANALYSIS,
@@ -199,11 +199,11 @@ public class AnalysisResultSpecification {
 
             return Optional.of(targetList.stream()
                     // sort
-                    .sorted(Comparator.comparing(AnalysisResultEntity::getDocumentPeriod).reversed())
+                    .sorted(Comparator.comparing(AnalysisResultEntity::documentPeriod).reversed())
                     .toList()
                     // filter
                     .subList(0, year).stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // sum
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
                     // average
@@ -223,7 +223,7 @@ public class AnalysisResultSpecification {
             return Optional.empty();
         } else {
             return Optional.of(targetList.stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // sum
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
                     // average
@@ -244,7 +244,7 @@ public class AnalysisResultSpecification {
             return Optional.empty();
         } else {
             return Optional.of(targetList.stream()
-                    .map(AnalysisResultEntity::getCorporateValue)
+                    .map(AnalysisResultEntity::corporateValue)
                     // (value - average) ^2
                     .map(value -> value.subtract(averageCorporateValue).pow(2))
                     // sum
@@ -305,7 +305,7 @@ public class AnalysisResultSpecification {
             return false;
         }
 
-        final Optional<Company> company = companySpecification.findCompanyByEdinetCode(document.getEdinetCode());
+        final Optional<Company> company = companySpecification.findCompanyByEdinetCode(document.edinetCode());
         //noinspection OptionalIsPresent
         if (company.isEmpty()) {
             return false;
@@ -314,8 +314,8 @@ public class AnalysisResultSpecification {
         return analysisResultDao.selectByUniqueKey(
                 company.get().code(),
                 documentPeriod.get(),
-                document.getDocumentTypeCode().toValue(),
-                document.getSubmitDate()
+                document.documentTypeCode().toValue(),
+                document.submitDate()
         ).isPresent();
     }
 
@@ -330,14 +330,14 @@ public class AnalysisResultSpecification {
         final List<AnalysisResultEntity> analysisTargetList = analysisResultDao.selectByCompanyCodeAndType(companyCode, documentTypeCode);
 
         return analysisTargetList.stream()
-                .map(AnalysisResultEntity::getDocumentPeriod)
+                .map(AnalysisResultEntity::documentPeriod)
                 // null のときはEPOCHとなるため、除外する
                 .filter(period -> !LocalDate.EPOCH.isEqual(period))
                 .distinct()
                 // 最新の企業価値を取得する
                 .map(dp -> analysisTargetList.stream()
-                        .filter(e -> dp.equals(e.getDocumentPeriod()))
-                        .max(Comparator.comparing(AnalysisResultEntity::getSubmitDate)))
+                        .filter(e -> dp.equals(e.documentPeriod()))
+                        .max(Comparator.comparing(AnalysisResultEntity::submitDate)))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();

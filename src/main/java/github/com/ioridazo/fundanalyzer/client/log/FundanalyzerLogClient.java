@@ -50,8 +50,8 @@ public class FundanalyzerLogClient {
             final long durationTime) {
         return Map.of(
                 "fundanalyzer", Map.of(
-                        "documentId", document.getDocumentId(),
-                        "edinetCode", document.getEdinetCode(),
+                        "documentId", document.documentId(),
+                        "edinetCode", document.edinetCode(),
                         "category", category.getValue(),
                         "process", process.getValue(),
                         "function", Function.INTERACTOR.getValue()),
@@ -152,8 +152,8 @@ public class FundanalyzerLogClient {
             final Process process) {
         return Map.of(
                 "fundanalyzer", Map.of(
-                        "documentId", document.getDocumentId(),
-                        "edinetCode", document.getEdinetCode(),
+                        "documentId", document.documentId(),
+                        "edinetCode", document.edinetCode(),
                         "category", category.getValue(),
                         "process", process.getValue(),
                         "function", Function.INTERACTOR.getValue()),
@@ -222,8 +222,8 @@ public class FundanalyzerLogClient {
             final Process process) {
         return Map.of(
                 "fundanalyzer", Map.of(
-                        "documentId", document.getDocumentId(),
-                        "edinetCode", document.getEdinetCode(),
+                        "documentId", document.documentId(),
+                        "edinetCode", document.edinetCode(),
                         "category", category.getValue(),
                         "process", process.getValue(),
                         "function", Function.SPECIFICATION.getValue()),

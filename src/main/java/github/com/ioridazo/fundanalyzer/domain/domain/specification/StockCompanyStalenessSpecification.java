@@ -39,8 +39,8 @@ public class StockCompanyStalenessSpecification {
         final LocalDate thresholdDate = today.minusDays(companyStalenessAlertDays);
         final Map<String, LocalDate> latestTargetDateByCode = stockPriceDao.selectLatestTargetDateAll().stream()
                 .collect(Collectors.toMap(
-                        latestTargetDate -> latestTargetDate.getCompanyCode(),
-                        latestTargetDate -> latestTargetDate.getTargetDate(),
+                        latestTargetDate -> latestTargetDate.companyCode(),
+                        latestTargetDate -> latestTargetDate.targetDate(),
                         (left, right) -> right
                 ));
 

@@ -64,7 +64,7 @@ management:
     health:
       show-details: when-authorized
     env:
-      enabled: false
+      access: none
   info:
     env:
       enabled: false
@@ -122,11 +122,6 @@ app:
         base-uri: https://minkabu.jp
       yahoo-finance:
         base-uri: https://finance.yahoo.co.jp
-
-    executor:
-      core-pool-size: 50
-      queue-capacity: 50
-      max-pool-size: 500
 
     view:
       discount-rate: 120  # 以上を表示

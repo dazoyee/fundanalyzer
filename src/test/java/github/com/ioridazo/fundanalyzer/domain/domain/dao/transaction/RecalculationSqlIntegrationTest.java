@@ -64,7 +64,7 @@ class RecalculationSqlIntegrationTest {
                 documentId,
                 LocalDateTime.now()
         )).getEntity();
-        final Integer analysisResultId = inserted.getId();
+        final Integer analysisResultId = inserted.id();
 
         // 3. valuation（stock_price=200 に対し、再計算前の古い割引値・割引率を仮に保持させておく）
         valuationDao.insert(ValuationEntity.of(
@@ -96,7 +96,7 @@ class RecalculationSqlIntegrationTest {
         // 5. 検証: discount_value = 1300 - 200 = 1100, discount_rate = round(1300/200, 2) = 6.50
         final List<ValuationEntity> actualList = valuationDao.selectByCode(companyCode);
         final Optional<ValuationEntity> actual = actualList.stream()
-                .filter(v -> analysisResultId.equals(v.getAnalysisResultId()))
+                .filter(v -> analysisResultId.equals(v.analysisResultId()))
                 .findFirst();
         assertTrue(actual.isPresent());
 
@@ -105,7 +105,7 @@ class RecalculationSqlIntegrationTest {
                 newCorporateValue.divide(BigDecimal.valueOf(200), 2, RoundingMode.HALF_UP);
 
         // FLOAT 列に保存されるため、BigDecimal#compareTo の完全一致ではなく実用上十分な許容誤差で比較する
-        assertEquals(expectedDiscountValue.doubleValue(), actual.get().getDiscountValue().doubleValue(), 0.01);
-        assertEquals(expectedDiscountRate.doubleValue(), actual.get().getDiscountRate().doubleValue(), 0.01);
+        assertEquals(expectedDiscountValue.doubleValue(), actual.get().discountValue().doubleValue(), 0.01);
+        assertEquals(expectedDiscountRate.doubleValue(), actual.get().discountRate().doubleValue(), 0.01);
     }
 }

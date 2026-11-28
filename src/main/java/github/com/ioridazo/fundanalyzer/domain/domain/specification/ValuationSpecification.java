@@ -70,7 +70,7 @@ public class ValuationSpecification {
      */
     public Optional<ValuationEntity> findLatestValuation(final String companyCode, final LocalDate submitDate) {
         return valuationDao.selectByCodeAndSubmitDate(companyCode, submitDate).stream()
-                .max(Comparator.comparing(ValuationEntity::getTargetDate));
+                .max(Comparator.comparing(ValuationEntity::targetDate));
     }
 
     /**
@@ -82,7 +82,7 @@ public class ValuationSpecification {
      */
     public Optional<ValuationEntity> findValuationOfSubmitDate(final String companyCode, final LocalDate submitDate) {
         return valuationDao.selectByCodeAndSubmitDate(companyCode, submitDate).stream()
-                .min(Comparator.comparing(ValuationEntity::getDaySinceSubmitDate));
+                .min(Comparator.comparing(ValuationEntity::daySinceSubmitDate));
     }
 
     /**
@@ -95,13 +95,13 @@ public class ValuationSpecification {
         final List<ValuationEntity> valuationList = valuationDao.selectByCode(companyCode);
         // 最新の提出日を取得する
         final LocalDate latestSubmitDate = valuationList.stream()
-                .max(Comparator.comparing(ValuationEntity::getSubmitDate))
-                .map(ValuationEntity::getSubmitDate)
+                .max(Comparator.comparing(ValuationEntity::submitDate))
+                .map(ValuationEntity::submitDate)
                 .orElse(LocalDate.EPOCH);
         // 最新の提出日かつ最新の対象日を取得する
         return valuationList.stream()
-                .filter(entity -> latestSubmitDate.equals(entity.getSubmitDate()))
-                .max(Comparator.comparing(ValuationEntity::getTargetDate));
+                .filter(entity -> latestSubmitDate.equals(entity.submitDate()))
+                .max(Comparator.comparing(ValuationEntity::targetDate));
     }
 
     /**
@@ -132,12 +132,12 @@ public class ValuationSpecification {
     public List<ValuationEntity> findValuation(final String companyCode) {
         final List<ValuationEntity> entityList = valuationDao.selectByCode(companyCode);
         return entityList.stream()
-                .map(ValuationEntity::getTargetDate)
+                .map(ValuationEntity::targetDate)
                 .distinct()
                 // 最新の提出日を取得する
                 .map(targetDate -> entityList.stream()
-                        .filter(e -> targetDate.equals(e.getTargetDate()))
-                        .max(Comparator.comparing(ValuationEntity::getSubmitDate))
+                        .filter(e -> targetDate.equals(e.targetDate()))
+                        .max(Comparator.comparing(ValuationEntity::submitDate))
                         .orElseThrow()
                 )
                 .toList();
@@ -172,19 +172,19 @@ public class ValuationSpecification {
             if (valuation.getGrahamIndex().isPresent()) {
                 continue;
             }
-            final Optional<AnalysisResultEntity> analysisResult = Optional.ofNullable(valuation.getAnalysisResultId())
+            final Optional<AnalysisResultEntity> analysisResult = Optional.ofNullable(valuation.analysisResultId())
                     .flatMap(analysisResultSpecification::findAnalysisResult);
-            final Optional<StockPriceEntity> stock = stockSpecification.findStock(valuation.getCompanyCode(), valuation.getTargetDate());
+            final Optional<StockPriceEntity> stock = stockSpecification.findStock(valuation.companyCode(), valuation.targetDate());
             if (analysisResult.isEmpty() || stock.isEmpty()) {
                 continue;
             }
             final Optional<BigDecimal> grahamIndex = investmentIndicatorReconciliationService
-                    .reconcile(valuation.getCompanyCode(), List.of(stock.get()), List.of(analysisResult.get()))
+                    .reconcile(valuation.companyCode(), List.of(stock.get()), List.of(analysisResult.get()))
                     .stream()
                     .findFirst()
                     .flatMap(IndicatorValue::getGrahamIndex);
             if (grahamIndex.isPresent()) {
-                updatedCount += valuationDao.updateGrahamIndexById(valuation.getId(), grahamIndex.get());
+                updatedCount += valuationDao.updateGrahamIndexById(valuation.id(), grahamIndex.get());
             }
         }
         return updatedCount;
@@ -206,11 +206,11 @@ public class ValuationSpecification {
                                 "一意制約違反のため、データベースへの登録をスキップします。" +
                                 "\tテーブル名:{0}\t企業コード:{1}\t対象日付:{2}\t株価:{3}",
                                 "valuation",
-                                stock.getCompanyCode(),
-                                stock.getTargetDate(),
-                                stock.getStockPrice()
+                                stock.companyCode(),
+                                stock.targetDate(),
+                                stock.stockPrice()
                         ),
-                        companySpecification.findCompanyByCode(stock.getCompanyCode()).map(Company::edinetCode).orElse("null"),
+                        companySpecification.findCompanyByCode(stock.companyCode()).map(Company::edinetCode).orElse("null"),
                         Category.STOCK,
                         Process.EVALUATE
                 ), e);
@@ -220,11 +220,11 @@ public class ValuationSpecification {
                                 "整合性制約 (外部キー、主キー、または一意キー) 違反のため、データベースへの登録をスキップします。" +
                                 "\tテーブル名:{0}\t企業コード:{0}\t対象日付:{1}\t株価:{2}",
                                 "valuation",
-                                stock.getCompanyCode(),
-                                stock.getTargetDate(),
-                                stock.getStockPrice()
+                                stock.companyCode(),
+                                stock.targetDate(),
+                                stock.stockPrice()
                         ),
-                        companySpecification.findCompanyByCode(stock.getCompanyCode()).map(Company::edinetCode).orElse("null"),
+                        companySpecification.findCompanyByCode(stock.companyCode()).map(Company::edinetCode).orElse("null"),
                         Category.STOCK,
                         Process.EVALUATE
                 ), e);
@@ -242,13 +242,13 @@ public class ValuationSpecification {
      * @return 評価結果
      */
     ValuationEntity evaluate(final StockPriceEntity stock, final AnalysisResultEntity analysisResult) {
-        final String code = stock.getCompanyCode();
-        final LocalDate targetDate = stock.getTargetDate();
+        final String code = stock.companyCode();
+        final LocalDate targetDate = stock.targetDate();
         final BigDecimal adjustedStockPrice = corporateActionSpecification.adjustToBasis(
-                BigDecimal.valueOf(stock.getStockPrice()),
-                stock.getCompanyCode(),
-                stock.getTargetDate(),
-                analysisResult.getSubmitDate(),
+                BigDecimal.valueOf(stock.stockPrice()),
+                stock.companyCode(),
+                stock.targetDate(),
+                analysisResult.submitDate(),
                 true
         );
         // グレアム指数は都度計算値（調整後株価 × 分析結果の書類から都度計算した bps/eps）から算出する。
@@ -258,23 +258,23 @@ public class ValuationSpecification {
                 .stream()
                 .findFirst()
                 .flatMap(IndicatorValue::getGrahamIndex);
-        final LocalDate submitDate = analysisResult.getSubmitDate();
+        final LocalDate submitDate = analysisResult.submitDate();
         final BigDecimal stockPriceOfSubmitDate = getStockPriceOfSubmitDate(code, submitDate);
 
         return ValuationEntity.of(
                 code,
                 submitDate,
                 targetDate,
-                stock.getId(),
+                stock.id(),
                 adjustedStockPrice,
                 null,
                 grahamIndex.orElse(null),
                 ChronoUnit.DAYS.between(submitDate, targetDate),
                 adjustedStockPrice.subtract(stockPriceOfSubmitDate),
                 adjustedStockPrice.divide(stockPriceOfSubmitDate, SECOND_DECIMAL_PLACE, RoundingMode.HALF_UP),
-                analysisResult.getCorporateValue().subtract(adjustedStockPrice),
-                analysisResult.getCorporateValue().divide(adjustedStockPrice, SECOND_DECIMAL_PLACE, RoundingMode.HALF_UP),
-                analysisResult.getId(),
+                analysisResult.corporateValue().subtract(adjustedStockPrice),
+                analysisResult.corporateValue().divide(adjustedStockPrice, SECOND_DECIMAL_PLACE, RoundingMode.HALF_UP),
+                analysisResult.id(),
                 nowLocalDateTime()
         );
     }
@@ -282,13 +282,13 @@ public class ValuationSpecification {
     private BigDecimal getStockPriceOfSubmitDate(final String companyCode, final LocalDate submitDate) {
         // 過去のvaluationレコードから取得する
         final Optional<ValuationEntity> valuation = valuationDao.selectByCodeAndSubmitDate(companyCode, submitDate).stream()
-                .min(Comparator.comparing(ValuationEntity::getDaySinceSubmitDate));
+                .min(Comparator.comparing(ValuationEntity::daySinceSubmitDate));
         if (valuation.isPresent()) {
-            return valuation.get().getStockPrice();
+            return valuation.get().stockPrice();
         }
 
         // 上記になければ提出日の株価を取得する
-        final Optional<Double> stock = stockSpecification.findStock(companyCode, submitDate).map(StockPriceEntity::getStockPrice);
+        final Optional<Double> stock = stockSpecification.findStock(companyCode, submitDate).map(StockPriceEntity::stockPrice);
         if (stock.isPresent()) {
             return BigDecimal.valueOf(stock.get());
         }

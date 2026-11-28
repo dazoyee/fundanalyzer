@@ -1,7 +1,5 @@
 package github.com.ioridazo.fundanalyzer.web.presenter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import github.com.ioridazo.fundanalyzer.domain.domain.specification.StockCompanyStalenessSpecification.StaleCompany;
 import github.com.ioridazo.fundanalyzer.domain.service.ViewService;
 import github.com.ioridazo.fundanalyzer.domain.usecase.ViewCorporateUseCase.SummaryChartData;
@@ -20,6 +18,7 @@ import org.springframework.ui.Model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
@@ -96,7 +95,7 @@ class AnalysisPresenterTest {
 
         @Test
         @DisplayName("チャート用 JSON 属性を設定して fragment 名を返す")
-        void returnsChartFragmentWithJsonAttributes() throws JsonProcessingException {
+        void returnsChartFragmentWithJsonAttributes() {
             final String code = "1234";
             final Model model = mock(Model.class);
             when(viewService.getSummaryChartView(any())).thenReturn(new SummaryChartData(
@@ -195,7 +194,7 @@ class AnalysisPresenterTest {
 
         @Test
         @DisplayName("存在しないコードの場合は空 JSON を設定する")
-        void returnsEmptyJsonWhenCodeDoesNotExist() throws JsonProcessingException {
+        void returnsEmptyJsonWhenCodeDoesNotExist() {
             final String code = "9999";
             final Model model = mock(Model.class);
             when(viewService.getSummaryChartView(any()))

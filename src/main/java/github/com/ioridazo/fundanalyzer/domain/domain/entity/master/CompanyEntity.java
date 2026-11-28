@@ -2,7 +2,6 @@ package github.com.ioridazo.fundanalyzer.domain.domain.entity.master;
 
 import github.com.ioridazo.fundanalyzer.client.csv.bean.EdinetCsvResultBean;
 import github.com.ioridazo.fundanalyzer.domain.value.Company;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.Id;
@@ -11,52 +10,51 @@ import org.seasar.doma.Table;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "company")
-public class CompanyEntity {
+public record CompanyEntity(
 
-    // 証券コード
-    private final String code;
+        // 証券コード
+        String code,
 
-    // 銘柄名
-    private final String companyName;
+        // 銘柄名
+        String companyName,
 
-    // 業種
-    private final Integer industryId;
+        // 業種
+        Integer industryId,
 
-    // EDINETコード
-    @Id
-    private final String edinetCode;
+        // EDINETコード
+        @Id
+        String edinetCode,
 
-    // 上場区分
-    private final String listCategories;
+        // 上場区分
+        String listCategories,
 
-    // 連結の有無
-    private final String consolidated;
+        // 連結の有無
+        String consolidated,
 
-    // 資本金
-    private final Integer capitalStock;
+        // 資本金
+        Integer capitalStock,
 
-    // 決算日
-    private final String settlementDate;
+        // 決算日
+        String settlementDate,
 
-    // お気に入り
-    private final String favorite;
+        // お気に入り
+        String favorite,
 
-    // 除外フラグ
-    private final String removed;
+        // 除外フラグ
+        String removed,
 
-    // 注目
-    private final String star;
+        // 注目
+        String star,
 
-    // 登録日
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        // 登録日
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    // 更新日
-    private final LocalDateTime updatedAt;
+        // 更新日
+        LocalDateTime updatedAt
+) {
 
     public Optional<String> getCode() {
         return Optional.ofNullable(code);

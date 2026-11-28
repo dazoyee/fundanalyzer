@@ -30,7 +30,7 @@ class CompanyEntityTest {
                 ),
                 LocalDateTime.of(2022, 6, 18, 23, 0)
         );
-        assertEquals("1", companyEntity.getFavorite());
+        assertEquals("1", companyEntity.favorite());
     }
 
     @DisplayName("ofUpdateStar : 注目を更新する")
@@ -53,6 +53,6 @@ class CompanyEntityTest {
                 ),
                 LocalDateTime.of(2022, 6, 18, 23, 0)
         );
-        assertEquals("1", companyEntity.getStar());
+        assertEquals("1", companyEntity.star());
     }
 }

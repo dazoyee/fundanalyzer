@@ -79,7 +79,7 @@ Gate 1 / Gate 3 は人間レビュアの承認が必須です（スキップ不�
 
 `.github/workflows/pipeline.yml` の `Pipeline` ワークフローが、リリースブランチ作成から
 本番デプロイ・`develop` へのバックマージまでを自動実行する。トリガーは `workflow_dispatch` で、
-`version` 入力を空にすると CI（テストのみ）、バージョンを指定するとリリース＋本番デプロイが走る。
+`version` 入力を空にすると CI（Temurin 25 の `windows-latest` で `./mvnw clean test -DexcludedGroups=playwright`）、バージョンを指定するとリリース＋本番デプロイが走る。
 
 ```bash
 # CIのみ実行（テスト）
@@ -165,6 +165,9 @@ git branch -d release/vX.Y.Z
 
 Maven Wrapper を使用します（`mvn` コマンドは使用しない）。
 
+JDK 25 が必要です（Mac の Homebrew なら `JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`）。
+スクリーンショット回帰テスト（`MobileScreenshotRegressionTest`、playwright グループ）の基準画像は撮影した macOS の Chromium でのみ一致します。別の OS では撮り直してください（手順はテストクラスの Javadoc）。
+
 ```bash
 # クリーンビルド
 ./mvnw clean package
@@ -172,7 +175,7 @@ Maven Wrapper を使用します（`mvn` コマンドは使用しない）。
 # テスト実行（Playwright 除外）
 ./mvnw test -DexcludedGroups=playwright
 
-# 静的解析一式（CI と同等）
+# 静的解析一式（CI には含まれないためローカルで実行する）
 ./mvnw test surefire-report:report pmd:pmd pmd:cpd jacoco:report spotbugs:spotbugs
 ./mvnw checkstyle:check
 ```
@@ -181,8 +184,9 @@ Maven Wrapper を使用します（`mvn` コマンドは使用しない）。
 
 ## コーディング規約
 
-- Java 17 / Spring Boot 3.1.0
-- Lombok 使用中（既存コードに準拠）
+- Java 25 / Spring Boot 4.1.3
+- 値クラス・エンティティは `record` で書く（Lombok は可変クラスなど既存の一部のみ）
+- `logging.level.org.apache.hc` を DEBUG 以下にしない（EDINET の API キーを含む URL がログに出る）
 - Checkstyle: `sun_checks.xml`（`./mvnw checkstyle:check` で確認）
 - パッケージ構成: 機能別（`user/`, `order/` 等）。タイプ別（`controller/`, `service/`）は禁止
 - クリーンアーキテクチャの依存方向を崩さない（`web` → `usecase` → `interactor` → `service/dao`）

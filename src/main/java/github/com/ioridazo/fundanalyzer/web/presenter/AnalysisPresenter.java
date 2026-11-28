@@ -1,7 +1,5 @@
 package github.com.ioridazo.fundanalyzer.web.presenter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import github.com.ioridazo.fundanalyzer.domain.domain.specification.StockCompanyStalenessSpecification.StaleCompany;
 import github.com.ioridazo.fundanalyzer.domain.service.ViewService;
 import github.com.ioridazo.fundanalyzer.domain.usecase.ViewCorporateUseCase.SummaryChartData;
@@ -31,6 +29,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 分析ダッシュボード画面を返す Presenter。
@@ -132,7 +132,7 @@ public class AnalysisPresenter {
         } catch (FundanalyzerNotExistException e) {
             log.warn("analysisChart: 企業コードが存在しない: code={}", code);
             populateEmptyChartModel(model);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("analysisChart: チャートデータのJSON変換に失敗: code={}", code, e);
             populateEmptyChartModel(model);
         }
@@ -201,7 +201,7 @@ public class AnalysisPresenter {
             discountCountsJson = objectMapper.writeValueAsString(discountCounts);
             grahamLabelsJson = objectMapper.writeValueAsString(grahamLabels);
             grahamCountsJson = objectMapper.writeValueAsString(grahamCounts);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("analysisDistribution: チャートデータのJSON変換に失敗", e);
         }
         model.addAttribute("distribution", result);
@@ -243,7 +243,7 @@ public class AnalysisPresenter {
     private void populateChartModel(
             final Model model,
             final List<AnalysisResultViewModel> analysis,
-            final List<StockPriceViewModel> allStockPrices) throws JsonProcessingException {
+            final List<StockPriceViewModel> allStockPrices) {
         final List<String> labelList = analysis.stream()
                 .map(vm -> vm.documentPeriod().toString())
                 .toList();
@@ -266,7 +266,7 @@ public class AnalysisPresenter {
 
     private void populateTrendChartModel(
             final Model model,
-            final List<CompanyValuationViewModel> valuationView) throws JsonProcessingException {
+            final List<CompanyValuationViewModel> valuationView) {
         final List<String> trendLabels = valuationView.stream()
                 .map(vm -> vm.targetDate().toString())
                 .toList();
@@ -321,7 +321,7 @@ public class AnalysisPresenter {
         }
         try {
             return objectMapper.writeValueAsString(points);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "[]";
         }
     }

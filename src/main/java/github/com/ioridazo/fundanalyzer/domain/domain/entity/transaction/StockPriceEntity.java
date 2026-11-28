@@ -4,7 +4,6 @@ import github.com.ioridazo.fundanalyzer.client.jsoup.result.NikkeiResultBean;
 import github.com.ioridazo.fundanalyzer.client.jsoup.result.StockPriceResultBean;
 import github.com.ioridazo.fundanalyzer.domain.util.Parser;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerScrapingException;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -18,50 +17,49 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "stock_price")
-public class StockPriceEntity {
+public record StockPriceEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private final String companyCode;
+        String companyCode,
 
-    private final LocalDate targetDate;
+        LocalDate targetDate,
 
-    private final Double stockPrice;
+        Double stockPrice,
 
-    private final Double openingPrice;
+        Double openingPrice,
 
-    private final Double highPrice;
+        Double highPrice,
 
-    private final Double lowPrice;
+        Double lowPrice,
 
-    private final Integer volume;
+        Integer volume,
 
-    private final String per;
+        String per,
 
-    private final String pbr;
+        String pbr,
 
-    private final String roe;
+        String roe,
 
-    private final String numberOfShares;
+        String numberOfShares,
 
-    private final String marketCapitalization;
+        String marketCapitalization,
 
-    private final String dividendYield;
+        String dividendYield,
 
-    private final String shareholderBenefit;
+        String shareholderBenefit,
 
-    private final String sourceOf;
+        String sourceOf,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    private final LocalDateTime updatedAt;
+        LocalDateTime updatedAt
+) {
 
     /**
      * 日経のスクレイピング結果からデータベース登録するためにマッピングする

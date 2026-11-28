@@ -207,12 +207,12 @@ class ValuationSpecificationTest {
             var actual = valuationSpecification.findValuation(code);
 
             assertAll(
-                    () -> assertEquals(LocalDate.parse("2022-07-09"), actual.get(0).getTargetDate()),
-                    () -> assertEquals(LocalDate.parse("2022-07-01"), actual.get(0).getSubmitDate()),
-                    () -> assertEquals(LocalDate.parse("2022-07-10"), actual.get(1).getTargetDate()),
-                    () -> assertEquals(LocalDate.parse("2022-07-01"), actual.get(1).getSubmitDate()),
-                    () -> assertEquals(LocalDate.parse("2022-08-11"), actual.get(2).getTargetDate()),
-                    () -> assertEquals(LocalDate.parse("2022-08-11"), actual.get(2).getSubmitDate())
+                    () -> assertEquals(LocalDate.parse("2022-07-09"), actual.get(0).targetDate()),
+                    () -> assertEquals(LocalDate.parse("2022-07-01"), actual.get(0).submitDate()),
+                    () -> assertEquals(LocalDate.parse("2022-07-10"), actual.get(1).targetDate()),
+                    () -> assertEquals(LocalDate.parse("2022-07-01"), actual.get(1).submitDate()),
+                    () -> assertEquals(LocalDate.parse("2022-08-11"), actual.get(2).targetDate()),
+                    () -> assertEquals(LocalDate.parse("2022-08-11"), actual.get(2).submitDate())
             );
             assertEquals(3, actual.size());
         }
@@ -247,19 +247,19 @@ class ValuationSpecificationTest {
                     ));
 
             assertAll(
-                    () -> assertEquals("code", actual.getCompanyCode(), "companyCode"),
-                    () -> assertEquals(LocalDate.parse("2022-06-12"), actual.getSubmitDate(), "submitDate"),
-                    () -> assertEquals(LocalDate.parse("2022-07-02"), actual.getTargetDate(), "targetDate"),
+                    () -> assertEquals("code", actual.companyCode(), "companyCode"),
+                    () -> assertEquals(LocalDate.parse("2022-06-12"), actual.submitDate(), "submitDate"),
+                    () -> assertEquals(LocalDate.parse("2022-07-02"), actual.targetDate(), "targetDate"),
                     () -> assertEquals(1, actual.getStockPriceId().orElse(null), "stockPriceId"),
-                    () -> assertEquals(BigDecimal.valueOf(500.0), actual.getStockPrice(), "stockPrice"),
+                    () -> assertEquals(BigDecimal.valueOf(500.0), actual.stockPrice(), "stockPrice"),
                     // investment_indicator への書き込みは停止しているため、紐づく ID は常に null を保存する
                     () -> assertNull(actual.getInvestmentIndicatorId().orElse(null), "investmentIndicatorId"),
                     () -> assertNull(actual.getGrahamIndex().orElse(null), "grahamIndex"),
-                    () -> assertEquals(20, actual.getDaySinceSubmitDate(), "daySinceSubmitDate"),
-                    () -> assertEquals(BigDecimal.valueOf(-100.0), actual.getDifferenceFromSubmitDate(), "differenceFromSubmitDate"),
-                    () -> assertEquals(BigDecimal.valueOf(0.83), actual.getSubmitDateRatio(), "submitDateRatio"),
-                    () -> assertEquals(BigDecimal.valueOf(1500.0), actual.getDiscountValue(), "discountValue"),
-                    () -> assertEquals(BigDecimal.valueOf(400, 2), actual.getDiscountRate(), "discountRate")
+                    () -> assertEquals(20, actual.daySinceSubmitDate(), "daySinceSubmitDate"),
+                    () -> assertEquals(BigDecimal.valueOf(-100.0), actual.differenceFromSubmitDate(), "differenceFromSubmitDate"),
+                    () -> assertEquals(BigDecimal.valueOf(0.83), actual.submitDateRatio(), "submitDateRatio"),
+                    () -> assertEquals(BigDecimal.valueOf(1500.0), actual.discountValue(), "discountValue"),
+                    () -> assertEquals(BigDecimal.valueOf(400, 2), actual.discountRate(), "discountRate")
             );
         }
 
@@ -310,11 +310,11 @@ class ValuationSpecificationTest {
                     ));
 
             assertAll(
-                    () -> assertEquals(0, BigDecimal.valueOf(1000.0).compareTo(actual.getStockPrice())),
-                    () -> assertEquals(0, BigDecimal.valueOf(400.0).compareTo(actual.getDifferenceFromSubmitDate())),
-                    () -> assertEquals(0, BigDecimal.valueOf(167, 2).compareTo(actual.getSubmitDateRatio())),
-                    () -> assertEquals(0, BigDecimal.valueOf(1000.0).compareTo(actual.getDiscountValue())),
-                    () -> assertEquals(0, BigDecimal.valueOf(200, 2).compareTo(actual.getDiscountRate()))
+                    () -> assertEquals(0, BigDecimal.valueOf(1000.0).compareTo(actual.stockPrice())),
+                    () -> assertEquals(0, BigDecimal.valueOf(400.0).compareTo(actual.differenceFromSubmitDate())),
+                    () -> assertEquals(0, BigDecimal.valueOf(167, 2).compareTo(actual.submitDateRatio())),
+                    () -> assertEquals(0, BigDecimal.valueOf(1000.0).compareTo(actual.discountValue())),
+                    () -> assertEquals(0, BigDecimal.valueOf(200, 2).compareTo(actual.discountRate()))
             );
         }
 
@@ -345,7 +345,7 @@ class ValuationSpecificationTest {
                     )
             );
 
-            assertEquals(Long.valueOf(day), actual.getDaySinceSubmitDate());
+            assertEquals(Long.valueOf(day), actual.daySinceSubmitDate());
         }
 
         @DisplayName("evaluate : differenceFromSubmitDateを確認する")
@@ -376,7 +376,7 @@ class ValuationSpecificationTest {
                     )
             );
 
-            assertEquals(BigDecimal.valueOf(difference), actual.getDifferenceFromSubmitDate());
+            assertEquals(BigDecimal.valueOf(difference), actual.differenceFromSubmitDate());
         }
 
         @DisplayName("evaluate : submitDateRatioを確認する")
@@ -407,7 +407,7 @@ class ValuationSpecificationTest {
                     )
             );
 
-            assertEquals(BigDecimal.valueOf(submitDateRatio, 2), actual.getSubmitDateRatio());
+            assertEquals(BigDecimal.valueOf(submitDateRatio, 2), actual.submitDateRatio());
         }
 
         @DisplayName("evaluate : discountValueを確認する")
@@ -438,7 +438,7 @@ class ValuationSpecificationTest {
                     )
             );
 
-            assertEquals(BigDecimal.valueOf(discountValue), actual.getDiscountValue());
+            assertEquals(BigDecimal.valueOf(discountValue), actual.discountValue());
         }
 
         @DisplayName("evaluate : discountRateを確認する")
@@ -469,7 +469,7 @@ class ValuationSpecificationTest {
                     )
             );
 
-            assertEquals(BigDecimal.valueOf(discountRate, 2), actual.getDiscountRate());
+            assertEquals(BigDecimal.valueOf(discountRate, 2), actual.discountRate());
         }
 
         private StockPriceEntity stockPrice(LocalDate targetDate, Double stockPrice) {
@@ -546,8 +546,8 @@ class ValuationSpecificationTest {
 
             assertAll(
                     () -> assertTrue(actual.isPresent()),
-                    () -> assertEquals(2, actual.orElseThrow().getId()),
-                    () -> assertEquals(LocalDate.parse("2022-08-20"), actual.orElseThrow().getTargetDate())
+                    () -> assertEquals(2, actual.orElseThrow().id()),
+                    () -> assertEquals(LocalDate.parse("2022-08-20"), actual.orElseThrow().targetDate())
             );
         }
 
@@ -588,8 +588,8 @@ class ValuationSpecificationTest {
 
             assertAll(
                     () -> assertTrue(actual.isPresent()),
-                    () -> assertEquals(1, actual.orElseThrow().getId()),
-                    () -> assertEquals(0L, actual.orElseThrow().getDaySinceSubmitDate())
+                    () -> assertEquals(1, actual.orElseThrow().id()),
+                    () -> assertEquals(0L, actual.orElseThrow().daySinceSubmitDate())
             );
         }
 
@@ -631,9 +631,9 @@ class ValuationSpecificationTest {
 
             assertAll(
                     () -> assertTrue(actual.isPresent()),
-                    () -> assertEquals(4, actual.orElseThrow().getId()),
-                    () -> assertEquals(LocalDate.parse("2022-06-12"), actual.orElseThrow().getSubmitDate()),
-                    () -> assertEquals(LocalDate.parse("2022-09-30"), actual.orElseThrow().getTargetDate())
+                    () -> assertEquals(4, actual.orElseThrow().id()),
+                    () -> assertEquals(LocalDate.parse("2022-06-12"), actual.orElseThrow().submitDate()),
+                    () -> assertEquals(LocalDate.parse("2022-09-30"), actual.orElseThrow().targetDate())
             );
         }
 
@@ -843,8 +843,8 @@ class ValuationSpecificationTest {
                     stockPrice(targetDate, 500.0), analysisResult());
 
             assertAll(
-                    () -> assertEquals(BigDecimal.valueOf(-300.0), actual.getDifferenceFromSubmitDate()),
-                    () -> assertEquals(BigDecimal.valueOf(63, 2), actual.getSubmitDateRatio())
+                    () -> assertEquals(BigDecimal.valueOf(-300.0), actual.differenceFromSubmitDate()),
+                    () -> assertEquals(BigDecimal.valueOf(63, 2), actual.submitDateRatio())
             );
         }
 
@@ -862,8 +862,8 @@ class ValuationSpecificationTest {
                     stockPrice(targetDate, 500.0), analysisResult());
 
             assertAll(
-                    () -> assertEquals(BigDecimal.valueOf(100.0), actual.getDifferenceFromSubmitDate()),
-                    () -> assertEquals(BigDecimal.valueOf(125, 2), actual.getSubmitDateRatio())
+                    () -> assertEquals(BigDecimal.valueOf(100.0), actual.differenceFromSubmitDate()),
+                    () -> assertEquals(BigDecimal.valueOf(125, 2), actual.submitDateRatio())
             );
         }
 

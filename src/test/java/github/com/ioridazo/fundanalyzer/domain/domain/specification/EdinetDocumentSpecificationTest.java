@@ -2,8 +2,8 @@ package github.com.ioridazo.fundanalyzer.domain.domain.specification;
 
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.EdinetResponse;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
+import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.transaction.EdinetDocumentDao;
-import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.EdinetDocumentEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -42,9 +42,7 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("parsePeriod : periodが存在するときはそのまま返却する")
         @Test
         void period_isPresent() {
-            var edinetDocument = new EdinetDocumentEntity();
-            edinetDocument.setPeriodStart("2020-01-01");
-            edinetDocument.setPeriodEnd("2020-12-31");
+            var edinetDocument = EdinetDocumentEntityFixture.of(null, "2020-01-01", "2020-12-31", null);
 
             when(edinetDocumentDao.selectByDocId(documentId)).thenReturn(Optional.of(edinetDocument));
 
@@ -57,11 +55,8 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("parsePeriod : periodが存在しないときは親書類から生成する")
         @Test
         void parentDocId_isPresent() {
-            var edinetDocument = new EdinetDocumentEntity();
-            edinetDocument.setParentDocId("docId");
-            var parentEdinetDocument = new EdinetDocumentEntity();
-            parentEdinetDocument.setPeriodStart("2020-01-01");
-            parentEdinetDocument.setPeriodEnd("2020-12-31");
+            var edinetDocument = EdinetDocumentEntityFixture.of(null, null, null, "docId");
+            var parentEdinetDocument = EdinetDocumentEntityFixture.of(null, "2020-01-01", "2020-12-31", null);
 
             when(edinetDocumentDao.selectByDocId(documentId)).thenReturn(Optional.of(edinetDocument));
             when(edinetDocumentDao.selectByDocId("docId")).thenReturn(Optional.of(parentEdinetDocument));
@@ -76,9 +71,8 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("parsePeriod : 親書類にも存在しないときはnullの意をこめて1970-01-01にする（手パッチ対象）")
         @Test
         void parentDocId_isPresent_period_isEmpty() {
-            var edinetDocument = new EdinetDocumentEntity();
-            edinetDocument.setParentDocId("docId");
-            var parentEdinetDocument = new EdinetDocumentEntity();
+            var edinetDocument = EdinetDocumentEntityFixture.of(null, null, null, "docId");
+            var parentEdinetDocument = EdinetDocumentEntityFixture.of(null, null, null, null);
 
             when(edinetDocumentDao.selectByDocId(documentId)).thenReturn(Optional.of(edinetDocument));
             when(edinetDocumentDao.selectByDocId("docId")).thenReturn(Optional.of(parentEdinetDocument));
@@ -93,8 +87,7 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("parsePeriod : periodも親書類も存在しないときはnullの意をこめて1970-01-01にする（手パッチ対象）")
         @Test
         void parentDocId_isEmpty() {
-            var edinetDocument = new EdinetDocumentEntity();
-            edinetDocument.setParentDocId("docId");
+            var edinetDocument = EdinetDocumentEntityFixture.of(null, null, null, "docId");
 
             when(edinetDocumentDao.selectByDocId(documentId)).thenReturn(Optional.of(edinetDocument));
 
@@ -116,7 +109,7 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("parsePeriod : period_start/period_end/parent_doc_id がすべて空でも EPOCH を返す")
         @Test
         void null_parentDocId_and_periods_returns_epoch() {
-            var edinetDocument = new EdinetDocumentEntity();
+            var edinetDocument = EdinetDocumentEntityFixture.of(null, null, null, null);
 
             when(edinetDocumentDao.selectByDocId(documentId)).thenReturn(Optional.of(edinetDocument));
 
@@ -137,10 +130,8 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("insert : データベースに存在しなければ登録する")
         @Test
         void _insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
             when(edinetDocumentDao.selectBySubmitDate(submitDate.toString())).thenReturn(List.of());
 
@@ -151,13 +142,10 @@ class EdinetDocumentSpecificationTest {
         @DisplayName("insert : データベースに存在すれば登録しない")
         @Test
         void not_insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
-            var edinetDocument = new EdinetDocumentEntity();
-            edinetDocument.setDocId(documentId);
+            var edinetDocument = EdinetDocumentEntityFixture.of(documentId, null, null, null);
 
             when(edinetDocumentDao.selectBySubmitDate(submitDate.toString())).thenReturn(List.of(edinetDocument));
 

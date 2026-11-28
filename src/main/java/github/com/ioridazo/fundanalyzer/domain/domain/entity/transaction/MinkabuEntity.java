@@ -2,7 +2,6 @@ package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
 import github.com.ioridazo.fundanalyzer.client.jsoup.result.MinkabuResultBean;
 import github.com.ioridazo.fundanalyzer.domain.util.Parser;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -14,32 +13,31 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "minkabu")
-public class MinkabuEntity {
+public record MinkabuEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private final String companyCode;
+        String companyCode,
 
-    private final LocalDate targetDate;
+        LocalDate targetDate,
 
-    private final Double stockPrice;
+        Double stockPrice,
 
-    private final Double goalsStock;
+        Double goalsStock,
 
-    private final Double theoreticalStock;
+        Double theoreticalStock,
 
-    private final Double individualInvestorsStock;
+        Double individualInvestorsStock,
 
-    private final Double securitiesAnalystStock;
+        Double securitiesAnalystStock,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt
+) {
 
     public static MinkabuEntity ofMinkabuResultBean(
             final String code,

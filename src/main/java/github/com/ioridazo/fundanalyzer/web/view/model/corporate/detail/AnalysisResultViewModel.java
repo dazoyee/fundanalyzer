@@ -15,12 +15,12 @@ public record AnalysisResultViewModel(
 ) {
     public static AnalysisResultViewModel of(final AnalysisResultEntity entity) {
         return new AnalysisResultViewModel(
-                entity.getSubmitDate(),
-                entity.getDocumentPeriod(),
-                entity.getCorporateValue(),
+                entity.submitDate(),
+                entity.documentPeriod(),
+                entity.corporateValue(),
                 entity.getRimValue().orElse(null),
-                entity.getDocumentTypeCode(),
-                entity.getQuarterType()
+                entity.documentTypeCode(),
+                entity.quarterType()
         );
     }
 }

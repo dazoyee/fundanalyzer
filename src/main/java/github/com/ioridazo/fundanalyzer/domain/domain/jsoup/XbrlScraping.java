@@ -51,7 +51,7 @@ public class XbrlScraping {
                 .filter(File::isFile)
                 .map(file -> new File(filePath, file.getName()))
                 // キーワードが存在するものを見つける
-                .filter(filePathName -> elementsByKeyMatch(filePathName, KeyMatch.of("name", scrapingKeywordEntity.getKeyword())).hasText())
+                .filter(filePathName -> elementsByKeyMatch(filePathName, KeyMatch.of("name", scrapingKeywordEntity.keyword())).hasText())
                 .toList();
 
         if (filePathList.size() == 1) {
@@ -60,7 +60,7 @@ public class XbrlScraping {
                     MessageFormat.format(
                             "次のキーワードにてファイルを確認しました。\t財務諸表名:{0}\tキーワード:{1}",
                             scrapingKeywordEntity.getRemarks().orElse("null"),
-                            scrapingKeywordEntity.getKeyword()
+                            scrapingKeywordEntity.keyword()
                     ),
                     document,
                     Category.SCRAPING,
@@ -73,7 +73,7 @@ public class XbrlScraping {
                     MessageFormat.format(
                             "次のキーワードに合致するファイルは存在しませんでした。\t財務諸表名:{0}\tキーワード:{1}",
                             scrapingKeywordEntity.getRemarks().orElse("null"),
-                            scrapingKeywordEntity.getKeyword()
+                            scrapingKeywordEntity.keyword()
                     ),
                     document,
                     Category.SCRAPING,
@@ -85,7 +85,7 @@ public class XbrlScraping {
             filePathList.forEach(file -> log.error(FundanalyzerLogClient.toInteractorLogObject(
                     MessageFormat.format(
                             "複数ファイルエラー\tキーワード：{0}\t対象ファイル：{1}",
-                            scrapingKeywordEntity.getKeyword(),
+                            scrapingKeywordEntity.keyword(),
                             file
                     ),
                     document,

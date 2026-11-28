@@ -14,12 +14,16 @@ spring:
     active: dev
   application:
     name: @pom.artifactId@
-
-logging:
-  level:
-    org.seasar.doma:
-      jdbc:
-        UtilLoggingJdbcLogger: WARN
+  threads:
+    virtual:
+      enabled: true  # @Async・@Scheduled・リクエスト処理を仮想スレッドで実行する
+  task:
+    execution:
+      simple:
+        concurrency-limit: 50  # @Async の同時実行数の上限。Hikari の最大プール（prod は 50）を超えない値にする
+    scheduling:
+      simple:
+        concurrency-limit: 1   # @Scheduled を直列に実行する（毎時 0 分に複数のジョブが同時に起動するため）
 
 management:
   info:
@@ -41,18 +45,6 @@ management:
   health:
     diskspace.enabled: false
     circuitbreakers.enabled: true
-
-  tracing:
-    enabled: false
-    # 送信先の Zipkin を運用していないため無効化。トレース導入時に true へ戻す
-    propagation:
-      type: w3c
-    sampling:
-      probability: 1.0
-
-  otlp:
-    tracing:
-      endpoint: http://localhost:9411/api/v2/spans
 
   metrics:
     distribution:
@@ -198,11 +190,6 @@ app:
         base-uri: https://minkabu.jp
       yahoo-finance:
         base-uri: https://finance.yahoo.co.jp
-
-    executor:
-      core-pool-size: 50
-      queue-capacity: 50
-      max-pool-size: 500
 
     analysis:
       ranking-size: 50

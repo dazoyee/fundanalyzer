@@ -49,6 +49,8 @@ htmx によるテーブル fragment は全て GET リクエストのため対象
 
 `.gitignore` により `release/env` はリポジトリに含まれません。
 
+EDINET の API キーは URL のクエリで渡るため、`logging.level.org.apache.hc` を DEBUG 以下に上げないでください（Apache HttpClient がキーを含む URL をログへ出します）。
+
 ---
 
 ## Actuator エンドポイント

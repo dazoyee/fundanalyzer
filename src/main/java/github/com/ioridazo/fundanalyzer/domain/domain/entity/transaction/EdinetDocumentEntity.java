@@ -1,10 +1,6 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -15,146 +11,131 @@ import org.seasar.doma.Table;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@ToString
-@EqualsAndHashCode
 @Entity(immutable = true)
 @Table(name = "edinet_document")
-public class EdinetDocumentEntity {
+public record EdinetDocumentEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private String docId;
+        String docId,
 
-    // 提出者EDINETコード
-    private String edinetCode;
+        // 提出者EDINETコード
+        String edinetCode,
 
-    // 提出者証券コード
-    private String secCode;
+        // 提出者証券コード
+        String secCode,
 
-    // 提出者法人番号
-    private String jcn;
+        // 提出者法人番号
+        String jcn,
 
-    // 提出者名
-    private String filerName;
+        // 提出者名
+        String filerName,
 
-    // ファンドコード
-    private String fundCode;
+        // ファンドコード
+        String fundCode,
 
-    // 府令コード
-    private String ordinanceCode;
+        // 府令コード
+        String ordinanceCode,
 
-    // 様式コード
-    private String formCode;
+        // 様式コード
+        String formCode,
 
-    // 書類種別コード
-    private String docTypeCode;
+        // 書類種別コード
+        String docTypeCode,
 
-    // 期間（自）
-    private String periodStart;
+        // 期間（自）
+        String periodStart,
 
-    // 期間（至）
-    private String periodEnd;
+        // 期間（至）
+        String periodEnd,
 
-    // 提出日時
-    private String submitDateTime;
+        // 提出日時
+        String submitDateTime,
 
-    // 提出書類概要
-    private String docDescription;
+        // 提出書類概要
+        String docDescription,
 
-    //発行会社EDINETコード
-    private String issuerEdinetCode;
+        //発行会社EDINETコード
+        String issuerEdinetCode,
 
-    // 対象EDINETコード
-    private String subjectEdinetCode;
+        // 対象EDINETコード
+        String subjectEdinetCode,
 
-    // 小会社EDINETコード
-    private String subsidiaryEdinetCode;
+        // 小会社EDINETコード
+        String subsidiaryEdinetCode,
 
-    // 臨報提出事由
-    private String currentReportReason;
+        // 臨報提出事由
+        String currentReportReason,
 
-    // 親書類管理番号
-    private String parentDocId;
+        // 親書類管理番号
+        String parentDocId,
 
-    // 操作日時
-    private String opeDateTime;
+        // 操作日時
+        String opeDateTime,
 
-    // 取下区分
-    private String withdrawalStatus;
+        // 取下区分
+        String withdrawalStatus,
 
-    // 書類情報修正区分
-    private String docInfoEditStatus;
+        // 書類情報修正区分
+        String docInfoEditStatus,
 
-    // 開示不開示区分
-    private String disclosureStatus;
+        // 開示不開示区分
+        String disclosureStatus,
 
-    // XBRL有無フラグ
-    private String xbrlFlag;
+        // XBRL有無フラグ
+        String xbrlFlag,
 
-    // PDF有無フラグ
-    private String pdfFlag;
+        // PDF有無フラグ
+        String pdfFlag,
 
-    // 代替書面・添付文書有無フラグ
-    private String attachDocFlag;
+        // 代替書面・添付文書有無フラグ
+        String attachDocFlag,
 
-    // 英文ファイル有無フラグ
-    private String englishDocFlag;
+        // 英文ファイル有無フラグ
+        String englishDocFlag,
 
-    // 登録日
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
+        // 登録日
+        @Column(updatable = false)
+        LocalDateTime createdAt
+) {
 
     public static EdinetDocumentEntity of(final Results results, final LocalDateTime createdAt) {
         return new EdinetDocumentEntity(
                 null,
-                results.getDocId(),
+                results.docId(),
                 results.getEdinetCode().orElse(null),
-                results.getSecCode(),
-                results.getJcn(),
-                results.getFilerName(),
-                results.getFundCode(),
-                results.getOrdinanceCode(),
-                results.getFormCode(),
+                results.secCode(),
+                results.jcn(),
+                results.filerName(),
+                results.fundCode(),
+                results.ordinanceCode(),
+                results.formCode(),
                 results.getDocTypeCode().orElse(null),
-                results.getPeriodStart(),
+                results.periodStart(),
                 results.getPeriodEnd().orElse(null),
-                results.getSubmitDateTime(),
-                results.getDocDescription(),
-                results.getIssuerEdinetCode(),
-                results.getSubjectEdinetCode(),
-                results.getSubsidiaryEdinetCode(),
-                results.getCurrentReportReason(),
+                results.submitDateTime(),
+                results.docDescription(),
+                results.issuerEdinetCode(),
+                results.subjectEdinetCode(),
+                results.subsidiaryEdinetCode(),
+                results.currentReportReason(),
                 results.getParentDocID().orElse(null),
-                results.getOpeDateTime(),
-                results.getWithdrawalStatus(),
-                results.getDocInfoEditStatus(),
-                results.getDisclosureStatus(),
-                results.getXbrlFlag(),
-                results.getPdfFlag(),
-                results.getAttachDocFlag(),
-                results.getEnglishDocFlag(),
+                results.opeDateTime(),
+                results.withdrawalStatus(),
+                results.docInfoEditStatus(),
+                results.disclosureStatus(),
+                results.xbrlFlag(),
+                results.pdfFlag(),
+                results.attachDocFlag(),
+                results.englishDocFlag(),
                 createdAt
         );
     }
 
-    public String getDocId() {
-        return docId;
-    }
-
-    public void setDocId(final String docId) {
-        this.docId = docId;
-    }
-
     public Optional<String> getEdinetCode() {
         return Optional.ofNullable(edinetCode);
-    }
-
-    public String getDocTypeCode() {
-        return docTypeCode;
     }
 
     public Optional<String> getPeriodStart() {
@@ -165,36 +146,11 @@ public class EdinetDocumentEntity {
         return Optional.ofNullable(periodEnd);
     }
 
-    public String getSubmitDateTime() {
-        return submitDateTime;
-    }
-
     public Optional<String> getDocDescription() {
         return Optional.ofNullable(docDescription);
     }
 
     public Optional<String> getParentDocId() {
         return Optional.ofNullable(parentDocId);
-    }
-
-    // for test
-    public void setDocTypeCode(final String docTypeCode) {
-        this.docTypeCode = docTypeCode;
-    }
-
-    public void setPeriodStart(final String periodStart) {
-        this.periodStart = periodStart;
-    }
-
-    public void setPeriodEnd(final String periodEnd) {
-        this.periodEnd = periodEnd;
-    }
-
-    public void setSubmitDateTime(final String submitDateTime) {
-        this.submitDateTime = submitDateTime;
-    }
-
-    public void setParentDocId(final String parentDocId) {
-        this.parentDocId = parentDocId;
     }
 }

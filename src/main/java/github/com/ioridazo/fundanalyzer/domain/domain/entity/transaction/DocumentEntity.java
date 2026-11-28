@@ -4,7 +4,6 @@ import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
 import github.com.ioridazo.fundanalyzer.domain.value.Document;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRuntimeException;
 import lombok.Builder;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.Id;
@@ -14,56 +13,55 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
 @Builder
-@Value
 @Entity(immutable = true)
 @Table(name = "document")
-public class DocumentEntity {
+public record DocumentEntity(
 
-    private final Integer id;
+        Integer id,
 
-    @Id
-    private final String documentId;
+        @Id
+        String documentId,
 
-    @Column(updatable = false)
-    private final String documentTypeCode;
+        @Column(updatable = false)
+        String documentTypeCode,
 
-    @Column(updatable = false)
-    private final String edinetCode;
+        @Column(updatable = false)
+        String edinetCode,
 
-    @Column
-    private final LocalDate documentPeriod;
+        @Column
+        LocalDate documentPeriod,
 
-    @Column(updatable = false)
-    private final LocalDate submitDate;
+        @Column(updatable = false)
+        LocalDate submitDate,
 
-    private final String downloaded;
+        String downloaded,
 
-    private final String decoded;
+        String decoded,
 
-    private final String scrapedNumberOfShares;
+        String scrapedNumberOfShares,
 
-    private final String numberOfSharesDocumentPath;
+        String numberOfSharesDocumentPath,
 
-    private final String scrapedBs;
+        String scrapedBs,
 
-    private final String bsDocumentPath;
+        String bsDocumentPath,
 
-    private final String scrapedPl;
+        String scrapedPl,
 
-    private final String plDocumentPath;
+        String plDocumentPath,
 
-    private final String scrapedCf;
+        String scrapedCf,
 
-    private final String cfDocumentPath;
+        String cfDocumentPath,
 
-    private final String removed;
+        String removed,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    private final LocalDateTime updatedAt;
+        LocalDateTime updatedAt
+) {
 
     public static DocumentEntity of(
             final LocalDate submitDate,
@@ -71,7 +69,7 @@ public class DocumentEntity {
             final Results results,
             final LocalDateTime nowLocalDateTime) {
         return DocumentEntity.builder()
-                .documentId(results.getDocId())
+                .documentId(results.docId())
                 .documentTypeCode(results.getDocTypeCode().orElse(null))
                 .edinetCode(results.getEdinetCode().orElse(null))
                 .documentPeriod(documentPeriod)
@@ -83,7 +81,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateStoreToDone(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.DONE.toValue())
                 .decoded(DocumentStatus.DONE.toValue())
                 .updatedAt(updatedAt)
@@ -92,7 +90,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToDone(final Document document, final LocalDateTime nowLocalDateTime) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.DONE.toValue())
                 .updatedAt(nowLocalDateTime)
                 .build();
@@ -100,7 +98,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToHalfWay(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.HALF_WAY.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -108,7 +106,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDownloadToError(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .downloaded(DocumentStatus.ERROR.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -116,7 +114,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDecodeToDone(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .decoded(DocumentStatus.DONE.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -124,7 +122,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateDecodeToError(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .decoded(DocumentStatus.ERROR.toValue())
                 .updatedAt(updatedAt)
                 .build();
@@ -153,7 +151,7 @@ public class DocumentEntity {
 
     public static DocumentEntity ofUpdateRemoved(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
-                .documentId(document.getDocumentId())
+                .documentId(document.documentId())
                 .removed(Flag.ON.getValue())
                 .updatedAt(updatedAt)
                 .build();

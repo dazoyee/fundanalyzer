@@ -92,9 +92,9 @@ public class AnalysisResult {
         this.eps = calculateEps(financeValue, document).orElse(null);
         this.roe = calculateRoe(financeValue, document).orElse(null);
         this.roa = calculateRoa(financeValue, document).orElse(null);
-        this.rimValue = calculateRimValue(this.bps, this.roe, coefficient.getCostOfEquity()).orElse(null);
-        this.submitDate = document.getSubmitDate();
-        this.documentId = document.getDocumentId();
+        this.rimValue = calculateRimValue(this.bps, this.roe, coefficient.costOfEquity()).orElse(null);
+        this.submitDate = document.submitDate();
+        this.documentId = document.documentId();
     }
 
     public static AnalysisResult of() {
@@ -124,14 +124,14 @@ public class AnalysisResult {
     public static AnalysisResult of(
             final AnalysisResultEntity entity, final FinanceValue financeValue, final Document document) {
         return new AnalysisResult(
-                entity.getCorporateValue(),
+                entity.corporateValue(),
                 entity.getRimValue().orElse(null),
                 computeIndicatorQuietly(() -> calculateBps(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateEps(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateRoe(financeValue, document)),
                 computeIndicatorQuietly(() -> calculateRoa(financeValue, document)),
-                entity.getSubmitDate(),
-                entity.getDocumentId()
+                entity.submitDate(),
+                entity.documentId()
         );
     }
 
@@ -239,7 +239,7 @@ public class AnalysisResult {
                 ));
         // 四半期種別の重みづけ（QuarterType 未設定時は年次想定の ANNUAL_WEIGHT をフォールバックに使う）
         final BigDecimal weightingQuarterType = Optional.of(document)
-                .map(Document::getQuarterType)
+                .map(Document::quarterType)
                 .map(QuarterType::getWeight)
                 .map(BigDecimal::new)
                 .orElse(ANNUAL_WEIGHT);
@@ -250,12 +250,12 @@ public class AnalysisResult {
                         "株式総数",
                         document
                 ));
-        final BigDecimal annualizedOperatingProfit = operatingProfit.multiply(coefficient.getOperatingProfitWeight())
+        final BigDecimal annualizedOperatingProfit = operatingProfit.multiply(coefficient.operatingProfitWeight())
                 .divide(weightingQuarterType, TENTH_DECIMAL_PLACE, RoundingMode.HALF_UP)
                 .multiply(ANNUAL_WEIGHT);
 
         return annualizedOperatingProfit
-                .add(totalCurrentAssets).subtract(totalCurrentLiabilities.multiply(coefficient.getCurrentLiabilitiesRatio())).add(totalInvestmentsAndOtherAssets)
+                .add(totalCurrentAssets).subtract(totalCurrentLiabilities.multiply(coefficient.currentLiabilitiesRatio())).add(totalInvestmentsAndOtherAssets)
                 .subtract(totalFixedLiabilities)
                 .divide(numberOfShares, TENTH_DECIMAL_PLACE, RoundingMode.HALF_UP);
     }
@@ -296,7 +296,7 @@ public class AnalysisResult {
         final BigDecimal subscriptionWarrant = financeValue.getSubscriptionWarrant().map(BigDecimal::new).orElse(BigDecimal.ZERO);
         // 四半期種別の重みづけ（QuarterType 未設定時は年次想定の ANNUAL_WEIGHT をフォールバックに使う）
         final BigDecimal weightingQuarterType = Optional.of(document)
-                .map(Document::getQuarterType)
+                .map(Document::quarterType)
                 .map(QuarterType::getWeight)
                 .map(BigDecimal::new)
                 .orElse(ANNUAL_WEIGHT);
@@ -307,7 +307,7 @@ public class AnalysisResult {
                         "株式総数",
                         document
                 ));
-        final BigDecimal annualizedOrdinaryIncome = ordinaryIncome.multiply(coefficient.getOperatingProfitWeight())
+        final BigDecimal annualizedOrdinaryIncome = ordinaryIncome.multiply(coefficient.operatingProfitWeight())
                 .divide(weightingQuarterType, TENTH_DECIMAL_PLACE, RoundingMode.HALF_UP)
                 .multiply(ANNUAL_WEIGHT);
 
@@ -323,7 +323,7 @@ public class AnalysisResult {
         // 株式総数
         final Optional<BigDecimal> numberOfShares = financeValue.getNumberOfShares().map(BigDecimal::new);
 
-        if (Optional.of(document).map(Document::getQuarterType).map(QuarterType::getWeight).isPresent()) {
+        if (Optional.of(document).map(Document::quarterType).map(QuarterType::getWeight).isPresent()) {
             if (totalNetAssets.isPresent() && numberOfShares.isPresent()) {
                 return Optional.of(totalNetAssets.get().divide(numberOfShares.get(), TENTH_DECIMAL_PLACE, RoundingMode.HALF_UP));
             } else {
@@ -343,7 +343,7 @@ public class AnalysisResult {
     }
 
     static Optional<BigDecimal> calculateEps(final FinanceValue financeValue, final Document document) {
-        if (Optional.of(document).map(Document::getQuarterType).map(QuarterType::getWeight).isPresent()) {
+        if (Optional.of(document).map(Document::quarterType).map(QuarterType::getWeight).isPresent()) {
             return Optional.empty();
         } else {
             // 当期純利益
@@ -366,7 +366,7 @@ public class AnalysisResult {
     }
 
     static Optional<BigDecimal> calculateRoe(final FinanceValue financeValue, final Document document) {
-        if (Optional.of(document).map(Document::getQuarterType).map(QuarterType::getWeight).isPresent()) {
+        if (Optional.of(document).map(Document::quarterType).map(QuarterType::getWeight).isPresent()) {
             return Optional.empty();
         } else {
             // 当期純利益
@@ -395,7 +395,7 @@ public class AnalysisResult {
     }
 
     static Optional<BigDecimal> calculateRoa(final FinanceValue financeValue, final Document document) {
-        if (Optional.of(document).map(Document::getQuarterType).map(QuarterType::getWeight).isPresent()) {
+        if (Optional.of(document).map(Document::quarterType).map(QuarterType::getWeight).isPresent()) {
             return Optional.empty();
         } else {
             // 当期純利益

@@ -1,0 +1,804 @@
+DEBUG StatusConsoleListener Loaded configuration from jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml
+DEBUG StatusConsoleListener Starting LoggerContext[name=3feba861, org.apache.logging.log4j.core.LoggerContext@1530c739] with configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]...
+DEBUG StatusConsoleListener Apache Log4j Core 2.20 initializing configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]
+DEBUG StatusConsoleListener PluginManager 'Core' found 132 plugins
+DEBUG StatusConsoleListener PluginManager 'Level' found 0 plugins
+DEBUG StatusConsoleListener PluginManager 'Lookup' found 17 plugins
+DEBUG StatusConsoleListener Building Plugin[name=layout, class=org.apache.logging.log4j.core.layout.PatternLayout].
+DEBUG StatusConsoleListener PluginManager 'TypeConverter' found 26 plugins
+DEBUG StatusConsoleListener PatternLayout$Builder(pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5p %c : %msg%n", PatternSelector=null, Configuration(jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml), Replace=null, charset="null", alwaysWriteExceptions="null", disableAnsi="null", noConsoleNoAnsi="null", header="null", footer="null")
+DEBUG StatusConsoleListener PluginManager 'Converter' found 48 plugins
+DEBUG StatusConsoleListener Building Plugin[name=appender, class=org.apache.logging.log4j.core.appender.ConsoleAppender].
+DEBUG StatusConsoleListener ConsoleAppender$Builder(target="SYSTEM_OUT", follow="null", direct="null", bufferedIo="null", bufferSize="null", immediateFlush="null", ignoreExceptions="null", PatternLayout(%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5p %c : %msg%n), name="LogToConsole", Configuration(jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml), Filter=null, ={})
+DEBUG StatusConsoleListener Starting OutputStreamManager SYSTEM_OUT.false.false
+DEBUG StatusConsoleListener Building Plugin[name=KeyValuePair, class=org.apache.logging.log4j.core.util.KeyValuePair].
+DEBUG StatusConsoleListener KeyValuePair$Builder(key="service.name", value="fundanalyzer")
+DEBUG StatusConsoleListener Building Plugin[name=KeyValuePair, class=org.apache.logging.log4j.core.util.KeyValuePair].
+DEBUG StatusConsoleListener KeyValuePair$Builder(key="space.name", value="develop")
+DEBUG StatusConsoleListener Building Plugin[name=layout, class=co.elastic.logging.log4j2.EcsLayout].
+DEBUG StatusConsoleListener EcsLayout$Builder(Configuration(jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml), serviceName="null", serviceVersion="null", serviceEnvironment="null", serviceNodeName="null", eventDataset="null", includeMarkers="null", exceptionPattern="null", stackTraceAsArray="null", ={service.name=fundanalyzer, space.name=develop}, includeOrigin="null")
+DEBUG StatusConsoleListener Building Plugin[name=TimeBasedTriggeringPolicy, class=org.apache.logging.log4j.core.appender.rolling.TimeBasedTriggeringPolicy].
+DEBUG StatusConsoleListener TimeBasedTriggeringPolicy$Builder(interval="null", modulate="null", maxRandomDelay="null")
+DEBUG StatusConsoleListener Building Plugin[name=Policies, class=org.apache.logging.log4j.core.appender.rolling.CompositeTriggeringPolicy].
+DEBUG StatusConsoleListener createPolicy(={TimeBasedTriggeringPolicy(nextRolloverMillis=0, interval=1, modulate=false)})
+DEBUG StatusConsoleListener Building Plugin[name=appender, class=org.apache.logging.log4j.core.appender.RollingFileAppender].
+DEBUG StatusConsoleListener RollingFileAppender$Builder(fileName="./logs/fundanalyzer.log", filePattern="./logs/fundanalyzer-%d{yyyy-MM-dd}.zip", append="null", locking="null", Policies(CompositeTriggeringPolicy(policies=[TimeBasedTriggeringPolicy(nextRolloverMillis=0, interval=1, modulate=false)])), Strategy=null, advertise="null", advertiseUri="null", createOnDemand="null", filePermissions="null", fileOwner="null", fileGroup="null", bufferedIo="null", bufferSize="null", immediateFlush="null", ignoreExceptions="null", EcsLayout(co.elastic.logging.log4j2.EcsLayout with name EcsLayout), name="RollingFile", Configuration(jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml), Filter=null, ={})
+DEBUG StatusConsoleListener Returning file creation time for /private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/./logs/fundanalyzer.log
+DEBUG StatusConsoleListener Starting RollingFileManager ./logs/fundanalyzer.log
+DEBUG StatusConsoleListener PluginManager 'FileConverter' found 2 plugins
+DEBUG StatusConsoleListener Setting prev file time to 2026-11-28T12:14:52.000+0900
+DEBUG StatusConsoleListener Initializing triggering policy CompositeTriggeringPolicy(policies=[TimeBasedTriggeringPolicy(nextRolloverMillis=0, interval=1, modulate=false)])
+DEBUG StatusConsoleListener Initializing triggering policy TimeBasedTriggeringPolicy(nextRolloverMillis=0, interval=1, modulate=false)
+DEBUG StatusConsoleListener Building Plugin[name=appenders, class=org.apache.logging.log4j.core.config.AppendersPlugin].
+DEBUG StatusConsoleListener createAppenders(={LogToConsole, RollingFile})
+DEBUG StatusConsoleListener Building Plugin[name=AppenderRef, class=org.apache.logging.log4j.core.config.AppenderRef].
+DEBUG StatusConsoleListener createAppenderRef(ref="LogToConsole", level="null", Filter=null)
+DEBUG StatusConsoleListener Building Plugin[name=AppenderRef, class=org.apache.logging.log4j.core.config.AppenderRef].
+DEBUG StatusConsoleListener createAppenderRef(ref="RollingFile", level="null", Filter=null)
+DEBUG StatusConsoleListener Building Plugin[name=root, class=org.apache.logging.log4j.core.config.LoggerConfig$RootLogger].
+DEBUG StatusConsoleListener LoggerConfig$RootLogger$Builder(additivity="null", level="INFO", levelAndRefs="null", includeLocation="null", ={LogToConsole, RollingFile}, ={}, Configuration(jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml), Filter=null)
+DEBUG StatusConsoleListener Building Plugin[name=loggers, class=org.apache.logging.log4j.core.config.LoggersPlugin].
+DEBUG StatusConsoleListener createLoggers(={root})
+DEBUG StatusConsoleListener Configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml] initialized
+DEBUG StatusConsoleListener Starting configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]
+DEBUG StatusConsoleListener Started configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml] OK.
+DEBUG StatusConsoleListener Shutting down OutputStreamManager SYSTEM_OUT.false.false-2
+DEBUG StatusConsoleListener OutputStream closed
+DEBUG StatusConsoleListener Shut down OutputStreamManager SYSTEM_OUT.false.false-2, all resources released: true
+DEBUG StatusConsoleListener Appender DefaultConsole-2 stopped with status true
+DEBUG StatusConsoleListener Stopped org.apache.logging.log4j.core.config.DefaultConfiguration@7a0ac6e3 OK
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861,component=StatusLogger
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861,component=ContextSelector
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861,component=Loggers,name=
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861,component=Appenders,name=LogToConsole
+DEBUG StatusConsoleListener Registering MBean org.apache.logging.log4j2:type=3feba861,component=Appenders,name=RollingFile
+DEBUG StatusConsoleListener LoggerContext[name=3feba861, org.apache.logging.log4j.core.LoggerContext@1530c739] started OK with configuration XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml].
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.1.0)
+
+2026-11-28 12:14:52.230 [main] INFO  github.com.ioridazo.fundanalyzer.FundanalyzerApplication : Starting FundanalyzerApplication v2.5.22 using Java 17.0.19 with PID 85645 (/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar started by ioiso in /private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src)
+DEBUG StatusConsoleListener AsyncLogger.ThreadNameStrategy=UNCACHED (user specified null, default is UNCACHED)
+DEBUG StatusConsoleListener org.apache.logging.log4j.core.util.SystemClock supports precise timestamps.
+2026-11-28 12:14:52.259 [main] DEBUG github.com.ioridazo.fundanalyzer.FundanalyzerApplication : Running with Spring Boot v3.1.0, Spring v6.0.9
+2026-11-28 12:14:52.260 [main] INFO  github.com.ioridazo.fundanalyzer.FundanalyzerApplication : The following 1 profile is active: "dev"
+2026-11-28 12:14:53.414 [main] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate : Bootstrapping Spring Data JDBC repositories in DEFAULT mode.
+2026-11-28 12:14:53.435 [main] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 17 ms. Found 0 JDBC repository interfaces.
+2026-11-28 12:14:53.704 [main] INFO  org.springframework.cloud.context.scope.GenericScope : BeanFactory id=3be1920f-5793-3f6c-b14a-737a09a75b33
+2026-11-28 12:14:54.406 [main] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer : Tomcat initialized with port(s): 8889 (http)
+DEBUG StatusConsoleListener Log4jBridgeHandler.propagateLogLevels(): XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]
+2026-11-28 12:14:54.416 [main] INFO  org.apache.coyote.http11.Http11NioProtocol : Initializing ProtocolHandler ["http-nio-8889"]
+2026-11-28 12:14:54.417 [main] INFO  org.apache.catalina.core.StandardService : Starting service [Tomcat]
+2026-11-28 12:14:54.417 [main] INFO  org.apache.catalina.core.StandardEngine : Starting Servlet engine: [Apache Tomcat/10.1.8]
+2026-11-28 12:14:54.466 [main] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/fundanalyzer] : Initializing Spring embedded WebApplicationContext
+2026-11-28 12:14:54.467 [main] INFO  org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1979 ms
+2026-11-28 12:14:54.675 [main] DEBUG github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : Filter 'filter' configured for use
+2026-11-28 12:14:55.869 [main] INFO  org.springframework.security.web.DefaultSecurityFilterChain : Will secure Ant [pattern='/h2-console/**'] with [org.springframework.security.web.session.DisableEncodeUrlFilter@25a7fedf, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6361b799, org.springframework.security.web.context.SecurityContextHolderFilter@93824eb, org.springframework.security.web.header.HeaderWriterFilter@4997552e, org.springframework.security.web.authentication.logout.LogoutFilter@1e79d43, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@77c1e611, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5a97b17c, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@1b9d9a2b, org.springframework.security.web.access.ExceptionTranslationFilter@de7e193, org.springframework.security.web.access.intercept.AuthorizationFilter@36f7d7b]
+2026-11-28 12:14:55.891 [main] INFO  org.springframework.security.web.DefaultSecurityFilterChain : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@75023c53, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@66813e6e, org.springframework.security.web.context.SecurityContextHolderFilter@ebda593, org.springframework.security.web.header.HeaderWriterFilter@da28d03, org.springframework.security.web.csrf.CsrfFilter@5be052ca, org.springframework.security.web.authentication.logout.LogoutFilter@37348491, org.springframework.security.web.session.DisableEncodeUrlFilter@dab1f89, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5792c08c, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@4d157493, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3a17b2e3, org.springframework.security.web.access.ExceptionTranslationFilter@2007435e, org.springframework.security.web.access.intercept.AuthorizationFilter@10b4e7f8]
+2026-11-28 12:14:56.625 [main] INFO  com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Starting...
+2026-11-28 12:14:56.759 [main] INFO  com.zaxxer.hikari.pool.HikariPool : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@553d2579
+2026-11-28 12:14:56.760 [main] INFO  com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Start completed.
+2026-11-28 12:14:57.071 [main] INFO  org.flywaydb.core.internal.license.VersionPrinter : Flyway Community Edition 9.16.3 by Redgate
+2026-11-28 12:14:57.071 [main] INFO  org.flywaydb.core.internal.license.VersionPrinter : See release notes here: https://rd.gt/416ObMi
+2026-11-28 12:14:57.071 [main] INFO  org.flywaydb.core.internal.license.VersionPrinter : 
+2026-11-28 12:14:57.091 [main] INFO  org.flywaydb.core.internal.database.base.BaseDatabaseType : Database: jdbc:mysql://localhost:3306/fundanalyzer (MySQL 5.5)
+2026-11-28 12:14:57.143 [main] INFO  org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory : Schema history table `fundanalyzer`.`flyway_schema_history` does not exist yet
+2026-11-28 12:14:57.146 [main] INFO  org.flywaydb.core.internal.command.DbValidate : Successfully validated 28 migrations (execution time 00:00.022s)
+2026-11-28 12:14:57.165 [main] INFO  org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory : Creating Schema History table `fundanalyzer`.`flyway_schema_history` with baseline ...
+2026-11-28 12:14:57.192 [main] INFO  org.flywaydb.core.internal.command.DbBaseline : Successfully baselined schema with version: 0.1.0
+2026-11-28 12:14:57.204 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Current version of schema `fundanalyzer`: 0.1.0
+2026-11-28 12:14:57.214 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.1.1 - add average"
+2026-11-28 12:14:57.303 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.1.2 - add company favorite"
+2026-11-28 12:14:57.320 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.0 - create valutation"
+2026-11-28 12:14:57.339 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.1 - change valuation uk"
+2026-11-28 12:14:57.358 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.2 - change corporate view uk"
+2026-11-28 12:14:57.379 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.3 - change corporate view pk"
+2026-11-28 12:14:57.406 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.4 - add scraping keyword priority"
+2026-11-28 12:14:57.421 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.2.5 - add company removed"
+2026-11-28 12:14:57.437 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.0 - create investment indicator"
+2026-11-28 12:14:57.493 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.1 - add valuation graham index"
+2026-11-28 12:14:57.512 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.2 - modify valuation"
+2026-11-28 12:14:57.589 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.3 - create valuation view"
+2026-11-28 12:14:57.646 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.4 - modify document"
+2026-11-28 12:14:57.673 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.5 - modify stock price"
+2026-11-28 12:14:57.690 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.6 - modify stock price"
+2026-11-28 12:14:57.704 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.7 - add industry coefficient"
+2026-11-28 12:14:57.720 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.8 - add rim"
+2026-11-28 12:14:57.737 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.3.9 - add company star"
+2026-11-28 12:14:57.753 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.0 - update industry coefficient"
+2026-11-28 12:14:57.778 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.1 - add pl subject net income attributable to owners"
+2026-11-28 12:14:57.788 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.2 - drop analysis result indicator columns"
+2026-11-28 12:14:57.812 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.3 - add semiannual report support"
+2026-11-28 12:14:57.839 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.4 - add bs subject statutory format totals"
+2026-11-28 12:14:57.849 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.5 - create view filter setting"
+2026-11-28 12:14:57.862 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.6 - add pl subject priority"
+2026-11-28 12:14:57.875 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.7 - add pl quarterly keyword variants"
+2026-11-28 12:14:57.884 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Migrating schema `fundanalyzer` to version "0.4.8 - create system event"
+2026-11-28 12:14:57.895 [main] INFO  org.flywaydb.core.internal.command.DbMigrate : Successfully applied 27 migrations to schema `fundanalyzer`, now at version v0.4.8 (execution time 00:00.698s)
+2026-11-28 12:14:57.925 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.1.0
+Description: Initial
+Type: BASELINE
+Script: Initial
+Checksum: null
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 0
+State: Baseline
+
+2026-11-28 12:14:57.925 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.1.1
+Description: add average
+Type: SQL
+Script: V0.1.1__add_average.sql
+Checksum: -1276181451
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 75
+State: Success
+
+2026-11-28 12:14:57.925 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.1.2
+Description: add company favorite
+Type: SQL
+Script: V0.1.2__add_company_favorite.sql
+Checksum: 1817258747
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 5
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.0
+Description: create valutation
+Type: SQL
+Script: V0.2.0__create_valutation.sql
+Checksum: -2139055845
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 6
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.1
+Description: change valuation uk
+Type: SQL
+Script: V0.2.1__change_valuation_uk.sql
+Checksum: -470681592
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 9
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.2
+Description: change corporate view uk
+Type: SQL
+Script: V0.2.2__change_corporate_view_uk.sql
+Checksum: 369940486
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 9
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.3
+Description: change corporate view pk
+Type: SQL
+Script: V0.2.3__change_corporate_view_pk.sql
+Checksum: -1352734373
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 17
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.4
+Description: add scraping keyword priority
+Type: SQL
+Script: V0.2.4__add_scraping_keyword_priority.sql
+Checksum: 1626661975
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 5
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.2.5
+Description: add company removed
+Type: SQL
+Script: V0.2.5__add_company_removed.sql
+Checksum: -1767289789
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 5
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.0
+Description: create investment indicator
+Type: SQL
+Script: V0.3.0__create_investment_indicator.sql
+Checksum: 1988012704
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 45
+State: Success
+
+2026-11-28 12:14:57.926 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.1
+Description: add valuation graham index
+Type: SQL
+Script: V0.3.1__add_valuation_graham_index.sql
+Checksum: -1585513472
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 8
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.2
+Description: modify valuation
+Type: SQL
+Script: V0.3.2__modify_valuation.sql
+Checksum: 166725203
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 65
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.3
+Description: create valuation view
+Type: SQL
+Script: V0.3.3__create_valuation_view.sql
+Checksum: 1571337352
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 46
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.4
+Description: modify document
+Type: SQL
+Script: V0.3.4__modify_document.sql
+Checksum: -930489648
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 17
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.5
+Description: modify stock price
+Type: SQL
+Script: V0.3.5__modify_stock_price.sql
+Checksum: -1712604391
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 7
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.6
+Description: modify stock price
+Type: SQL
+Script: V0.3.6__modify_stock_price.sql
+Checksum: 748967299
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 4
+State: Success
+
+2026-11-28 12:14:57.927 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.7
+Description: add industry coefficient
+Type: SQL
+Script: V0.3.7__add_industry_coefficient.sql
+Checksum: 480494637
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 6
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.8
+Description: add rim
+Type: SQL
+Script: V0.3.8__add_rim.sql
+Checksum: 717645785
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 8
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.3.9
+Description: add company star
+Type: SQL
+Script: V0.3.9__add_company_star.sql
+Checksum: -329598648
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 5
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.0
+Description: update industry coefficient
+Type: SQL
+Script: V0.4.0__update_industry_coefficient.sql
+Checksum: -44991347
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 15
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.1
+Description: add pl subject net income attributable to owners
+Type: SQL
+Script: V0.4.1__add_pl_subject_net_income_attributable_to_owners.sql
+Checksum: 238407296
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 1
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.2
+Description: drop analysis result indicator columns
+Type: SQL
+Script: V0.4.2__drop_analysis_result_indicator_columns.sql
+Checksum: -1924719956
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 14
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.3
+Description: add semiannual report support
+Type: SQL
+Script: V0.4.3__add_semiannual_report_support.sql
+Checksum: -1215169901
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 18
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.4
+Description: add bs subject statutory format totals
+Type: SQL
+Script: V0.4.4__add_bs_subject_statutory_format_totals.sql
+Checksum: -1569055519
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 1
+State: Success
+
+2026-11-28 12:14:57.928 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.5
+Description: create view filter setting
+Type: SQL
+Script: V0.4.5__create_view_filter_setting.sql
+Checksum: 1521313148
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 5
+State: Success
+
+2026-11-28 12:14:57.929 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.6
+Description: add pl subject priority
+Type: SQL
+Script: V0.4.6__add_pl_subject_priority.sql
+Checksum: 805686650
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 4
+State: Success
+
+2026-11-28 12:14:57.929 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.7
+Description: add pl quarterly keyword variants
+Type: SQL
+Script: V0.4.7__add_pl_quarterly_keyword_variants.sql
+Checksum: 1178739197
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 1
+State: Success
+
+2026-11-28 12:14:57.929 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.4.8
+Description: create system event
+Type: SQL
+Script: V0.4.8__create_system_event.sql
+Checksum: 1161570854
+Installed on: 2026-11-28T03:14:57.000+0900
+Execution time: 4
+State: Success
+
+2026-11-28 12:14:57.929 [main] INFO  github.com.ioridazo.fundanalyzer.config.FlywayConfig : === Flyway info ===
+Version: 0.1.0
+Description: init create
+Type: SQL
+Script: V0.1.0__init_create.sql
+Checksum: -700701596
+Installed on: null
+Execution time: null
+State: Ignored (Baseline)
+
+DEBUG StatusConsoleListener Log4jBridgeHandler.propertyChange(): java.beans.PropertyChangeEvent[propertyName=config; oldValue=XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]; newValue=XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]; propagationId=null; source=org.apache.logging.log4j.core.LoggerContext@1530c739]
+DEBUG StatusConsoleListener Log4jBridgeHandler.propagateLogLevels(): XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml]
+2026-11-28 12:14:58.356 [main] INFO  org.apache.coyote.http11.Http11NioProtocol : Starting ProtocolHandler ["http-nio-8889"]
+2026-11-28 12:14:58.370 [main] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer : Tomcat started on port(s): 8889 (http) with context path '/fundanalyzer'
+2026-11-28 12:14:58.439 [main] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer : Tomcat initialized with port(s): 8989 (http)
+2026-11-28 12:14:58.439 [main] INFO  org.apache.coyote.http11.Http11NioProtocol : Initializing ProtocolHandler ["http-nio-8989"]
+2026-11-28 12:14:58.440 [main] INFO  org.apache.catalina.core.StandardService : Starting service [Tomcat]
+2026-11-28 12:14:58.440 [main] INFO  org.apache.catalina.core.StandardEngine : Starting Servlet engine: [Apache Tomcat/10.1.8]
+2026-11-28 12:14:58.442 [main] INFO  org.apache.catalina.core.ContainerBase.[Tomcat-1].[localhost].[/] : Initializing Spring embedded WebApplicationContext
+2026-11-28 12:14:58.442 [main] INFO  org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 66 ms
+2026-11-28 12:14:58.451 [main] INFO  org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver : Exposing 2 endpoint(s) beneath base path '/actuator'
+2026-11-28 12:14:58.474 [main] INFO  org.apache.coyote.http11.Http11NioProtocol : Starting ProtocolHandler ["http-nio-8989"]
+2026-11-28 12:14:58.475 [main] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer : Tomcat started on port(s): 8989 (http) with context path ''
+2026-11-28 12:14:58.496 [main] INFO  github.com.ioridazo.fundanalyzer.FundanalyzerApplication : Started FundanalyzerApplication in 6.878 seconds (process running for 7.622)
+2026-11-28 12:14:59.043 [http-nio-8989-exec-1] INFO  org.apache.catalina.core.ContainerBase.[Tomcat-1].[localhost].[/] : Initializing Spring DispatcherServlet 'dispatcherServletRegistration'
+2026-11-28 12:14:59.043 [http-nio-8989-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet : Initializing Servlet 'dispatcherServletRegistration'
+2026-11-28 12:14:59.044 [http-nio-8989-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet : Completed initialization in 0 ms
+2026-11-28 12:15:02.941 [http-nio-8889-exec-1] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/fundanalyzer] : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-28 12:15:02.942 [http-nio-8889-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet : Initializing Servlet 'dispatcherServlet'
+2026-11-28 12:15:02.943 [http-nio-8889-exec-1] INFO  org.springframework.web.servlet.DispatcherServlet : Completed initialization in 1 ms
+2026-11-28 12:15:02.950 [http-nio-8889-exec-1] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/index | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:03.854 [http-nio-8889-exec-1] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/index | 905ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:03.876 [http-nio-8889-exec-2] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/index | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:03.930 [http-nio-8889-exec-2] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/index | 54ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:03.946 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/index/table | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:03.966 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/index/table | 20ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:03.980 [http-nio-8889-exec-7] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/index/9001/summary | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:03.986 [http-nio-8889-exec-7] WARN  github.com.ioridazo.fundanalyzer.web.presenter.IndexPresenter : summaryChart: 企業コードが存在しない: code=9001
+2026-11-28 12:15:03.989 [http-nio-8889-exec-7] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/index/9001/summary | 8ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.005 [http-nio-8889-exec-9] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/corporate | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.010 [http-nio-8889-exec-9] ERROR org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/fundanalyzer].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [/fundanalyzer] threw exception [Request processing failed: github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException: 次の値が存在していません。	企業コード] with root cause
+github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException: 次の値が存在していません。	企業コード
+	at github.com.ioridazo.fundanalyzer.domain.interactor.ViewCorporateInteractor.lambda$viewCorporateDetailRaw$14(ViewCorporateInteractor.java:256) ~[classes!/:2.5.22]
+	at java.util.Optional.orElseThrow(Optional.java:403) ~[?:?]
+	at github.com.ioridazo.fundanalyzer.domain.interactor.ViewCorporateInteractor.viewCorporateDetailRaw(ViewCorporateInteractor.java:256) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.domain.interactor.ViewCorporateInteractor.viewCorporateDetail(ViewCorporateInteractor.java:243) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.domain.service.ViewService.getCorporateDetailView(ViewService.java:250) ~[classes!/:2.5.22]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:343) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.MethodInvocationProceedingJoinPoint.proceed(MethodInvocationProceedingJoinPoint.java:89) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at io.micrometer.observation.aop.ObservedAspect.lambda$observe$2(ObservedAspect.java:150) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.lambda$observeChecked$6(Observation.java:569) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.observeCheckedWithContext(Observation.java:643) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.observeChecked(Observation.java:569) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.aop.ObservedAspect.observe(ObservedAspect.java:150) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.aop.ObservedAspect.observeMethod(ObservedAspect.java:128) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethodWithGivenArgs(AbstractAspectJAdvice.java:637) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethod(AbstractAspectJAdvice.java:627) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.AspectJAroundAdvice.invoke(AspectJAroundAdvice.java:71) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.interceptor.ExposeInvocationInterceptor.invoke(ExposeInvocationInterceptor.java:97) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:702) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at github.com.ioridazo.fundanalyzer.domain.service.ViewService$$SpringCGLIB$$0.getCorporateDetailView(<generated>) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.web.presenter.CorporatePresenter.populateModel(CorporatePresenter.java:110) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.web.presenter.CorporatePresenter.corporateDetailViewV3(CorporatePresenter.java:64) ~[classes!/:2.5.22]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:207) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:152) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:884) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:797) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1081) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:974) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1011) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter.doFilterInternal(AccessLogFilter.java:45) ~[classes!/:2.5.22]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:477) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:338) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:80) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:126) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.csrf.CsrfFilter.doFilterInternal(CsrfFilter.java:117) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:321) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:222) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:166) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:341) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:390) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:894) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1741) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61) [tomcat-embed-core-10.1.8.jar!/:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+2026-11-28 12:15:04.038 [http-nio-8889-exec-10] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/edinet-list | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.080 [http-nio-8889-exec-10] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/edinet-list | 42ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.095 [http-nio-8889-exec-3] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/edinet-list/table | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.107 [http-nio-8889-exec-3] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/edinet-list/table | 12ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.122 [http-nio-8889-exec-4] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/edinet-list-detail | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.162 [http-nio-8889-exec-4] ERROR org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/fundanalyzer].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [/fundanalyzer] threw exception [Request processing failed: github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException: 次の値が存在していません。	提出日] with root cause
+github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException: 次の値が存在していません。	提出日
+	at github.com.ioridazo.fundanalyzer.domain.domain.specification.ViewSpecification.lambda$findEdinetListView$2(ViewSpecification.java:127) ~[classes!/:2.5.22]
+	at java.util.Optional.orElseThrow(Optional.java:403) ~[?:?]
+	at github.com.ioridazo.fundanalyzer.domain.domain.specification.ViewSpecification.findEdinetListView(ViewSpecification.java:127) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.domain.interactor.ViewEdinetInteractor.viewEdinetDetail(ViewEdinetInteractor.java:97) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.domain.service.ViewService.getEdinetDetailView(ViewService.java:273) ~[classes!/:2.5.22]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:343) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.MethodInvocationProceedingJoinPoint.proceed(MethodInvocationProceedingJoinPoint.java:89) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at io.micrometer.observation.aop.ObservedAspect.lambda$observe$2(ObservedAspect.java:150) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.lambda$observeChecked$6(Observation.java:569) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.observeCheckedWithContext(Observation.java:643) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.Observation.observeChecked(Observation.java:569) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.aop.ObservedAspect.observe(ObservedAspect.java:150) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at io.micrometer.observation.aop.ObservedAspect.observeMethod(ObservedAspect.java:128) ~[micrometer-observation-1.11.0.jar!/:1.11.0]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethodWithGivenArgs(AbstractAspectJAdvice.java:637) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.AbstractAspectJAdvice.invokeAdviceMethod(AbstractAspectJAdvice.java:627) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.aspectj.AspectJAroundAdvice.invoke(AspectJAroundAdvice.java:71) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.interceptor.ExposeInvocationInterceptor.invoke(ExposeInvocationInterceptor.java:97) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:750) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:702) ~[spring-aop-6.0.9.jar!/:6.0.9]
+	at github.com.ioridazo.fundanalyzer.domain.service.ViewService$$SpringCGLIB$$0.getEdinetDetailView(<generated>) ~[classes!/:2.5.22]
+	at github.com.ioridazo.fundanalyzer.web.presenter.EdinetDetailPresenter.edinetListDetailV3(EdinetDetailPresenter.java:42) ~[classes!/:2.5.22]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:207) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:152) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:118) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:884) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:797) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1081) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:974) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1011) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.0.9.jar!/:6.0.9]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:205) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter.doFilterInternal(AccessLogFilter.java:45) ~[classes!/:2.5.22]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:477) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:338) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:80) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:126) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:100) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.csrf.CsrfFilter.doFilterInternal(CsrfFilter.java:117) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:225) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:238) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:321) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:222) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:135) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.1.0.jar!/:6.1.0]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:352) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:268) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:109) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.0.9.jar!/:6.0.9]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:174) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:149) ~[tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:166) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:482) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:341) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:390) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:894) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1741) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) [tomcat-embed-core-10.1.8.jar!/:?]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61) [tomcat-embed-core-10.1.8.jar!/:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+2026-11-28 12:15:04.180 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/analysis | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.211 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/analysis | 31ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.226 [http-nio-8889-exec-7] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/analysis/9001/chart | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.228 [http-nio-8889-exec-7] WARN  github.com.ioridazo.fundanalyzer.web.presenter.AnalysisPresenter : analysisChart: 企業コードが存在しない: code=9001
+2026-11-28 12:15:04.230 [http-nio-8889-exec-7] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/analysis/9001/chart | 5ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.245 [http-nio-8889-exec-9] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/analysis/backtest | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.255 [http-nio-8889-exec-9] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/analysis/backtest | 10ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.270 [http-nio-8889-exec-1] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/analysis/distribution | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.282 [http-nio-8889-exec-1] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/analysis/distribution | 12ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.297 [http-nio-8889-exec-2] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/dashboard | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.319 [http-nio-8889-exec-2] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/dashboard | 22ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:04.332 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[BEGINNING] /fundanalyzer/v3/valuation | 0ms, fundanalyzer={function=access, category=access, process=beginning}}
+2026-11-28 12:15:04.341 [http-nio-8889-exec-5] INFO  github.com.ioridazo.fundanalyzer.web.filter.AccessLogFilter : {message=[END] /fundanalyzer/v3/valuation | 9ms, fundanalyzer={function=access, category=access, process=end}}
+2026-11-28 12:15:19.263 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Shutdown initiated...
+2026-11-28 12:15:19.267 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Shutdown completed.
+DEBUG StatusConsoleListener Stopping LoggerContext[name=3feba861, org.apache.logging.log4j.core.LoggerContext@1530c739]...
+DEBUG StatusConsoleListener Shutting down RollingFileManager ./logs/fundanalyzer.log
+DEBUG StatusConsoleListener Shutting down RollingFileManager ./logs/fundanalyzer.log
+DEBUG StatusConsoleListener OutputStream closed
+DEBUG StatusConsoleListener All asynchronous threads have terminated
+DEBUG StatusConsoleListener RollingFileManager shutdown completed with status true
+DEBUG StatusConsoleListener Shut down RollingFileManager ./logs/fundanalyzer.log, all resources released: true
+DEBUG StatusConsoleListener Appender RollingFile stopped with status true
+DEBUG StatusConsoleListener Shutting down OutputStreamManager SYSTEM_OUT.false.false
+DEBUG StatusConsoleListener OutputStream closed
+DEBUG StatusConsoleListener Shut down OutputStreamManager SYSTEM_OUT.false.false, all resources released: true
+DEBUG StatusConsoleListener Appender LogToConsole stopped with status true
+DEBUG StatusConsoleListener Stopped XmlConfiguration[location=jar:file:/private/tmp/claude-502/-Users-ioiso-IdeaProjects-private-fundanalyzer/047587ab-930c-438b-9621-34333f0a4af3/scratchpad/old-src/target/fundanalyzer-2.5.22.jar!/BOOT-INF/classes!/log4j2-spring-dev.xml] OK
+DEBUG StatusConsoleListener Stopped LoggerContext[name=3feba861, org.apache.logging.log4j.core.LoggerContext@1530c739] with status true

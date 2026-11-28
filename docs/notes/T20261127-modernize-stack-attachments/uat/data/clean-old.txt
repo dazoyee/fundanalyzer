@@ -1,0 +1,14 @@
+== old pid=98912 wall-to-health=9.3s
+Started FundanalyzerApplication in 8.133 seconds
+-- idle (起動8秒後)
+RSS 503 MB
+    phys_footprint: 482 MB
+ garbage-first heap   total 231424K, used 61144K [0x0000000300800000, 0x0000000400800000)
+  region size 2048K, 8 young (16384K), 5 survivors (10240K)
+-- 画面操作一式の後
+RSS 368 MB
+    phys_footprint: 522 MB
+    phys_footprint_peak: 522 MB
+ garbage-first heap   total 231424K, used 110640K [0x0000000300800000, 0x0000000400800000)
+  region size 2048K, 25 young (51200K), 5 survivors (10240K)
+threads(live, jcmd) 65
