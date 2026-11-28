@@ -80,8 +80,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
         log.info(FundanalyzerLogClient.toInteractorLogObject(
                 MessageFormat.format("書類ID[{0}]の分析が正常に終了しました。", inputData.getId()),
-                document.getDocumentId(),
-                document.getEdinetCode(),
+                document.documentId(),
+                document.edinetCode(),
                 Category.ANALYSIS,
                 Process.ANALYSIS,
                 System.currentTimeMillis() - startTime
@@ -146,7 +146,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
     void analyze(final Document document) {
         try {
             final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
-            final Integer industryId = companySpecification.findCompanyByEdinetCode(document.getEdinetCode())
+            final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                     .map(Company::industryId)
                     .orElse(null);
             final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId);
@@ -165,8 +165,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "会社情報または業種別係数が存在しないため、分析をスキップしました。\t書類ID:{0}\tEDINETコード:{1}",
-                                document.getDocumentId(),
-                                document.getEdinetCode()
+                                document.documentId(),
+                                document.edinetCode()
                         ),
                         document,
                         Category.ANALYSIS,
@@ -180,8 +180,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                             "{0}の必要な値がデータベースに存在しないかまたはNULLで登録されているため、分析できませんでした。次の項目を確認してください。" +
                             "\t会社コード:{1}\t書類ID:{2}\t科目名:{3}\t対象年:{4}\n書類パス:{5}",
                             fs.getName(),
-                            companySpecification.findCompanyByEdinetCode(document.getEdinetCode()).map(Company::code).orElse("null"),
-                            document.getDocumentId(),
+                            companySpecification.findCompanyByEdinetCode(document.edinetCode()).map(Company::code).orElse("null"),
+                            document.documentId(),
                             e.getSubjectName().orElse("null"),
                             document.getDocumentPeriod().map(String::valueOf).orElse("null"),
                             document.getFsDocumentPath(fs).orElse("null")
@@ -209,7 +209,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
         // 最新企業価値
         final Optional<BigDecimal> latestCorporateValue =
                 analysisResultSpecification.findLatestAnalysisResult(company.code())
-                        .map(AnalysisResultEntity::getCorporateValue);
+                        .map(AnalysisResultEntity::corporateValue);
         if (latestCorporateValue.isEmpty()) {
             return corporateValue;
         } else {
@@ -309,9 +309,9 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
         for (final AnalysisResultEntity entity : targetList) {
             try {
-                final Document document = documentSpecification.findDocument(entity.getDocumentId());
+                final Document document = documentSpecification.findDocument(entity.documentId());
                 final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
-                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.getEdinetCode())
+                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
                         .map(Company::industryId)
                         .orElse(null);
                 final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId);
@@ -324,7 +324,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
 
                 if (hasChanged(entity, recalculated)) {
                     analysisResultSpecification.updateCorporateValueAndRimValue(
-                            entity.getId(),
+                            entity.id(),
                             recalculated.getCorporateValue(),
                             recalculated.getRimValue().orElse(null)
                     );
@@ -337,8 +337,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "入力値が存在しないため、再計算をスキップしました。\t書類ID:{0}\tID:{1}",
-                                entity.getDocumentId(),
-                                entity.getId()
+                                entity.documentId(),
+                                entity.id()
                         ),
                         Category.ANALYSIS,
                         Process.ANALYSIS
@@ -350,8 +350,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 log.warn(FundanalyzerLogClient.toInteractorLogObject(
                         MessageFormat.format(
                                 "再計算中に想定外のエラーが発生したため、該当行をスキップしました。\t書類ID:{0}\tID:{1}",
-                                entity.getDocumentId(),
-                                entity.getId()
+                                entity.documentId(),
+                                entity.id()
                         ),
                         Category.ANALYSIS,
                         Process.ANALYSIS
@@ -401,7 +401,7 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
      * @return 変化があるとき true
      */
     static boolean hasChanged(final AnalysisResultEntity before, final AnalysisResult after) {
-        return bigDecimalChanged(before.getCorporateValue(), after.getCorporateValue())
+        return bigDecimalChanged(before.corporateValue(), after.getCorporateValue())
                || bigDecimalChanged(before.getRimValue().orElse(null), after.getRimValue().orElse(null));
     }
 

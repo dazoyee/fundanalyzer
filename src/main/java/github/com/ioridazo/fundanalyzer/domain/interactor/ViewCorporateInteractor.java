@@ -224,7 +224,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .toList();
 
         final Optional<LocalDate> basisDate = documentSpecification.findLatestDocument(company)
-                .map(Document::getSubmitDate);
+                .map(Document::submitDate);
 
         final List<CorporateActionSpecification.CorporateAction> actions =
                 corporateActionSpecification.findActions(company.code());
@@ -266,7 +266,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
 
         // investment_indicator への書き込みは停止しているため、株価日次リストと分析結果履歴から都度突合する
         final List<IndicatorViewModel> indicatorList = investmentIndicatorReconciliationService
-                .reconcile(company.code(), stock.getStockPriceEntityList(), analysisResultEntities).stream()
+                .reconcile(company.code(), stock.stockPriceEntityList(), analysisResultEntities).stream()
                 .filter(indicatorValue -> indicatorValue.getGrahamIndex().isPresent())
                 .map(IndicatorViewModel::of)
                 .sorted(Comparator.comparing(IndicatorViewModel::targetDate).reversed())
@@ -277,9 +277,9 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         final List<FinancialStatementEntity> allFinancialStatements = financialStatementSpecification.findByCompany(company);
         final Map<List<Object>, List<FinancialStatementEntity>> financialStatementsByPeriodKey = allFinancialStatements.stream()
                 .collect(Collectors.groupingBy(entity -> Arrays.asList(
-                        entity.getPeriodEnd(),
-                        entity.getDocumentTypeCode(),
-                        entity.getSubmitDate()
+                        entity.periodEnd(),
+                        entity.documentTypeCode(),
+                        entity.submitDate()
                 )));
         final List<FinancialStatementViewModel> fsList = allFinancialStatements.stream()
                 .map(FinancialStatementKeyViewModel::of)
@@ -304,7 +304,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                 .sorted()
                 .toList();
         final Optional<LocalDate> basisDate = documentSpecification.findLatestDocument(company)
-                .map(Document::getSubmitDate);
+                .map(Document::submitDate);
 
         return CorporateDetailViewModel.of(
                 CompanyViewModel.of(company, stock),
@@ -314,12 +314,12 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                 analysisResultList,
                 indicatorList,
                 fsList,
-                stock.getMinkabuEntityList().stream()
+                stock.minkabuEntityList().stream()
                         .filter(minkabuEntity -> minkabuEntity.getGoalsStock().isPresent())
                         .map(MinkabuViewModel::of)
                         .sorted(Comparator.comparing(MinkabuViewModel::targetDate).reversed())
                         .toList(),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .map(entity -> toAdjustedViewModelFast(entity, basisDate, actions))
                         .sorted(Comparator.comparing(StockPriceViewModel::targetDate).reversed())
                         .toList(),
@@ -336,11 +336,11 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         }
         final LocalDate basis = basisDate.orElseThrow();
         return new StockPriceViewModel(
-                entity.getTargetDate(),
+                entity.targetDate(),
                 corporateActionSpecification.adjustToBasis(
-                        BigDecimal.valueOf(entity.getStockPrice()),
+                        BigDecimal.valueOf(entity.stockPrice()),
                         companyCode,
-                        entity.getTargetDate(),
+                        entity.targetDate(),
                         basis,
                         true
                 ).doubleValue(),
@@ -348,7 +348,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -357,7 +357,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -366,7 +366,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
                         .map(value -> corporateActionSpecification.adjustToBasis(
                                 BigDecimal.valueOf(value),
                                 companyCode,
-                                entity.getTargetDate(),
+                                entity.targetDate(),
                                 basis,
                                 true
                         ).doubleValue())
@@ -383,24 +383,24 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         }
         final LocalDate basis = basisDate.orElseThrow();
         return new StockPriceViewModel(
-                entity.getTargetDate(),
+                entity.targetDate(),
                 corporateActionSpecification.adjustToBasisWithActions(
-                        BigDecimal.valueOf(entity.getStockPrice()), actions,
-                        entity.getTargetDate(), basis, true).doubleValue(),
+                        BigDecimal.valueOf(entity.stockPrice()), actions,
+                        entity.targetDate(), basis, true).doubleValue(),
                 entity.getOpeningPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null),
                 entity.getHighPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null),
                 entity.getLowPrice()
                         .map(value -> corporateActionSpecification.adjustToBasisWithActions(
                                 BigDecimal.valueOf(value), actions,
-                                entity.getTargetDate(), basis, true).doubleValue())
+                                entity.targetDate(), basis, true).doubleValue())
                         .orElse(null)
         );
     }
@@ -468,7 +468,7 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         try {
             parallelUpdateView(
                     documentSpecification.inquiryTargetDocuments(inputData).stream()
-                            .map(Document::getEdinetCode)
+                            .map(Document::edinetCode)
                             .map(companySpecification::findCompanyByEdinetCode)
                             .filter(Optional::isPresent)
                             .map(Optional::get)
@@ -590,9 +590,9 @@ public class ViewCorporateInteractor implements ViewCorporateUseCase {
         return latestAnalysisResultEntity
                 .map(entity -> {
                     final Document analysisDocument =
-                            Objects.equals(latestDocument.getDocumentId(), entity.getDocumentId())
+                            Objects.equals(latestDocument.documentId(), entity.documentId())
                                     ? latestDocument
-                                    : documentSpecification.findDocument(entity.getDocumentId());
+                                    : documentSpecification.findDocument(entity.documentId());
                     return AnalysisResult.of(
                             entity,
                             financialStatementSpecification.getFinanceValue(analysisDocument),

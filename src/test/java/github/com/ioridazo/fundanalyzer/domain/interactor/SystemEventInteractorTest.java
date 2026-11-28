@@ -46,9 +46,9 @@ class SystemEventInteractorTest {
         verify(systemEventDao, times(1)).insert(captor.capture());
         final SystemEventEntity actual = captor.getValue();
         assertEquals(SystemEventType.ERROR, actual.getEventTypeEnum());
-        assertEquals("AnalysisScheduler", actual.getSource());
-        assertEquals("想定外のエラーが発生しました。 failure", actual.getMessage());
-        assertEquals(LocalDateTime.parse("2026-07-20T10:15:30"), actual.getOccurredAt());
+        assertEquals("AnalysisScheduler", actual.source());
+        assertEquals("想定外のエラーが発生しました。 failure", actual.message());
+        assertEquals(LocalDateTime.parse("2026-07-20T10:15:30"), actual.occurredAt());
     }
 
     @Test
@@ -60,7 +60,7 @@ class SystemEventInteractorTest {
 
         final ArgumentCaptor<SystemEventEntity> captor = ArgumentCaptor.forClass(SystemEventEntity.class);
         verify(systemEventDao, times(1)).insert(captor.capture());
-        assertEquals("warning", captor.getValue().getMessage());
+        assertEquals("warning", captor.getValue().message());
     }
 
     @Test
@@ -72,7 +72,7 @@ class SystemEventInteractorTest {
 
         final ArgumentCaptor<SystemEventEntity> captor = ArgumentCaptor.forClass(SystemEventEntity.class);
         verify(systemEventDao, times(1)).insert(captor.capture());
-        assertEquals("詳細メッセージなし", captor.getValue().getMessage());
+        assertEquals("詳細メッセージなし", captor.getValue().message());
     }
 
     @Test
@@ -85,8 +85,8 @@ class SystemEventInteractorTest {
 
         final ArgumentCaptor<SystemEventEntity> captor = ArgumentCaptor.forClass(SystemEventEntity.class);
         verify(systemEventDao, times(1)).insert(captor.capture());
-        assertEquals(1000, captor.getValue().getMessage().length());
-        assertEquals("a".repeat(1000), captor.getValue().getMessage());
+        assertEquals(1000, captor.getValue().message().length());
+        assertEquals("a".repeat(1000), captor.getValue().message());
     }
 
     @Test

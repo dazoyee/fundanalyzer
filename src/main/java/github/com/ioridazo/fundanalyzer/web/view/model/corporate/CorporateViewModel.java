@@ -247,11 +247,11 @@ public class CorporateViewModel {
 
     public static CorporateViewModel of(final CorporateViewBean viewBean) {
         return new CorporateViewModel(
-                viewBean.getCode(),
-                viewBean.getName(),
+                viewBean.code(),
+                viewBean.name(),
                 viewBean.getSubmitDate().orElse(null),
-                viewBean.getLatestDocumentTypeCode(),
-                ViewSpecification.isAnnualReport(viewBean.getLatestDocumentTypeCode()),
+                viewBean.latestDocumentTypeCode(),
+                ViewSpecification.isAnnualReport(viewBean.latestDocumentTypeCode()),
                 viewBean.getLatestCorporateValue().map(v -> v.setScale(THIRD_DECIMAL_PLACE, RoundingMode.HALF_UP)).orElse(null),
                 viewBean.getFiveAverageCorporateValue().orElse(viewBean.getAllAverageCorporateValue().orElse(null)),
                 viewBean.getFiveStandardDeviation().orElse(viewBean.getAllStandardDeviation().orElse(null)),

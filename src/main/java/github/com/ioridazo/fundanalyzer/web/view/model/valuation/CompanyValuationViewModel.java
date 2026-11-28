@@ -55,20 +55,20 @@ public record CompanyValuationViewModel(
 
     public static CompanyValuationViewModel of(final ValuationViewBean viewBean) {
         return new CompanyValuationViewModel(
-                viewBean.getCode(),
-                viewBean.getName(),
-                viewBean.getTargetDate(),
-                viewBean.getStockPrice(),
+                viewBean.code(),
+                viewBean.name(),
+                viewBean.targetDate(),
+                viewBean.stockPrice(),
                 viewBean.getGrahamIndex().orElse(null),
-                viewBean.getDiscountValue(),
-                viewBean.getDiscountRate(),
-                viewBean.getSubmitDate(),
-                viewBean.getStockPriceOfSubmitDate(),
-                viewBean.getDaySinceSubmitDate(),
-                viewBean.getDifferenceFromSubmitDate(),
-                viewBean.getSubmitDateRatio(),
+                viewBean.discountValue(),
+                viewBean.discountRate(),
+                viewBean.submitDate(),
+                viewBean.stockPriceOfSubmitDate(),
+                viewBean.daySinceSubmitDate(),
+                viewBean.differenceFromSubmitDate(),
+                viewBean.submitDateRatio(),
                 viewBean.getGrahamIndexOfSubmitDate().orElse(null),
-                viewBean.getCorporateValue(),
+                viewBean.corporateValue(),
                 viewBean.getDividendYield().orElse(null)
         );
     }

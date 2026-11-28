@@ -224,7 +224,7 @@ public class CorporateActionSpecification {
             final FinancialStatementEntity previous = orderedStatements.get(index - 1);
             final FinancialStatementEntity current = orderedStatements.get(index);
             final Optional<BigDecimal> ratio = inferShareRatio(previous.getValue().orElse(null), current.getValue().orElse(null));
-            ratio.ifPresent(value -> candidates.add(new ActionCandidate(current.getSubmitDate(), current.getPeriodEnd(), value)));
+            ratio.ifPresent(value -> candidates.add(new ActionCandidate(current.submitDate(), current.periodEnd(), value)));
         }
         return candidates;
     }
@@ -238,19 +238,19 @@ public class CorporateActionSpecification {
         final List<FinancialStatementEntity> statements = financialStatementSpecification.findByCompany(company.get());
 
         for (final FinancialStatementEntity statement : statements) {
-            if (!FinancialStatementEnum.TOTAL_NUMBER_OF_SHARES.getId().equals(statement.getFinancialStatementId())) {
+            if (!FinancialStatementEnum.TOTAL_NUMBER_OF_SHARES.getId().equals(statement.financialStatementId())) {
                 continue;
             }
             if (statement.getValue().isEmpty() || statement.getValue().get() <= 0L) {
                 continue;
             }
-            final FinancialStatementEntity current = latestByPeriod.get(statement.getPeriodEnd());
+            final FinancialStatementEntity current = latestByPeriod.get(statement.periodEnd());
             if (current == null || isPreferredForPeriod(statement, current)) {
-                latestByPeriod.put(statement.getPeriodEnd(), statement);
+                latestByPeriod.put(statement.periodEnd(), statement);
             }
         }
         return latestByPeriod.values().stream()
-                .sorted(Comparator.comparing(FinancialStatementEntity::getPeriodEnd))
+                .sorted(Comparator.comparing(FinancialStatementEntity::periodEnd))
                 .toList();
     }
 
@@ -274,7 +274,7 @@ public class CorporateActionSpecification {
         if (candidateRank != currentRank) {
             return candidateRank < currentRank;
         }
-        return current.getSubmitDate().isBefore(candidate.getSubmitDate());
+        return current.submitDate().isBefore(candidate.submitDate());
     }
 
     /**
@@ -284,7 +284,7 @@ public class CorporateActionSpecification {
      * @return 優先順位
      */
     private int periodEndRank(final FinancialStatementEntity entity) {
-        final DocumentTypeCode documentTypeCode = DocumentTypeCode.fromValue(entity.getDocumentTypeCode());
+        final DocumentTypeCode documentTypeCode = DocumentTypeCode.fromValue(entity.documentTypeCode());
         return DocumentTypeCode.DTC_160.equals(documentTypeCode) || DocumentTypeCode.DTC_170.equals(documentTypeCode)
                 ? 1
                 : 0;
@@ -292,16 +292,16 @@ public class CorporateActionSpecification {
 
     private List<ActionCandidate> extractCliffCandidates(final List<StockPriceEntity> stockPrices) {
         final List<StockPriceEntity> prices = stockPrices.stream()
-                .filter(price -> Objects.nonNull(price.getStockPrice()) && price.getStockPrice() > 0.0d)
-                .sorted(Comparator.comparing(StockPriceEntity::getTargetDate))
+                .filter(price -> Objects.nonNull(price.stockPrice()) && price.stockPrice() > 0.0d)
+                .sorted(Comparator.comparing(StockPriceEntity::targetDate))
                 .toList();
         final List<ActionCandidate> candidates = new ArrayList<>();
 
         for (int index = 1; index < prices.size(); index++) {
             final StockPriceEntity previous = prices.get(index - 1);
             final StockPriceEntity current = prices.get(index);
-            final Optional<BigDecimal> ratio = inferCliffRatio(previous.getStockPrice(), current.getStockPrice());
-            ratio.ifPresent(value -> candidates.add(new ActionCandidate(current.getTargetDate(), current.getTargetDate(), value)));
+            final Optional<BigDecimal> ratio = inferCliffRatio(previous.stockPrice(), current.stockPrice());
+            ratio.ifPresent(value -> candidates.add(new ActionCandidate(current.targetDate(), current.targetDate(), value)));
         }
         return candidates;
     }

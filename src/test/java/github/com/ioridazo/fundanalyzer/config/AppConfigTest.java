@@ -5,14 +5,15 @@ import github.com.ioridazo.fundanalyzer.domain.interactor.ViewValuationInteracto
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerCircuitBreakerRecordException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRateLimiterException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerShortCircuitException;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.client.MockRestServiceServer;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.List;
@@ -20,34 +21,30 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.client.ExpectedCount.once;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class AppConfigTest {
 
     @Test
-    @DisplayName("restTemplateJsoup は userAgent 設定があるとき default header に設定する")
-    void restTemplateJsoup_setsUserAgentHeader() {
+    @DisplayName("restClientJsoup は userAgent 設定があるとき default header に設定する")
+    void restClientJsoup_setsUserAgentHeader() throws IOException, InterruptedException {
         final RestClientProperties.Settings jsoup = jsoupSettings();
         jsoup.setUserAgent("Mozilla/5.0 test");
 
-        final var actual = new AppConfig().restTemplateJsoup(new RestClientProperties(Map.of("jsoup", jsoup)));
-        final MockRestServiceServer server = MockRestServiceServer.bindTo(actual).build();
+        final var actual = new AppConfig().restClientJsoup(new RestClientProperties(Map.of("jsoup", jsoup)));
+        try (MockWebServer server = new MockWebServer()) {
+            server.enqueue(new MockResponse().setResponseCode(200).setHeader("Content-Type", "text/plain").setBody("ok"));
+            server.start();
 
-        server.expect(once(), requestTo("https://example.com/test"))
-                .andExpect(method(HttpMethod.GET))
-                .andExpect(header(HttpHeaders.USER_AGENT, "Mozilla/5.0 test"))
-                .andRespond(withSuccess("ok", MediaType.TEXT_PLAIN));
+            assertEquals("ok", actual.get().uri(server.url("/test").toString()).retrieve().body(String.class));
 
-        actual.getForEntity("https://example.com/test", String.class);
-
-        server.verify();
+            final RecordedRequest request = server.takeRequest();
+            assertEquals("GET", request.getMethod());
+            assertEquals("Mozilla/5.0 test", request.getHeader(HttpHeaders.USER_AGENT));
+        }
     }
 
     @Test
@@ -80,14 +77,20 @@ class AppConfigTest {
     }
 
     @Test
-    @DisplayName("restTemplateJsoup は userAgent 設定が空のとき default header を設定しない")
-    void restTemplateJsoup_doesNotSetUserAgentHeaderWhenBlank() {
+    @DisplayName("restClientJsoup は userAgent 設定が空のとき User-Agent を設定しない")
+    void restClientJsoup_doesNotSetUserAgentHeaderWhenBlank() throws IOException, InterruptedException {
         final RestClientProperties.Settings jsoup = jsoupSettings();
         jsoup.setUserAgent(" ");
 
-        final var actual = new AppConfig().restTemplateJsoup(new RestClientProperties(Map.of("jsoup", jsoup)));
+        final var actual = new AppConfig().restClientJsoup(new RestClientProperties(Map.of("jsoup", jsoup)));
+        try (MockWebServer server = new MockWebServer()) {
+            server.enqueue(new MockResponse().setResponseCode(200).setHeader("Content-Type", "text/plain").setBody("ok"));
+            server.start();
 
-        assertTrue(actual.getInterceptors().isEmpty());
+            actual.get().uri(server.url("/test").toString()).retrieve().body(String.class);
+
+            assertFalse(" ".equals(server.takeRequest().getHeader(HttpHeaders.USER_AGENT)));
+        }
     }
 
     @Test

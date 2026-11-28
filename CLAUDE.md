@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 EDINETから取得した有価証券報告書（XBRL）と各種株価サイトのスクレイピング結果を突き合わせ、企業価値（理論株価・割引率・バリュエーション指標）を算出してWeb画面で可視化するSpring Bootアプリケーション。本番運用はWindowsサービス想定（`release/start.bat`）。
 
-- **Java 17 / Spring Boot 3.1.0**
-- **永続化**: Doma 2 + Flyway + MySQL（本番） / H2（dev・test）
-- **View**: Thymeleaf + Tailwind CSS 3.4 / htmx 2.0 / Alpine.js 3 / Chart.js 4
-- **外部I/O**: EDINET API、日経/kabuoji3/minkabu/Yahoo Finance スクレイピング
-- **可観測性**: log4j2、Micrometer + OpenTelemetry/Zipkin、Resilience4j（CircuitBreaker / RateLimiter）
+- **Java 25 / Spring Boot 4.1.3**（仮想スレッド有効。値クラスとエンティティの大半は `record`）
+- **永続化**: Doma 3（doma-spring-boot 3.0.0）+ Flyway + MariaDB 10.7.3（本番。mysql-connector-j で接続） / H2（dev・test）
+- **View**: Thymeleaf + Tailwind CSS 4 / htmx 2.0 / Alpine.js 3 / Chart.js 4 / lucide 1（ビルドは Node 26）
+- **外部I/O**: EDINET API、日経/kabuoji3/minkabu/Yahoo Finance スクレイピング（RestClient + Apache HttpClient 5）
+- **可観測性**: log4j2、Micrometer、Resilience4j（`resilience4j-spring-boot4` を直接利用。CircuitBreaker / RateLimiter）
 
 ## ビルド・テストコマンド
 
@@ -27,7 +27,7 @@ Maven Wrapper を使うこと（`mvn` ではなく `./mvnw`）。
 ./mvnw test -Dtest=AnalyzeInteractorTest
 ./mvnw test -Dtest=AnalyzeInteractorTest#analyze_正常系
 
-# 静的解析・カバレッジ一式（CI と同等）
+# 静的解析・カバレッジ一式（CI では実行しない。手元で確認する）
 ./mvnw test surefire-report:report pmd:pmd pmd:cpd jacoco:report spotbugs:spotbugs
 ./mvnw checkstyle:check
 
@@ -40,21 +40,21 @@ npm run watch:js
 ### Mac で dev 起動する場合
 
 ```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
 ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments='-Dspring.devtools.restart.enabled=false'
 ```
 
 起動後: `http://localhost:8889/fundanalyzer/`（dev）/ `http://localhost:8890/fundanalyzer/`（prod）
 Actuator: `http://localhost:8989/actuator/*`（dev）/ `http://localhost:8990/actuator/*`（prod）
 
-スケジューラは `@Profile({"prod"})` のため dev では起動しない。画面確認のみなら EDINET API キーや Selenium 不要。
+スケジューラは `@Profile({"prod"})` のため dev では起動しない。画面確認のみなら EDINET API キーは不要。
 
 ## アーキテクチャ（重要）
 
 ルートパッケージ: `github.com.ioridazo.fundanalyzer`。**クリーンアーキテクチャ風の分離**を採用しており、これを崩さないこと。
 
 ```
-client/      … 外部I/O（EDINET API, jsoup スクレイパ, Selenium, CSV, ログ）
+client/      … 外部I/O（EDINET API, jsoup スクレイパ, CSV, ログ）
 config/      … Spring設定・Bean定義
 domain/
   usecase/      … ユースケースのインタフェース（XxxUseCase）
@@ -121,7 +121,7 @@ exception/   … 業務例外
 
 - `src/main/resources/application.yml` — 共通設定（dev 既定）
 - `src/main/resources/application-dev.yml` / `application-prod.yml` — プロファイル個別
-- `release/config/application-prod.yml` — 本番 Windows サービス起動時に読み込む差分設定
+- `release/start.bat` / `release/env` — 本番 Windows サービスの起動スクリプトと環境変数（`release/env` は `release/env.example` をコピーして作る）
 
 ### セキュリティ
 
@@ -133,8 +133,7 @@ exception/   … 業務例外
 
 ## CI / リリース
 
-- **CI**: Jenkins（`pipeline/Jenkinsfile-ci-prod.groovy`）— `./mvnw test ... spotbugs:spotbugs`
-- **CD**: `pipeline/Jenkinsfile-cd-prod.groovy` で本番 Windows 機へデプロイ
+- **CI / CD**: GitHub Actions（`.github/workflows/pipeline.yml`、`workflow_dispatch`）。`version` 入力が空なら CI（`./mvnw clean test -DexcludedGroups=playwright`、Temurin 25、`windows-latest`）、指定すれば本番 Windows 機の self-hosted runner でリリース・デプロイ・ヘルスチェック・自動ロールバック（JAR のみ）まで実行する。静的解析（PMD / SpotBugs / Checkstyle）は CI に含まれず、ローカルで実行する
 - **ブランチ**: Git Flow 採用。**作業は `develop` から派生させ `develop` にマージする**（`main` への直接 push 禁止）
 - **バージョン更新**: `./mvnw versions:set -DnewVersion=X.Y.Z && ./mvnw versions:commit`
 
@@ -142,8 +141,11 @@ exception/   … 業務例外
 
 ## コーディング上の留意点（このリポ固有）
 
-- **Lombok 使用中**: 既存コードでは `@Value` 等を使っている。グローバル規約の「Lombok 禁止」と混同しないこと。
-- **Doma 2**: アノテーションプロセッサ（`doma-processor`）が `provided`。IDE で注釈処理を有効化していないと DAO 実装クラスが生成されずビルドが通らない。
+- **record 優先**: 値クラス・エンティティは `record` で書く。Lombok が残っているのは可変クラス・ログ出力などの一部のみで、新規の値クラスには使わない。グローバル規約の「Lombok 禁止」と混同しないこと。
+- **Doma 3**: アノテーションプロセッサ（`doma-processor`）は `maven-compiler-plugin` の `annotationProcessorPaths` で lombok の次に指定している。IDE で注釈処理を有効化していないと DAO 実装クラスが生成されずビルドが通らない。
+- **ログレベル**: `logging.level.org.apache.hc` を DEBUG 以下にしないこと。EDINET の API キーを含む URL がログに出る。
+- **スクリーンショット回帰テスト**: `MobileScreenshotRegressionTest` の基準画像は、撮影した macOS の Chromium でのみ一致する。別 OS では撮り直す（手順はテストクラスの Javadoc）。
+- **`release/start.bat`**: CP932 + CRLF。編集するときは UTF-8 へ変換して直し、CP932 + CRLF へ戻す。
 - **Checkstyle**: `sun_checks.xml` をプロジェクト直下に置いて使用。新規クラス追加時は通すこと。
 - **`develop/document/*.drawio`**: ER 図・フローチャート・アプリ構成図。アーキテクチャ変更時は更新する。
 - **`docs/plans/`** は `.gitignore` 済み（個人作業用）。**`release/env`** も `.gitignore` 済み（APIキー等）。

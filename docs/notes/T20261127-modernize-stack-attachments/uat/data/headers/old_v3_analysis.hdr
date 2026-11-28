@@ -1,0 +1,15 @@
+HTTP/1.1 200 
+Set-Cookie: JSESSIONID=(masked); Path=/fundanalyzer; HttpOnly; SameSite=Strict
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+Referrer-Policy: same-origin
+Content-Type: text/html;charset=UTF-8
+Content-Language: ja-JP
+Transfer-Encoding: chunked
+Date: Sat, 28 Nov 2026 12:14:31 GMT
+

@@ -42,7 +42,7 @@ public enum Process {
     }
 
     public static Process of(final ScrapingKeywordEntity scrapingKeywordEntity) {
-        return of(FinancialStatementEnum.fromId(scrapingKeywordEntity.getFinancialStatementId()));
+        return of(FinancialStatementEnum.fromId(scrapingKeywordEntity.financialStatementId()));
     }
 
     public String getValue() {

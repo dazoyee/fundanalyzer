@@ -30,18 +30,18 @@ public record DocumentDetailViewModel(
      */
     public static DocumentDetailViewModel of(final Document document) {
         return new DocumentDetailViewModel(
-                document.getDocumentId(),
-                document.getDocumentTypeCode().toValue(),
-                document.getDocumentTypeCode().getName(),
-                document.getEdinetCode(),
+                document.documentId(),
+                document.documentTypeCode().toValue(),
+                document.documentTypeCode().getName(),
+                document.edinetCode(),
                 document.getDocumentPeriod().orElse(null),
-                document.getDownloaded().toValue(),
-                document.getDecoded().toValue(),
-                document.getScrapedNumberOfShares().toValue(),
+                document.downloaded().toValue(),
+                document.decoded().toValue(),
+                document.scrapedNumberOfShares().toValue(),
                 document.getNumberOfSharesDocumentPath().orElse(null),
-                document.getScrapedBs().toValue(),
+                document.scrapedBs().toValue(),
                 document.getBsDocumentPath().orElse(null),
-                document.getScrapedPl().toValue(),
+                document.scrapedPl().toValue(),
                 document.getPlDocumentPath().orElse(null)
         );
     }

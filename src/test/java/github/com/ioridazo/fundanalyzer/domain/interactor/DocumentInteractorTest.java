@@ -6,6 +6,7 @@ import github.com.ioridazo.fundanalyzer.client.edinet.entity.request.ListType;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.EdinetResponse;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Metadata;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
+import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.client.file.FileOperator;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentStatus;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentTypeCode;
@@ -113,22 +114,11 @@ class DocumentInteractorTest {
         void dateInputData_present() {
             var inputData = DateInputData.of(LocalDate.parse("2020-09-19"));
 
-            var resultSet = new Metadata.ResultSet();
-            resultSet.setCount("2");
-            var metadata = new Metadata();
-            metadata.setResultset(resultSet);
-            var target = new Results();
-            target.setDocId("docId");
-            target.setEdinetCode("edinetCode");
-            target.setDocTypeCode("120");
-            target.setPeriodEnd("2020-12-31");
-            var already = new Results();
-            already.setDocId("already");
-            already.setDocTypeCode("120");
-            already.setPeriodEnd("2020-12-31");
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setMetadata(metadata);
-            edinetResponse.setResults(List.of(target, already));
+            var resultSet = new Metadata.ResultSet("2");
+            var metadata = new Metadata(null, null, resultSet, null, null, null);
+            var target = ResultsFixture.of("docId", "edinetCode", "120", "2020-12-31", null);
+            var already = ResultsFixture.of("already", null, "120", "2020-12-31", null);
+            var edinetResponse = new EdinetResponse(metadata, List.of(target, already));
 
             when(edinetClient.list(new ListRequestParameter(LocalDate.parse("2020-09-19"), ListType.DEFAULT))).thenReturn(edinetResponse);
             when(edinetDocumentSpecification.count(inputData)).thenReturn(0);
@@ -147,12 +137,9 @@ class DocumentInteractorTest {
         void dateInputData_same_count() {
             var inputData = DateInputData.of(LocalDate.parse("2020-09-19"));
 
-            var resultSet = new Metadata.ResultSet();
-            resultSet.setCount("10");
-            var metadata = new Metadata();
-            metadata.setResultset(resultSet);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setMetadata(metadata);
+            var resultSet = new Metadata.ResultSet("10");
+            var metadata = new Metadata(null, null, resultSet, null, null, null);
+            var edinetResponse = new EdinetResponse(metadata, null);
 
             when(edinetClient.list(new ListRequestParameter(LocalDate.parse("2020-09-19"), ListType.DEFAULT))).thenReturn(edinetResponse);
             when(edinetDocumentSpecification.count(inputData)).thenReturn(10);
@@ -169,12 +156,9 @@ class DocumentInteractorTest {
         void dateInputData_empty() {
             var inputData = DateInputData.of(LocalDate.parse("2020-09-19"));
 
-            var resultSet = new Metadata.ResultSet();
-            resultSet.setCount("0");
-            var metadata = new Metadata();
-            metadata.setResultset(resultSet);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setMetadata(metadata);
+            var resultSet = new Metadata.ResultSet("0");
+            var metadata = new Metadata(null, null, resultSet, null, null, null);
+            var edinetResponse = new EdinetResponse(metadata, null);
 
             when(edinetClient.list(new ListRequestParameter(LocalDate.parse("2020-09-19"), ListType.DEFAULT))).thenReturn(edinetResponse);
 

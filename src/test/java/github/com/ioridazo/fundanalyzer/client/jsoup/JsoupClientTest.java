@@ -25,7 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.springframework.retry.support.RetryTemplate;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.File;
@@ -42,17 +42,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @Timeout(10)
 class JsoupClientTest {
 
     private static MockWebServer server;
-    private RestTemplate restTemplate;
+    private RestClient restClient;
     private RetryTemplate retryTemplate;
     private CircuitBreakerRegistry circuitBreakerRegistry;
     private RateLimiterRegistry rateLimiterRegistry;
@@ -87,13 +85,13 @@ class JsoupClientTest {
         server = new MockWebServer();
         server.start();
 
-        this.restTemplate = Mockito.spy(new AppConfig().restTemplateJsoup(properties()));
+        this.restClient = new AppConfig().restClientJsoup(properties());
         this.retryTemplate = new AppConfig().retryTemplateJsoup(properties());
         this.circuitBreakerRegistry = new CircuitBreakerRegistry.Builder().build();
         this.rateLimiterRegistry = new RateLimiterRegistry.Builder().build();
         this.client = spy(new JsoupClient(
                 properties(),
-                restTemplate,
+                restClient,
                 retryTemplate,
                 circuitBreakerRegistry,
                 rateLimiterRegistry
@@ -130,7 +128,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "nikkei", nikkei));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry));
@@ -193,7 +191,7 @@ class JsoupClientTest {
             nikkei.setBaseUri("https://www.nikkei.com");
             client = spy(new JsoupClient(
                     new RestClientProperties(Map.of("jsoup", jsoup, "nikkei", nikkei)),
-                    restTemplate,
+                    restClient,
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -237,7 +235,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "kabuoji3", kabuoji3));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -309,7 +307,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "minkabu", minkabu));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -416,7 +414,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "minkabu", minkabu));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -466,7 +464,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "minkabu", minkabu));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -538,7 +536,7 @@ class JsoupClientTest {
             var properties = new RestClientProperties(Map.of("jsoup", jsoup, "yahoo-finance", yahooFinance));
             client = spy(new JsoupClient(
                     properties,
-                    Mockito.spy(new AppConfig().restTemplateJsoup(properties)),
+                    new AppConfig().restClientJsoup(properties),
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -684,7 +682,7 @@ class JsoupClientTest {
                     .build();
             client = spy(new JsoupClient(
                     properties(),
-                    restTemplate,
+                    restClient,
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -703,7 +701,7 @@ class JsoupClientTest {
             assertTrue(actual2.getMessage().contains("との通信でサーキットブレーカーがオープンしました。"));
             assertEquals("OPEN", circuitBreakerRegistry.circuitBreaker("kabuoji3").getState().name());
 
-            verify(restTemplate, times(2)).getForObject(anyString(), any());
+            assertEquals(2, server.getRequestCount());
         }
 
         @DisplayName("getForHtml : サーキットブレーカーがオープンしないこと")
@@ -722,7 +720,7 @@ class JsoupClientTest {
                     .build();
             client = spy(new JsoupClient(
                     properties(),
-                    restTemplate,
+                    restClient,
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -743,7 +741,7 @@ class JsoupClientTest {
             assertTrue(actual2.getMessage().contains("からHTMLを取得できませんでした。"));
             assertEquals("CLOSED", circuitBreakerRegistry.circuitBreaker("kabuoji3").getState().name());
 
-            verify(restTemplate, times(4)).getForObject(anyString(), any());
+            assertEquals(4, server.getRequestCount());
         }
 
         @DisplayName("getForHtml : レートリミッターが作動すること")
@@ -760,7 +758,7 @@ class JsoupClientTest {
                     .build();
             client = spy(new JsoupClient(
                     properties(),
-                    restTemplate,
+                    restClient,
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -774,7 +772,7 @@ class JsoupClientTest {
             assertTrue(actual.getMessage().contains("との通信でレートリミッターが作動しました。"));
             assertEquals("yahoo-finance", rateLimiterRegistry.rateLimiter("yahoo-finance").getName());
 
-            verify(restTemplate, times(1)).getForObject(anyString(), any());
+            assertEquals(1, server.getRequestCount());
         }
 
         @DisplayName("getForHtml : レートリミッターが作動しないこと")
@@ -791,7 +789,7 @@ class JsoupClientTest {
                     .build();
             client = spy(new JsoupClient(
                     properties(),
-                    restTemplate,
+                    restClient,
                     retryTemplate,
                     circuitBreakerRegistry,
                     rateLimiterRegistry
@@ -810,7 +808,7 @@ class JsoupClientTest {
         void retryable() {
             var code = "9999";
             assertThrows(FundanalyzerCircuitBreakerRecordException.class, () -> client.kabuoji3(code));
-            verify(restTemplate, times(2)).getForObject(anyString(), any());
+            assertEquals(2, server.getRequestCount());
             assertEquals(2, circuitBreakerRegistry.circuitBreaker("kabuoji3").getMetrics().getNumberOfFailedCalls());
         }
     }

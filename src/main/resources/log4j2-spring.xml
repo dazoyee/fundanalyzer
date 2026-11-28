@@ -15,6 +15,8 @@
         </RollingFile>
     </Appenders>
     <Loggers>
+        <!-- DEBUG 以上で、リクエスト URL（EDINET の API キーを含む）を出力するため、HTTP クライアントのログは抑える -->
+        <Logger name="org.apache.hc" level="warn"/>
         <Root level="info">
             <AppenderRef ref="LogToConsole"/>
             <AppenderRef ref="RollingFile"/>

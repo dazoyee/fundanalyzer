@@ -1,8 +1,6 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException;
-import lombok.AllArgsConstructor;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
@@ -16,35 +14,33 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
-@AllArgsConstructor
 @Entity(immutable = true)
 @Table(name = "analysis_result")
-public class AnalysisResultEntity {
+public record AnalysisResultEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Integer id,
 
-    private final String companyCode;
+        String companyCode,
 
-    private final LocalDate documentPeriod;
+        LocalDate documentPeriod,
 
-    private final BigDecimal corporateValue;
+        BigDecimal corporateValue,
 
-    private final BigDecimal rimValue;
+        BigDecimal rimValue,
 
-    private final String documentTypeCode;
+        String documentTypeCode,
 
-    private final String quarterType;
+        String quarterType,
 
-    private final LocalDate submitDate;
+        LocalDate submitDate,
 
-    private final String documentId;
+        String documentId,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt
+) {
 
     public static AnalysisResultEntity of(
             final String companyCode,

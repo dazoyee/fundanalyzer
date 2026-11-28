@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -21,9 +20,9 @@ public class AccessLogFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-            @NotNull final HttpServletRequest httpServletRequest,
-            @NotNull final HttpServletResponse httpServletResponse,
-            @NotNull final FilterChain filterChain) throws ServletException, IOException {
+            final HttpServletRequest httpServletRequest,
+            final HttpServletResponse httpServletResponse,
+            final FilterChain filterChain) throws ServletException, IOException {
         final long startTime = System.currentTimeMillis();
 
         final String requestURI = httpServletRequest.getRequestURI();

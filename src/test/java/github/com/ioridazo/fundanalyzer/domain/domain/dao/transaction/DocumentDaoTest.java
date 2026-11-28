@@ -36,7 +36,7 @@ class DocumentDaoTest {
                 List.of("120", "130", "140", "150", "160", "170"), LocalDate.parse("2026-01-14"));
 
         assertEquals(1, actual.size());
-        assertEquals("S100NULL", actual.get(0).getDocumentId());
+        assertEquals("S100NULL", actual.get(0).documentId());
     }
 
     @DisplayName("selectByTypeAndNoPeriodAndSubmitDate : document_period が1970-01-01(EPOCHプレースホルダ)の書類も対象期間なしとして取得できる")
@@ -55,7 +55,7 @@ class DocumentDaoTest {
                 List.of("120", "130", "140", "150", "160", "170"), LocalDate.parse("2026-01-14"));
 
         assertEquals(1, actual.size());
-        assertEquals("S100EPOC", actual.get(0).getDocumentId());
+        assertEquals("S100EPOC", actual.get(0).documentId());
     }
 
     @DisplayName("selectByTypeAndNoPeriodAndSubmitDate : document_period が設定済みの書類は対象外")

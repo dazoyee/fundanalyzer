@@ -1,7 +1,5 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction;
 
-import lombok.AllArgsConstructor;
-import lombok.Value;
 import org.seasar.doma.Entity;
 import org.seasar.doma.GeneratedValue;
 import org.seasar.doma.GenerationType;
@@ -10,24 +8,22 @@ import org.seasar.doma.Table;
 
 import java.time.LocalDateTime;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
-@AllArgsConstructor
 @Entity(immutable = true)
 @Table(name = "system_event")
-public class SystemEventEntity {
+public record SystemEventEntity(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Long id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        Long id,
 
-    private final String eventType;
+        String eventType,
 
-    private final String source;
+        String source,
 
-    private final String message;
+        String message,
 
-    private final LocalDateTime occurredAt;
+        LocalDateTime occurredAt
+) {
 
     public static SystemEventEntity of(
             final SystemEventType eventType,

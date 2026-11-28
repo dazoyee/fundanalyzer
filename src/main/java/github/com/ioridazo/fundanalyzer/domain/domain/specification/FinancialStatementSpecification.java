@@ -85,7 +85,7 @@ public class FinancialStatementSpecification {
             final Subject subject) throws FundanalyzerBadDataException {
         try {
             return financialStatementDao.selectByUniqueKey(
-                    document.getDocumentId(),
+                    document.documentId(),
                     fs.getId(),
                     subject.getId()
             ).flatMap(FinancialStatementEntity::getValue);
@@ -94,7 +94,7 @@ public class FinancialStatementSpecification {
                     "財務諸表の値を正常に取得できませんでした。詳細を確認してください。" +
                     "\t財務諸表名:{0}\t書類ID:{1}\t科目名:{2}",
                     fs.getName(),
-                    document.getDocumentId(),
+                    document.documentId(),
                     subject.getName()
             ), e);
         }
@@ -128,7 +128,7 @@ public class FinancialStatementSpecification {
      */
     public Optional<Long> findNsValue(final Document document) {
         return financialStatementDao.selectByUniqueKey(
-                document.getDocumentId(),
+                document.documentId(),
                 FinancialStatementEnum.TOTAL_NUMBER_OF_SHARES.getId(),
                 "0"
         ).flatMap(FinancialStatementEntity::getValue);
@@ -219,13 +219,13 @@ public class FinancialStatementSpecification {
                     company.edinetCode(),
                     fs.getId(),
                     dId,
-                    document.getPeriodStart(),
-                    document.getPeriodEnd(),
+                    document.periodStart(),
+                    document.periodEnd(),
                     value,
-                    document.getDocumentTypeCode(),
-                    document.getQuarterType(),
-                    document.getSubmitDate(),
-                    document.getDocumentId(),
+                    document.documentTypeCode(),
+                    document.quarterType(),
+                    document.submitDate(),
+                    document.documentId(),
                     createdType.toValue(),
                     nowLocalDateTime()
             ));
@@ -262,13 +262,13 @@ public class FinancialStatementSpecification {
             final String dId,
             final Document document) {
         return findByCompany(company).stream()
-                .filter(entity -> Objects.equals(entity.getFinancialStatementId(), fs.getId()))
-                .filter(entity -> Objects.equals(entity.getSubjectId(), dId))
-                .filter(entity -> entity.getPeriodEnd() != null)
-                .filter(entity -> document.getPeriodEnd() != null)
-                .filter(entity -> entity.getPeriodEnd().isBefore(document.getPeriodEnd()))
+                .filter(entity -> Objects.equals(entity.financialStatementId(), fs.getId()))
+                .filter(entity -> Objects.equals(entity.subjectId(), dId))
+                .filter(entity -> entity.periodEnd() != null)
+                .filter(entity -> document.periodEnd() != null)
+                .filter(entity -> entity.periodEnd().isBefore(document.periodEnd()))
                 .filter(entity -> isComparablePeriod(fs, document, entity))
-                .max(Comparator.comparing(FinancialStatementEntity::getPeriodEnd));
+                .max(Comparator.comparing(FinancialStatementEntity::periodEnd));
     }
 
     /**
@@ -290,14 +290,14 @@ public class FinancialStatementSpecification {
         if (!isFlowStatement(fs)) {
             return true;
         }
-        final String currentQuarterType = document.getQuarterType() == null
+        final String currentQuarterType = document.quarterType() == null
                 ? null
-                : document.getQuarterType().toValue();
-        if (!Objects.equals(currentQuarterType, entity.getQuarterType())) {
+                : document.quarterType().toValue();
+        if (!Objects.equals(currentQuarterType, entity.quarterType())) {
             return false;
         }
-        final Optional<Long> currentMonths = periodMonths(document.getPeriodStart(), document.getPeriodEnd());
-        final Optional<Long> previousMonths = periodMonths(entity.getPeriodStart(), entity.getPeriodEnd());
+        final Optional<Long> currentMonths = periodMonths(document.periodStart(), document.periodEnd());
+        final Optional<Long> previousMonths = periodMonths(entity.periodStart(), entity.periodEnd());
         if (currentMonths.isEmpty() || previousMonths.isEmpty()) {
             return false;
         }
@@ -386,9 +386,9 @@ public class FinancialStatementSpecification {
                         company.edinetCode(),
                         fs.getName(),
                         dId,
-                        document.getDocumentId(),
-                        document.getPeriodEnd(),
-                        previousStatement.getPeriodEnd(),
+                        document.documentId(),
+                        document.periodEnd(),
+                        previousStatement.periodEnd(),
                         previousValue,
                         currentValue,
                         ratio,
@@ -516,12 +516,12 @@ public class FinancialStatementSpecification {
      */
     public List<FinancialStatementValueViewModel> parseBsSubjectValue(final List<FinancialStatementEntity> entityList) {
         return entityList.stream()
-                .filter(entity -> FinancialStatementEnum.BALANCE_SHEET.equals(FinancialStatementEnum.fromId(entity.getFinancialStatementId())))
+                .filter(entity -> FinancialStatementEnum.BALANCE_SHEET.equals(FinancialStatementEnum.fromId(entity.financialStatementId())))
                 .map(entity -> {
-                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.getFinancialStatementId());
+                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.financialStatementId());
 
                     return FinancialStatementValueViewModel.of(
-                            subjectSpecification.findSubject(fs, entity.getSubjectId()).getName(),
+                            subjectSpecification.findSubject(fs, entity.subjectId()).getName(),
                             entity.getValue().orElse(null)
                     );
                 })
@@ -536,12 +536,12 @@ public class FinancialStatementSpecification {
      */
     public List<FinancialStatementValueViewModel> parsePlSubjectValue(final List<FinancialStatementEntity> entityList) {
         return entityList.stream()
-                .filter(entity -> FinancialStatementEnum.PROFIT_AND_LESS_STATEMENT.equals(FinancialStatementEnum.fromId(entity.getFinancialStatementId())))
+                .filter(entity -> FinancialStatementEnum.PROFIT_AND_LESS_STATEMENT.equals(FinancialStatementEnum.fromId(entity.financialStatementId())))
                 .map(entity -> {
-                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.getFinancialStatementId());
+                    final FinancialStatementEnum fs = FinancialStatementEnum.fromId(entity.financialStatementId());
 
                     return FinancialStatementValueViewModel.of(
-                            subjectSpecification.findSubject(fs, entity.getSubjectId()).getName(),
+                            subjectSpecification.findSubject(fs, entity.subjectId()).getName(),
                             entity.getValue().orElse(null)
                     );
                 })

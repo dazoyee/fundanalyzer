@@ -567,9 +567,9 @@ class ScrapingInteractorTest {
 
             var actual = scrapingInteractor.sortedScrapingKeywordList(list);
             assertAll(
-                    () -> assertEquals(2, actual.get(0).getId()),
-                    () -> assertEquals(3, actual.get(1).getId()),
-                    () -> assertEquals(1, actual.get(2).getId())
+                    () -> assertEquals(2, actual.get(0).id()),
+                    () -> assertEquals(3, actual.get(1).id()),
+                    () -> assertEquals(1, actual.get(2).id())
             );
         }
     }

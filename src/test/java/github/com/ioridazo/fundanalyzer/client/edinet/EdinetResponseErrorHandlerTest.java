@@ -1,5 +1,7 @@
 package github.com.ioridazo.fundanalyzer.client.edinet;
 
+import github.com.ioridazo.fundanalyzer.config.AppConfig;
+import github.com.ioridazo.fundanalyzer.config.RestClientProperties;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.AfterEach;
@@ -7,14 +9,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import org.springframework.http.client.ClientHttpRequestFactory;
-import org.springframework.http.client.OkHttp3ClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.function.Supplier;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -68,11 +68,11 @@ class EdinetResponseErrorHandlerTest {
             server.enqueue(new MockResponse()
                     .setResponseCode(301)
                     .addHeader("Location", "/destination?Subscription-Key=secret"));
-            final RestTemplate restTemplate = createRestTemplate();
+            final RestClient restClient = createRestClient();
 
             final RestClientResponseException exception = assertThrows(
                     RestClientResponseException.class,
-                    () -> restTemplate.getForObject(server.url("/source").toString(), String.class));
+                    () -> restClient.get().uri("/source").retrieve().body(String.class));
 
             assertEquals(301, exception.getStatusCode().value());
             assertEquals(1, server.getRequestCount());
@@ -83,25 +83,21 @@ class EdinetResponseErrorHandlerTest {
         @Test
         void returnsSuccessfulResponse() {
             server.enqueue(new MockResponse().setResponseCode(200).setBody("ok"));
-            final RestTemplate restTemplate = createRestTemplate();
+            final RestClient restClient = createRestClient();
 
-            assertEquals("ok", restTemplate.getForObject(server.url("/source").toString(), String.class));
+            assertEquals("ok", restClient.get().uri("/source").retrieve().body(String.class));
             assertEquals(1, server.getRequestCount());
         }
     }
 
-    private RestTemplate createRestTemplate() {
-        final Supplier<ClientHttpRequestFactory> requestFactory = () -> new OkHttp3ClientHttpRequestFactory(
-                new okhttp3.OkHttpClient.Builder()
-                        .followRedirects(false)
-                        .followSslRedirects(false)
-                        .connectTimeout(Duration.ofSeconds(2))
-                        .readTimeout(Duration.ofSeconds(2))
-                        .build());
-        final RestTemplate restTemplate = new org.springframework.boot.web.client.RestTemplateBuilder()
-                .requestFactory(requestFactory)
-                .errorHandler(new EdinetResponseErrorHandler())
-                .build();
-        return restTemplate;
+    /**
+     * 本番と同じ生成方法の RestClient を、モックサーバを接続先にして作る。
+     */
+    private RestClient createRestClient() {
+        final RestClientProperties.Settings settings = new RestClientProperties.Settings();
+        settings.setBaseUri(server.url("/").toString());
+        settings.setConnectTimeout(Duration.ofSeconds(2));
+        settings.setReadTimeout(Duration.ofSeconds(2));
+        return new AppConfig().restClientEdinet(new RestClientProperties(Map.of("edinet", settings)));
     }
 }

@@ -13,8 +13,8 @@ public record StockPriceViewModel(
 ) {
     public static StockPriceViewModel of(final StockPriceEntity entity) {
         return new StockPriceViewModel(
-                entity.getTargetDate(),
-                entity.getStockPrice(),
+                entity.targetDate(),
+                entity.stockPrice(),
                 entity.getOpeningPrice().orElse(null),
                 entity.getHighPrice().orElse(null),
                 entity.getLowPrice().orElse(null)

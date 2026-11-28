@@ -34,39 +34,39 @@ public record CompanyViewModel(
                 company.star(),
                 company.capitalStock(),
                 company.settlementDate(),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getPer().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getPer)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getPbr().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getPbr)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getRoe().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getRoe)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getNumberOfShares().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getNumberOfShares)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getMarketCapitalization().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getMarketCapitalization)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getDividendYield().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getDividendYield)
                         .orElse(null),
-                stock.getStockPriceEntityList().stream()
+                stock.stockPriceEntityList().stream()
                         .filter(stockPrice -> stockPrice.getShareholderBenefit().isPresent())
-                        .max(Comparator.comparing(StockPriceEntity::getTargetDate))
+                        .max(Comparator.comparing(StockPriceEntity::targetDate))
                         .flatMap(StockPriceEntity::getShareholderBenefit)
                         .orElse(null)
         );

@@ -2,6 +2,7 @@ package github.com.ioridazo.fundanalyzer.domain.domain.specification;
 
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.EdinetResponse;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
+import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.transaction.DocumentDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentStatus;
@@ -122,7 +123,7 @@ class DocumentSpecificationTest {
 
             assertAll(
                     () -> assertEquals(LocalDate.parse("2022-01-01"), actual.flatMap(Document::getDocumentPeriod).orElseThrow()),
-                    () -> assertEquals(LocalDate.parse("2022-12-08"), actual.map(Document::getSubmitDate).orElseThrow())
+                    () -> assertEquals(LocalDate.parse("2022-12-08"), actual.map(Document::submitDate).orElseThrow())
             );
         }
 
@@ -340,10 +341,8 @@ class DocumentSpecificationTest {
         @DisplayName("insert : データベースに存在しなければ登録する")
         @Test
         void _insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
             when(documentDao.selectBySubmitDate(submitDate)).thenReturn(List.of());
 
@@ -354,10 +353,8 @@ class DocumentSpecificationTest {
         @DisplayName("insert : データベースに存在すれば登録しない")
         @Test
         void not_insert() {
-            var results = new Results();
-            results.setDocId(documentId);
-            var edinetResponse = new EdinetResponse();
-            edinetResponse.setResults(List.of(results));
+            var results = ResultsFixture.of(documentId, null, null, null, null);
+            var edinetResponse = new EdinetResponse(null, List.of(results));
 
             var document = DocumentEntity.builder().documentId(documentId).build();
 
@@ -463,9 +460,7 @@ class DocumentSpecificationTest {
         @DisplayName("parseDocumentPeriod : periodEndが存在するときはパースしてdocumentPeriodを生成する")
         @Test
         void documentPeriod_isPresent() {
-            var results = new Results();
-            results.setDocTypeCode("120");
-            results.setPeriodEnd("2020-12-31");
+            var results = ResultsFixture.of(null, null, "120", "2020-12-31", null);
 
             var actual = documentSpecification.parseDocumentPeriod(results);
 
@@ -475,9 +470,7 @@ class DocumentSpecificationTest {
         @DisplayName("parseDocumentPeriod : periodEndが存在しないときは親書類からdocumentPeriodを生成する")
         @Test
         void documentPeriod_isEmpty_parentDocument_isPresent() {
-            var results = new Results();
-            results.setDocTypeCode("120");
-            results.setParentDocID("docId");
+            var results = ResultsFixture.of(null, null, "120", null, "docId");
 
             when(documentDao.selectByDocumentId("docId"))
                     .thenReturn(Optional.of(DocumentEntity.builder().documentPeriod(LocalDate.parse("2020-01-01")).build()));
@@ -490,9 +483,7 @@ class DocumentSpecificationTest {
         @DisplayName("parseDocumentPeriod : periodEndも親書類も存在しないときはnullの意をこめて1970-01-01にする（手パッチ対象）")
         @Test
         void documentPeriod_isEmpty_parentDocument_isEmpty() {
-            var results = new Results();
-            results.setDocTypeCode("120");
-            results.setParentDocID("docId");
+            var results = ResultsFixture.of(null, null, "120", null, "docId");
 
             var actual = documentSpecification.parseDocumentPeriod(results);
 
@@ -502,8 +493,7 @@ class DocumentSpecificationTest {
         @DisplayName("parseDocumentPeriod : 対象外の書類種別コードならdocumentPeriodはnullで登録する")
         @Test
         void documentPeriod_noTarget() {
-            var results = new Results();
-            results.setDocTypeCode("135");
+            var results = ResultsFixture.of(null, null, "135", null, null);
 
             var actual = documentSpecification.parseDocumentPeriod(results);
 
@@ -536,8 +526,8 @@ class DocumentSpecificationTest {
             final Document actual = documentSpecification.findDocument(documentId);
 
             assertAll(
-                    () -> assertEquals(documentId, actual.getDocumentId()),
-                    () -> assertEquals("E12345", actual.getEdinetCode())
+                    () -> assertEquals(documentId, actual.documentId()),
+                    () -> assertEquals("E12345", actual.edinetCode())
             );
         }
 
@@ -573,7 +563,7 @@ class DocumentSpecificationTest {
 
             final Document actual = documentSpecification.findDocument(IdInputData.of(documentId));
 
-            assertEquals(documentId, actual.getDocumentId());
+            assertEquals(documentId, actual.documentId());
         }
     }
 
@@ -617,7 +607,7 @@ class DocumentSpecificationTest {
 
             assertAll(
                     () -> assertEquals(1, actual.size()),
-                    () -> assertEquals("doc1", actual.get(0).getDocumentId())
+                    () -> assertEquals("doc1", actual.get(0).documentId())
             );
         }
 

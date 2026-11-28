@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
 @Transactional
@@ -19,6 +21,30 @@ class SystemEventDaoTest {
 
     @Autowired
     private SystemEventDao systemEventDao;
+
+    @DisplayName("insert : 生成キーが Result の entity に入り、登録値が保たれて selectRecent で取得できる")
+    @Test
+    void insertReturnsGeneratedKey() {
+        final LocalDateTime occurredAt = LocalDateTime.parse("2026-07-20T09:00:00");
+
+        final SystemEventEntity first = systemEventDao.insert(SystemEventEntity.of(
+                SystemEventType.WARNING, "SourceA", "msg-a", occurredAt)).getEntity();
+        final SystemEventEntity second = systemEventDao.insert(SystemEventEntity.of(
+                SystemEventType.ERROR, "SourceB", "msg-b", occurredAt.plusMinutes(1))).getEntity();
+
+        assertNotNull(first.id());
+        assertNotNull(second.id());
+        assertNotEquals(first.id(), second.id());
+        assertEquals(SystemEventType.WARNING, first.getEventTypeEnum());
+        assertEquals("SourceA", first.source());
+        assertEquals("msg-a", first.message());
+        assertEquals(occurredAt, first.occurredAt());
+
+        final List<SystemEventEntity> actual = systemEventDao.selectRecent(occurredAt.minusDays(1), 10);
+        assertEquals(second.id(), actual.get(0).id());
+        assertEquals(first.id(), actual.get(1).id());
+        assertEquals(first, actual.get(1));
+    }
 
     @DisplayName("insert/selectRecent : H2 で INSERT/SELECT が動作し新しい順に取得できる")
     @Test
@@ -41,9 +67,9 @@ class SystemEventDaoTest {
 
         assertEquals(2, actual.size());
         assertEquals(SystemEventType.ERROR, actual.get(0).getEventTypeEnum());
-        assertEquals("second", actual.get(0).getMessage());
+        assertEquals("second", actual.get(0).message());
         assertEquals(SystemEventType.WARNING, actual.get(1).getEventTypeEnum());
-        assertEquals("first", actual.get(1).getMessage());
+        assertEquals("first", actual.get(1).message());
     }
 
     @DisplayName("selectRecent : 発生日時が下限より古いイベントは取得しない")
@@ -66,7 +92,7 @@ class SystemEventDaoTest {
                 LocalDateTime.parse("2026-07-13T00:00:00"), 100);
 
         assertEquals(1, actual.size());
-        assertEquals("new", actual.get(0).getMessage());
+        assertEquals("new", actual.get(0).message());
     }
 
     @DisplayName("countRecentByType : 発生日時の下限で絞ってから種別件数を集計する")

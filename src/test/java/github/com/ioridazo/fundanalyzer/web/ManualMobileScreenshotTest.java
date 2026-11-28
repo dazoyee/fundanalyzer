@@ -29,12 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>実行方法（手動確認用・既定の出力先）: ./mvnw test -Dtest=ManualMobileScreenshotTest -Dgroups=manual-screenshot -DfailIfNoTests=false
  *
- * <p>baseline 更新モード: 上記コマンドに -DupdateBaselines=true を追加すると、出力先が
- * src/test/resources/playwright-baselines/ に切り替わり、{@link MobileScreenshotRegressionTest}
- * の比較基準を直接上書きする。意図した UI 変更を反映する場合のみ使用し、PR で目視レビューすること。
+ * <p>基準画像は書き換えない。基準画像の更新は {@link MobileScreenshotRegressionTest} の
+ * -DupdateBaselines=true で行う（dev サーバと SpringBootTest では DB の内容・設定・フォントが
+ * 異なり得るため、基準の撮影元をテスト本体に一本化している）。
  *
- * <p>出力（既定）: target/manual-screenshots/&lt;screen&gt;-{mobile,desktop}.png
- * <p>出力（updateBaselines=true）: src/test/resources/playwright-baselines/&lt;screen&gt;-{mobile,desktop}.png
+ * <p>出力: target/manual-screenshots/&lt;screen&gt;-{mobile,desktop}.png
  */
 @Tag("manual-screenshot")
 @Tag("playwright")
@@ -43,20 +42,12 @@ class ManualMobileScreenshotTest {
 
     private static final String BASE = "http://localhost:8889/fundanalyzer";
     private static final Path SHOT_DIR = Paths.get("target", "manual-screenshots");
-    private static final Path BASELINE_DIR = Paths.get("src", "test", "resources", "playwright-baselines");
-    private static final boolean UPDATE_BASELINES = Boolean.getBoolean("updateBaselines");
 
     private static Playwright playwright;
     private static Browser browser;
 
-    /**
-     * 出力先ディレクトリを返す。-DupdateBaselines=true 指定時は baseline ディレクトリ、
-     * 既定は target/manual-screenshots/。
-     *
-     * @return 出力先ディレクトリの Path
-     */
     private static Path outputDir() {
-        return UPDATE_BASELINES ? BASELINE_DIR : SHOT_DIR;
+        return SHOT_DIR;
     }
 
     @BeforeAll
@@ -78,9 +69,6 @@ class ManualMobileScreenshotTest {
         playwright = Playwright.create();
         browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
         outputDir().toFile().mkdirs();
-        if (UPDATE_BASELINES) {
-            System.out.println("[ManualScreenshot] -DupdateBaselines=true: 出力先を " + BASELINE_DIR + " に切り替え");
-        }
     }
 
     @AfterAll

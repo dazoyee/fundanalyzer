@@ -2,7 +2,6 @@ package github.com.ioridazo.fundanalyzer.exception;
 
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.FinancialStatementEnum;
 import github.com.ioridazo.fundanalyzer.domain.value.Document;
-import org.jetbrains.annotations.NotNull;
 
 import java.text.MessageFormat;
 import java.util.Optional;
@@ -15,7 +14,7 @@ public class FundanalyzerNotExistException extends FundanalyzerRuntimeException 
     private String subjectName;
     private Document document;
 
-    public FundanalyzerNotExistException(@NotNull final String... parameter) {
+    public FundanalyzerNotExistException(final String... parameter) {
         super(MessageFormat.format(MESSAGE, String.join(",", parameter)));
     }
 

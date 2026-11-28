@@ -1,7 +1,6 @@
 package github.com.ioridazo.fundanalyzer.domain.domain.entity.view;
 
 import github.com.ioridazo.fundanalyzer.web.view.model.corporate.CorporateViewModel;
-import lombok.Value;
 import org.seasar.doma.Column;
 import org.seasar.doma.Entity;
 import org.seasar.doma.Id;
@@ -12,132 +11,131 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@SuppressWarnings("RedundantModifiersValueLombok")
-@Value
 @Entity(immutable = true)
 @Table(name = "corporate_view")
-public class CorporateViewBean {
+public record CorporateViewBean(
 
-    // 証券コード
-    @Id
-    private final String code;
+        // 証券コード
+        @Id
+        String code,
 
-    // 会社名
-    private final String name;
+        // 会社名
+        String name,
 
-    // 提出日
-    private final LocalDate submitDate;
+        // 提出日
+        LocalDate submitDate,
 
-    // 最新書類種別コード
-    @Id
-    private final String latestDocumentTypeCode;
+        // 最新書類種別コード
+        @Id
+        String latestDocumentTypeCode,
 
-    // 最新企業価値
-    private final BigDecimal latestCorporateValue;
+        // 最新企業価値
+        BigDecimal latestCorporateValue,
 
-    // 3年平均企業価値
-    private final BigDecimal threeAverageCorporateValue;
+        // 3年平均企業価値
+        BigDecimal threeAverageCorporateValue,
 
-    // 3年標準偏差
-    private final BigDecimal threeStandardDeviation;
+        // 3年標準偏差
+        BigDecimal threeStandardDeviation,
 
-    // 3年変動係数
-    private final BigDecimal threeCoefficientOfVariation;
+        // 3年変動係数
+        BigDecimal threeCoefficientOfVariation,
 
-    // 5年平均企業価値
-    private final BigDecimal fiveAverageCorporateValue;
+        // 5年平均企業価値
+        BigDecimal fiveAverageCorporateValue,
 
-    // 5年標準偏差
-    private final BigDecimal fiveStandardDeviation;
+        // 5年標準偏差
+        BigDecimal fiveStandardDeviation,
 
-    // 5年変動係数
-    private final BigDecimal fiveCoefficientOfVariation;
+        // 5年変動係数
+        BigDecimal fiveCoefficientOfVariation,
 
-    // 10年平均企業価値
-    private final BigDecimal tenAverageCorporateValue;
+        // 10年平均企業価値
+        BigDecimal tenAverageCorporateValue,
 
-    // 10年標準偏差
-    private final BigDecimal tenStandardDeviation;
+        // 10年標準偏差
+        BigDecimal tenStandardDeviation,
 
-    // 10年変動係数
-    private final BigDecimal tenCoefficientOfVariation;
+        // 10年変動係数
+        BigDecimal tenCoefficientOfVariation,
 
-    // 全て平均企業価値
-    private final BigDecimal allAverageCorporateValue;
+        // 全て平均企業価値
+        BigDecimal allAverageCorporateValue,
 
-    // 全て標準偏差
-    private final BigDecimal allStandardDeviation;
+        // 全て標準偏差
+        BigDecimal allStandardDeviation,
 
-    // 全て変動係数
-    private final BigDecimal allCoefficientOfVariation;
+        // 全て変動係数
+        BigDecimal allCoefficientOfVariation,
 
-    // 提出日株価平均
-    private final BigDecimal averageStockPrice;
+        // 提出日株価平均
+        BigDecimal averageStockPrice,
 
-    // 株価取得日
-    private final LocalDate importDate;
+        // 株価取得日
+        LocalDate importDate,
 
-    // 最新株価
-    private final BigDecimal latestStockPrice;
+        // 最新株価
+        BigDecimal latestStockPrice,
 
-    // 3年割安値
-    private final BigDecimal threeDiscountValue;
+        // 3年割安値
+        BigDecimal threeDiscountValue,
 
-    // 3年割安度
-    private final BigDecimal threeDiscountRate;
+        // 3年割安度
+        BigDecimal threeDiscountRate,
 
-    // 5年割安値
-    private final BigDecimal fiveDiscountValue;
+        // 5年割安値
+        BigDecimal fiveDiscountValue,
 
-    // 5年割安度
-    private final BigDecimal fiveDiscountRate;
+        // 5年割安度
+        BigDecimal fiveDiscountRate,
 
-    // 10年割安値
-    private final BigDecimal tenDiscountValue;
+        // 10年割安値
+        BigDecimal tenDiscountValue,
 
-    // 10年割安度
-    private final BigDecimal tenDiscountRate;
+        // 10年割安度
+        BigDecimal tenDiscountRate,
 
-    // 全割安値
-    private final BigDecimal allDiscountValue;
+        // 全割安値
+        BigDecimal allDiscountValue,
 
-    // 全割安度
-    private final BigDecimal allDiscountRate;
+        // 全割安度
+        BigDecimal allDiscountRate,
 
-    // 対象年カウント
-    private final BigDecimal countYear;
+        // 対象年カウント
+        BigDecimal countYear,
 
-    // みんかぶ株価予想
-    private final BigDecimal forecastStock;
+        // みんかぶ株価予想
+        BigDecimal forecastStock,
 
-    // 株価企業価値率
-    private final BigDecimal priceCorporateValueRatio;
+        // 株価企業価値率
+        BigDecimal priceCorporateValueRatio,
 
-    // PER
-    private final BigDecimal per;
+        // PER
+        BigDecimal per,
 
-    // PBR
-    private final BigDecimal pbr;
+        // PBR
+        BigDecimal pbr,
 
-    // BPS
-    private final BigDecimal bps;
+        // BPS
+        BigDecimal bps,
 
-    // EPS
-    private final BigDecimal eps;
+        // EPS
+        BigDecimal eps,
 
-    // ROE
-    private final BigDecimal roe;
+        // ROE
+        BigDecimal roe,
 
-    // ROA
-    private final BigDecimal roa;
+        // ROA
+        BigDecimal roa,
 
-    // グレアム指数
-    private final BigDecimal grahamIndex;
+        // グレアム指数
+        BigDecimal grahamIndex,
 
-    @Column(updatable = false)
-    private final LocalDateTime createdAt;
+        @Column(updatable = false)
+        LocalDateTime createdAt,
 
-    private final LocalDateTime updatedAt;
+        LocalDateTime updatedAt
+) {
 
     public static CorporateViewBean of() {
         return new CorporateViewBean(

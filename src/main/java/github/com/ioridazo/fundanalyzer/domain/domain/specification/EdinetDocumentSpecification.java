@@ -145,11 +145,11 @@ public class EdinetDocumentSpecification {
      */
     public void insert(final LocalDate submitDate, final EdinetResponse edinetResponse) {
         final List<EdinetDocumentEntity> insertedList = edinetDocumentDao.selectBySubmitDate(submitDate.toString());
-        edinetResponse.getResults().stream()
+        edinetResponse.results().stream()
                 .filter(results -> insertedList.stream()
-                        .map(EdinetDocumentEntity::getDocId)
-                        .noneMatch(inserted -> results.getDocId().equals(inserted)))
-                .filter(results -> edinetDocumentDao.selectByDocId(results.getDocId()).isEmpty())
+                        .map(EdinetDocumentEntity::docId)
+                        .noneMatch(inserted -> results.docId().equals(inserted)))
+                .filter(results -> edinetDocumentDao.selectByDocId(results.docId()).isEmpty())
                 .forEach(this::insert);
     }
 
@@ -168,12 +168,12 @@ public class EdinetDocumentSpecification {
                                 "一意制約違反のため、データベースへの登録をスキップします。" +
                                 "\tテーブル名:{0}\t書類ID:{1}\tEDINETコード:{2}\t提出者名:{3}\t書類種別コード:{4}",
                                 "edinet_document",
-                                results.getDocId(),
+                                results.docId(),
                                 results.getEdinetCode().orElse("null"),
-                                results.getFilerName(),
+                                results.filerName(),
                                 results.getDocTypeCode().orElse("null")
                         ),
-                        results.getDocId(),
+                        results.docId(),
                         results.getEdinetCode().orElse("null"),
                         Category.DOCUMENT,
                         Process.REGISTER

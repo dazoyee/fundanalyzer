@@ -74,7 +74,7 @@ public class BacktestInteractor implements BacktestUseCase {
         final List<Company> companies = companySpecification.inquiryAllTargetCompanies();
         final List<ValuationEntity> allValuations = valuationSpecification.findAllValuationEntities();
         final Map<String, List<ValuationEntity>> valuationsByCode = allValuations.stream()
-                .collect(Collectors.groupingBy(ValuationEntity::getCompanyCode));
+                .collect(Collectors.groupingBy(ValuationEntity::companyCode));
         final Map<Integer, BigDecimal> corporateValuesByAnalysisResultId =
                 buildCorporateValuesByAnalysisResultId(allValuations);
 
@@ -90,8 +90,8 @@ public class BacktestInteractor implements BacktestUseCase {
             final List<ValuationEntity> representativeValuations = selectRepresentativeValuations(valuations);
 
             for (final ValuationEntity valuation : representativeValuations) {
-                final BigDecimal adjustedJudgePrice = valuation.getStockPrice();
-                final BigDecimal judgeDiscountRate = valuation.getDiscountRate();
+                final BigDecimal adjustedJudgePrice = valuation.stockPrice();
+                final BigDecimal judgeDiscountRate = valuation.discountRate();
                 if (adjustedJudgePrice == null || judgeDiscountRate == null || adjustedJudgePrice.signum() == 0) {
                     continue;
                 }
@@ -100,22 +100,22 @@ public class BacktestInteractor implements BacktestUseCase {
                         valuation,
                         corporateValuesByAnalysisResultId
                 );
-                final LocalDate judgeDate = valuation.getTargetDate();
-                final LocalDate submitBasis = valuation.getSubmitDate();
+                final LocalDate judgeDate = valuation.targetDate();
+                final LocalDate submitBasis = valuation.submitDate();
 
                 for (final Horizon horizon : Horizon.values()) {
                     final LocalDate targetDate = judgeDate.plusDays(horizon.getDays());
                     final Optional<StockPriceEntity> stockPrice = findMatchedStockPrice(stocks, targetDate);
-                    if (stockPrice.isEmpty() || stockPrice.orElseThrow().getStockPrice() == null) {
+                    if (stockPrice.isEmpty() || stockPrice.orElseThrow().stockPrice() == null) {
                         incrementExclusion(exclusions, horizon, company.lived());
                         continue;
                     }
 
                     final StockPriceEntity matchedStock = stockPrice.orElseThrow();
                     final BigDecimal adjustedTargetPrice = corporateActionSpecification.adjustToBasisWithActions(
-                            BigDecimal.valueOf(matchedStock.getStockPrice()),
+                            BigDecimal.valueOf(matchedStock.stockPrice()),
                             actions,
-                            matchedStock.getTargetDate(),
+                            matchedStock.targetDate(),
                             submitBasis,
                             true
                     );
@@ -157,18 +157,18 @@ public class BacktestInteractor implements BacktestUseCase {
     private List<ValuationEntity> selectRepresentativeValuations(final List<ValuationEntity> valuations) {
         final Map<LocalDate, List<ValuationEntity>> groupedBySubmitDate = new HashMap<>();
         for (final ValuationEntity valuation : valuations) {
-            groupedBySubmitDate.computeIfAbsent(valuation.getSubmitDate(), ignored -> new ArrayList<>()).add(valuation);
+            groupedBySubmitDate.computeIfAbsent(valuation.submitDate(), ignored -> new ArrayList<>()).add(valuation);
         }
         return groupedBySubmitDate.values().stream()
                 .map(group -> group.stream()
-                        .min(Comparator.comparingLong(ValuationEntity::getDaySinceSubmitDate))
+                        .min(Comparator.comparingLong(ValuationEntity::daySinceSubmitDate))
                         .orElseThrow())
                 .toList();
     }
 
     private Map<Integer, BigDecimal> buildCorporateValuesByAnalysisResultId(final List<ValuationEntity> valuations) {
         final List<Integer> analysisResultIds = valuations.stream()
-                .map(ValuationEntity::getAnalysisResultId)
+                .map(ValuationEntity::analysisResultId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
@@ -176,17 +176,17 @@ public class BacktestInteractor implements BacktestUseCase {
             return Map.of();
         }
         return analysisResultSpecification.findAnalysisResults(analysisResultIds).stream()
-                .filter(entity -> entity.getId() != null)
+                .filter(entity -> entity.id() != null)
                 .collect(Collectors.toMap(
-                        AnalysisResultEntity::getId,
-                        AnalysisResultEntity::getCorporateValue,
+                        AnalysisResultEntity::id,
+                        AnalysisResultEntity::corporateValue,
                         (left, right) -> left
                 ));
     }
 
     private Optional<BigDecimal> resolveCorporateValue(
             final ValuationEntity valuation, final Map<Integer, BigDecimal> corporateValuesByAnalysisResultId) {
-        final Integer analysisResultId = valuation.getAnalysisResultId();
+        final Integer analysisResultId = valuation.analysisResultId();
         if (analysisResultId == null) {
             return Optional.empty();
         }
@@ -197,9 +197,9 @@ public class BacktestInteractor implements BacktestUseCase {
             final List<StockPriceEntity> stocks, final LocalDate targetDate) {
         final LocalDate lastAllowedDate = targetDate.plusDays(matchToleranceDays);
         return stocks.stream()
-                .filter(stock -> !stock.getTargetDate().isBefore(targetDate))
-                .filter(stock -> !stock.getTargetDate().isAfter(lastAllowedDate))
-                .min(Comparator.comparing(StockPriceEntity::getTargetDate));
+                .filter(stock -> !stock.targetDate().isBefore(targetDate))
+                .filter(stock -> !stock.targetDate().isAfter(lastAllowedDate))
+                .min(Comparator.comparing(StockPriceEntity::targetDate));
     }
 
     private void incrementExclusion(

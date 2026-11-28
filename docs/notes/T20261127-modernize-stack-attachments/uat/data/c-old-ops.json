@@ -1,0 +1,145 @@
+{
+ "res": [
+  {
+   "id": "A-tab-中間",
+   "desc": "タブ切替 中間",
+   "ok": true,
+   "note": "URL=/fundanalyzer/v3/index?target=quart&q=&sort=submitDate,desc | 1 件中 1 - 1 件目 | 表変化=true"
+  },
+  {
+   "id": "A-tab-すべて",
+   "desc": "タブ切替 すべて",
+   "ok": true,
+   "note": "URL=/fundanalyzer/v3/index?target=all&q=&sort=submitDate,desc | 12 件中 1 - 12 件目 | 表変化=true"
+  },
+  {
+   "id": "A-tab-お気に入り",
+   "desc": "タブ切替 お気に入り",
+   "ok": true,
+   "note": "URL=/fundanalyzer/v3/index?target=favorite&q=&sort=submitDate,desc | 1 件中 1 - 1 件目 | 表変化=true"
+  },
+  {
+   "id": "A-tab-注目",
+   "desc": "タブ切替 注目",
+   "ok": true,
+   "note": "URL=/fundanalyzer/v3/index?target=star&q=&sort=submitDate,desc |  | 表変化=true"
+  },
+  {
+   "id": "A-tab-メイン",
+   "desc": "タブ切替 メイン",
+   "ok": true,
+   "note": "URL=/fundanalyzer/v3/index?q=&sort=submitDate,desc | 8 件中 1 - 8 件目 | 表変化=true"
+  },
+  {
+   "id": "B-sort",
+   "desc": "ソート(割安比率ヘッダ)",
+   "ok": true,
+   "note": "URL1=/fundanalyzer/v3/index/table?target=&q=&sort=discountRate,asc&size=25&page=0 URL2=/fundanalyzer/v3/index/table?target=&q=&sort=discountRate,desc&size=25&page=0"
+  },
+  {
+   "id": "C-size",
+   "desc": "表示件数 10件へ変更",
+   "ok": true,
+   "note": "/fundanalyzer/v3/index/table?target=&sort=discountRate,desc&page=0&size=10&q="
+  },
+  {
+   "id": "C-page",
+   "desc": "ページング(size=5で次へ/前へ)",
+   "ok": true,
+   "note": "next->/fundanalyzer/v3/index/table?target=&q=&sort=submitDate,desc&size=5&page=1 8 件中 6 - 8 件目 / 前へ->/fundanalyzer/v3/index/table?target=&q=&sort=submitDate,desc&size=5&page=0"
+  },
+  {
+   "id": "D-search",
+   "desc": "検索(9001)",
+   "ok": true,
+   "note": "1 件中 1 - 1 件目 URL=/fundanalyzer/v3/index/table?target=&sort=submitDate,desc&page=0&q=9001&size=25"
+  },
+  {
+   "id": "E-fav",
+   "desc": "お気に入りトグル(9001)",
+   "ok": true,
+   "note": "お気に入りに登録 -> お気に入りから外す -> (復元) お気に入りに登録"
+  },
+  {
+   "id": "E-star",
+   "desc": "注目トグル(9001)",
+   "ok": true,
+   "note": "注目に登録 -> 注目から外す -> (復元) 注目に登録"
+  },
+  {
+   "id": "F-sidebar",
+   "desc": "サイドバー開閉(desktop)",
+   "ok": true,
+   "note": "localStorage=true margin-left=64px(閉) 再読込後=64px"
+  },
+  {
+   "id": "G-dark",
+   "desc": "ダークモード切替と保持",
+   "ok": true,
+   "note": "dark: false->true 再読込後=true 戻す=false body背景=rgb(15, 23, 42)"
+  },
+  {
+   "id": "H-chart",
+   "desc": "銘柄詳細 Chart.js描画",
+   "ok": true,
+   "note": "[\"summaryChart:描画\",\"analysisChartAll:描画\",\"stockChart30:描画\",\"stockChart90:描画(非表示)\",\"stockChart180:描画(非表示)\",\"stockChart365:描画(非表示)\",\"stockChartAll:描画(非表示)\",\"forecastStockChart180:描画\",\"forecastStockChart365:描画(非表示)\",\"forecastStockChartAll:描画(非表示)\",\"indicatorChart30:描画(非表示)\",\"indicatorChart180:描画(非表示)\",\"indicatorChart365:描画(非表示)\",\"indicatorChartAll:描画(非表示)\",\"valuationChart180:描画(非表示)\",\"valuationChart365:描画(非表示)\",\"valuationChartAll:描画(非表示)\"]"
+  },
+  {
+   "id": "H-tooltip",
+   "desc": "Chartツールチップ(hover)",
+   "ok": true,
+   "note": "{\"op\":1,\"title\":[\"2025-03-31\"],\"body\":[\"企業価値: 3,000\"]}"
+  },
+  {
+   "id": "H-subtab",
+   "desc": "株価チャートの期間切替(3ヶ月)",
+   "ok": true,
+   "note": "stockChart90 表示=true"
+  },
+  {
+   "id": "I-analysis-tabs",
+   "desc": "分析タブ(バックテスト・分布)",
+   "ok": true,
+   "note": "backtest文字数=660 distribution文字数=190"
+  },
+  {
+   "id": "I-rank",
+   "desc": "ランキング行の選択",
+   "ok": false,
+   "note": "locator.innerText: Timeout 30000ms exceeded."
+  },
+  {
+   "id": "J-edinet",
+   "desc": "EDINET一覧: 検索・詳細遷移",
+   "ok": true,
+   "note": "1 件中 1 - 1 件目 URL=/fundanalyzer/v3/edinet-list/table?target=&sort=submitDate,desc&page=0&q=2026-03-25"
+  },
+  {
+   "id": "J-detail",
+   "desc": "EDINET詳細の表示",
+   "ok": true,
+   "note": "/fundanalyzer/v3/edinet-list-detail?submitDate=2026-03-25"
+  },
+  {
+   "id": "K-mobile-menu",
+   "desc": "モバイルメニュー(ハンバーガー)",
+   "ok": true,
+   "note": "遷移先=/fundanalyzer/v3/analysis"
+  },
+  {
+   "id": "K-mobile-nav",
+   "desc": "モバイル下部ナビ/銘柄前後ナビ",
+   "ok": true,
+   "note": "前後ナビ=[\"\\n            \\n            9004\\n        \",\"\\n            9002\\n            \\n        \",\"9004\",\"9002\"]"
+  },
+  {
+   "id": "K-mobile-action",
+   "desc": "モバイルのアクションメニュー(⋮)",
+   "ok": true,
+   "note": "ok"
+  }
+ ],
+ "errs": [],
+ "fails": [],
+ "csp": []
+}

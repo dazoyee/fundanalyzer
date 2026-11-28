@@ -103,26 +103,26 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前事業年度 (平成30年10月20日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当事業年度 (令和元年10月20日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当事業年度 (令和元年10月20日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("※ 116,109", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("※ 476,095", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("※ 476,095", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(62).getSubject().orElseThrow()),
                             () -> assertEquals("1,070,764", actual.get(62).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("1,283,815", actual.get(62).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(62).getUnit())
+                            () -> assertEquals("1,283,815", actual.get(62).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(62).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("負債純資産合計", actual.get(84).getSubject().orElseThrow()),
                             () -> assertEquals("5,262,964", actual.get(84).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("5,457,406", actual.get(84).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(84).getUnit())
+                            () -> assertEquals("5,457,406", actual.get(84).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(84).unit())
                     )
             );
             assertEquals(85, actual.size());
@@ -140,26 +140,26 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前事業年度 (自 2020年10月１日 　至 2021年９月30日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当事業年度 (自 2021年10月１日 　至 2022年９月30日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当事業年度 (自 2021年10月１日 　至 2022年９月30日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("売上高", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("2,336,176", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("2,633,197", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("2,633,197", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("営業利益", actual.get(5).getSubject().orElseThrow()),
                             () -> assertEquals("199,058", actual.get(5).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("185,187", actual.get(5).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).getUnit())
+                            () -> assertEquals("185,187", actual.get(5).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("当期純利益", actual.get(21).getSubject().orElseThrow()),
                             () -> assertEquals("127,784", actual.get(21).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("147,963", actual.get(21).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(21).getUnit())
+                            () -> assertEquals("147,963", actual.get(21).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(21).unit())
                     )
             );
             assertEquals(24, actual.size());
@@ -177,26 +177,26 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前事業年度 （自　2020年10月１日 至　2021年９月30日）", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当事業年度 （自　2021年10月１日 至　2022年９月30日）", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当事業年度 （自　2021年10月１日 至　2022年９月30日）", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("売上高", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("1,251,472", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("※１ 1,446,310", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("※１ 1,446,310", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("営業利益", actual.get(5).getSubject().orElseThrow()),
                             () -> assertEquals("485,417", actual.get(5).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("555,978", actual.get(5).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).getUnit())
+                            () -> assertEquals("555,978", actual.get(5).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("当期純利益", actual.get(24).getSubject().orElseThrow()),
                             () -> assertEquals("321,899", actual.get(24).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("358,338", actual.get(24).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(24).getUnit())
+                            () -> assertEquals("358,338", actual.get(24).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(24).unit())
                     )
             );
             assertEquals(25, actual.size());
@@ -214,26 +214,26 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("当事業年度 (令和元年10月20日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("前事業年度 (平成30年10月20日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("前事業年度 (平成30年10月20日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("※ 476,095", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("※ 116,109", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("※ 116,109", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(62).getSubject().orElseThrow()),
                             () -> assertEquals("1,283,815", actual.get(62).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("1,070,764", actual.get(62).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(62).getUnit())
+                            () -> assertEquals("1,070,764", actual.get(62).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(62).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("負債純資産合計", actual.get(84).getSubject().orElseThrow()),
                             () -> assertEquals("5,457,406", actual.get(84).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("5,262,964", actual.get(84).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(84).getUnit())
+                            () -> assertEquals("5,262,964", actual.get(84).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(84).unit())
                     )
             );
             assertEquals(85, actual.size());
@@ -251,20 +251,20 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前連結会計年度末 (2021年３月31日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当第１四半期 連結会計期間末 (2021年６月30日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当第１四半期 連結会計期間末 (2021年６月30日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び現金同等物", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("108,768", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("127,163", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("127,163", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(28).getSubject().orElseThrow()),
                             () -> assertEquals("97,820", actual.get(28).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("93,386", actual.get(28).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(28).getUnit())
+                            () -> assertEquals("93,386", actual.get(28).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(28).unit())
                     )
             );
             assertEquals(45, actual.size());
@@ -282,20 +282,20 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前連結会計年度 (2021年３月31日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当第１四半期連結会計期間 (2021年６月30日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当第１四半期連結会計期間 (2021年６月30日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("7,575,986", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("8,051,246", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("8,051,246", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(42).getSubject().orElseThrow()),
                             () -> assertEquals("6,715,801", actual.get(42).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("7,167,002", actual.get(42).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(42).getUnit())
+                            () -> assertEquals("7,167,002", actual.get(42).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(42).unit())
                     )
             );
             assertEquals(64, actual.size());
@@ -313,14 +313,14 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前第１四半期連結累計期間 (自　2020年４月１日 　至　2020年６月30日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当第１四半期連結累計期間 (自　2021年４月１日 　至　2021年６月30日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当第１四半期連結累計期間 (自　2021年４月１日 　至　2021年６月30日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("営業利益", actual.get(5).getSubject().orElseThrow()),
                             () -> assertEquals("271,538", actual.get(5).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("374,949", actual.get(5).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).getUnit())
+                            () -> assertEquals("374,949", actual.get(5).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(5).unit())
                     )
             );
             assertEquals(21, actual.size());
@@ -340,14 +340,14 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("　前第１四半期連結累計期間 （自　2020年４月１日 　　至　2020年６月30日）", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("　当第１四半期連結累計期間 （自　2021年４月１日 　　至　2021年６月30日）", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("　当第１四半期連結累計期間 （自　2021年４月１日 　　至　2021年６月30日）", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("営業利益", actual.get(7).getSubject().orElseThrow()),
                             () -> assertEquals("569", actual.get(7).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("694", actual.get(7).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(7).getUnit())
+                            () -> assertEquals("694", actual.get(7).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(7).unit())
                     )
             );
             assertEquals(18, actual.size());
@@ -365,14 +365,14 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("1,846,271", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("1,846,271", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(26).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(26).getPreviousValue().orElse(null)),
-                            () -> assertEquals("870,533", actual.get(26).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(26).getUnit())
+                            () -> assertEquals("870,533", actual.get(26).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(26).unit())
                     )
             );
             assertEquals(40, actual.size());
@@ -390,8 +390,8 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("営業損失（△）", actual.get(4).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(4).getPreviousValue().orElse(null)),
-                            () -> assertEquals("△47,065", actual.get(4).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(4).getUnit())
+                            () -> assertEquals("△47,065", actual.get(4).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(4).unit())
                     )
             );
             assertEquals(17, actual.size());
@@ -410,8 +410,8 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("営業利益（△損失）", actual.get(7).getSubject().orElseThrow()),
                             () -> assertEquals("319,679", actual.get(7).getPreviousValue().orElse(null)),
-                            () -> assertEquals("△ 1,056,685", actual.get(7).getCurrentValue()),
-                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(7).getUnit())
+                            () -> assertEquals("△ 1,056,685", actual.get(7).currentValue()),
+                            () -> assertEquals(Unit.THOUSANDS_OF_YEN, actual.get(7).unit())
                     )
             );
             assertEquals(18, actual.size());
@@ -429,20 +429,20 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("前連結会計年度 （2021年３月31日）", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("当第１四半期連結会計期間 （2021年６月30日）", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("当第１四半期連結会計期間 （2021年６月30日）", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び現金同等物", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("17,207", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("21,467", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("21,467", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("流動負債合計", actual.get(24).getSubject().orElseThrow()),
                             () -> assertEquals("30,204", actual.get(24).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("36,978", actual.get(24).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(24).getUnit())
+                            () -> assertEquals("36,978", actual.get(24).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(24).unit())
                     )
             );
             assertEquals(40, actual.size());
@@ -460,8 +460,8 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("営業利益", actual.get(8).getSubject().orElseThrow()),
                             () -> assertEquals("19,561", actual.get(8).getPreviousValue().orElse(null)),
-                            () -> assertEquals("31,639", actual.get(8).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(8).getUnit())
+                            () -> assertEquals("31,639", actual.get(8).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(8).unit())
                     )
             );
             assertEquals(26, actual.size());
@@ -486,14 +486,14 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("第152期 (2021年３月31日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("第153期 (2022年３月31日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("第153期 (2022年３月31日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("149,933", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("62,225", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("62,225", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).unit())
                     )
             );
             assertEquals(81, actual.size());
@@ -510,14 +510,14 @@ class XbrlScrapingTest {
                     () -> assertAll(
                             () -> assertEquals("2020年度 (2021年3月31日)", actual.get(0).getSubject().orElseThrow()),
                             () -> assertNull(actual.get(0).getPreviousValue().orElse(null)),
-                            () -> assertEquals("2021年度 (2022年3月31日)", actual.get(0).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).getUnit())
+                            () -> assertEquals("2021年度 (2022年3月31日)", actual.get(0).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(0).unit())
                     ),
                     () -> assertAll(
                             () -> assertEquals("現金及び預金", actual.get(1).getSubject().orElseThrow()),
                             () -> assertEquals("511,794", actual.get(1).getPreviousValue().orElseThrow()),
-                            () -> assertEquals("684,162", actual.get(1).getCurrentValue()),
-                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).getUnit())
+                            () -> assertEquals("684,162", actual.get(1).currentValue()),
+                            () -> assertEquals(Unit.MILLIONS_OF_YEN, actual.get(1).unit())
                     )
             );
             assertEquals(78, actual.size());

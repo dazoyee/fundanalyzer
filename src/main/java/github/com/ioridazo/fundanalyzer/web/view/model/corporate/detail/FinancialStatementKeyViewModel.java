@@ -34,13 +34,13 @@ public record FinancialStatementKeyViewModel(
     }
 
     public static FinancialStatementKeyViewModel of(final FinancialStatementEntity entity) {
-        final DocumentTypeCode documentTypeCode = DocumentTypeCode.fromValue(entity.getDocumentTypeCode());
+        final DocumentTypeCode documentTypeCode = DocumentTypeCode.fromValue(entity.documentTypeCode());
         return new FinancialStatementKeyViewModel(
-                entity.getPeriodStart(),
-                entity.getPeriodEnd(),
+                entity.periodStart(),
+                entity.periodEnd(),
                 documentTypeCode.toValue(),
                 documentTypeCode.getName(),
-                entity.getSubmitDate()
+                entity.submitDate()
         );
     }
 }
