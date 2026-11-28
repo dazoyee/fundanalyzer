@@ -32,10 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>200 OK + 主要要素（layout-v2 のサイドバー / ヘッダー / main）の存在を JUnit 5 標準アサーションで検証する。
  * フルカラー比較は ADR-001 で不採用と決定済のため採用しない。
  *
+ * <p>seed の評価日は固定で、既定の ranking-exclude-days（90 日）では時間経過で割安度ランキングが空になるため、
+ * ranking-exclude-days を十分大きくして seed がランキングに出る状態で検証する。
+ *
  * <p>初回実行時に ~/.cache/ms-playwright/ に Chromium バイナリ（約 200 MB）が自動取得される。
  * 通常ビルドから除外する場合は -DexcludedGroups=playwright を指定する。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "app.config.view.analysis.ranking-exclude-days=100000",
+                "app.config.view.edinet-list.size=100000",
+                "app.config.view.corporate.size=100000"})
 @Tag("playwright")
 @DisplayName("Phase 8 スナップショット回帰検証")
 class Phase8ScreenSnapshotTest {
