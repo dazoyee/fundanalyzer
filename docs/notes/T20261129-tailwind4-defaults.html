@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<!--
+  T20261129 レビュー提示層（HTML）。一次情報源は docs/notes/T20261129-tailwind4-defaults.md。
+  Markdown から再生成する使い捨て。git 管理対象外。Gate 判定の結論・承認者・コメントは Markdown 側に記載する。
+  外部依存なしの単一自己完結ファイル。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T20261129 — Tailwind 4 既定値への移行 ｜ タスク記録</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --accent: #1f6feb;
+    --todo-bg: #eaeef2; --todo-fg: #57606a; --req-bg: #fff4d6; --req-fg: #8a6d00;
+    --ok-bg: #dcfce7; --ok-fg: #15803d; --ng-bg: #fee2e2; --ng-fg: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.65; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .note { font-size: 12px; color: var(--muted); background: #eef2f6; border: 1px dashed var(--line);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 20px; }
+  header.task h1 { font-size: 22px; margin: 0 0 6px; }
+  header.task .summary { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 16px; margin: 0 0 12px; }
+  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .gate-grid { grid-template-columns: 1fr; } }
+  .gate { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fcfcfd; }
+  .gate h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
+  [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
+  .gate .ask { font-size: 13px; margin: 0 0 8px; }
+  .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  ul.impact { margin: 0; padding-left: 18px; font-size: 13px; }
+  .hit { color: var(--ng-fg); font-weight: 600; }
+  .miss { color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+  details > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); list-style: none; padding: 6px 0; }
+  details > summary::before { content: "▸ "; }
+  details[open] > summary::before { content: "▾ "; }
+  details .body { padding: 6px 2px 10px; font-size: 14px; }
+  .tbl-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f8; font-weight: 600; white-space: nowrap; }
+  code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fcfcfd; }
+  .stage h4 { margin: 0 0 6px; font-size: 14px; }
+  .stage p { margin: 4px 0; font-size: 13px; }
+  .stage .stop { color: var(--ng-fg); }
+  .stage .ok { color: var(--ok-fg); }
+  .muted-block { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="note">
+    この HTML は<b>人間の閲覧窓口（提示層）</b>です。一次情報源は Markdown
+    （<code>docs/notes/T20261129-tailwind4-defaults.md</code>）。Gate 判定の結論・承認者・コメントは必ず Markdown 側に記載してください。
+    本ファイルは Markdown から再生成可能な使い捨てです。
+  </p>
+
+  <header class="task">
+    <h1>T20261129 — Tailwind 3 互換設定の撤去と Tailwind 4 既定値への移行</h1>
+    <p class="summary">Tailwind 3 系の見た目を保つ互換設定（<code>main.css</code> の互換スタイルと <code>theme-v3.css</code>）を外して Tailwind 4 の既定値へ移し、見た目の変化は受け入れる。ただし外すと機能が壊れるもの（class 方式のダークモード切替、ライト時の入力欄のフォーカス枠線）は外さず正式な書き方に直し、基準画像は撮り直し、3 系の値を固定している <code>ComputedStyleRegressionTest</code> は書き換える。</p>
+  </header>
+
+  <section class="card">
+    <h2>Gate 判定</h2>
+    <div class="gate-grid">
+      <div class="gate" data-status="requested">
+        <h3>Gate 1: 設計の承認 <span class="badge">依頼中</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 互換設定を段階ごとに外して Tailwind 4 の既定値へ移す設計、見た目が変わる箇所の事前了承、合否基準、検証方法、テストの書き換えと基準画像の撮り直しを承認してよいか。あわせて決定事項 D1〜D5 を推奨つきの選択肢から選んでほしい。</p>
+        <p class="meta">承認者: — ／ 依頼日: 2026-11-29 ／ 回答日: —</p>
+        <p class="meta"><b>結論: 未記入</b></p>
+      </div>
+      <div class="gate" data-status="todo">
+        <h3>Gate 2: 最終確認 <span class="badge">未実施</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 前後比較の画像と合否基準の判定結果を見て、互換設定を外した後の画面を受け入れてよいか。Gate 1 通過後に記入する。</p>
+        <p class="meta">承認者: — ／ 依頼日: — ／ 回答日: —</p>
+        <p class="meta"><b>結論: 未記入</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>重要な変更ポイントと確認してほしい観点（Gate 1）</h2>
+    <p><b>重要な変更ポイント</b></p>
+    <ol>
+      <li>外すのは <code>theme-v3.css</code> 全体（パレット 22 系統、角丸、影、行の高さ）と、<code>main.css</code> の互換スタイル（枠線の既定色、placeholder 色、<code>space-y-*</code> の選択子、3 層 box-shadow、rgb() 表記の 2 クラス、未使用の <code>--breakpoint-xs</code>）。残すのは <code>@custom-variant dark</code>、forms、<code>@source</code>、<code>canvas</code> の <code>!important</code>、<code>[x-cloak]</code>。button の cursor は承認者が決める（D2）。ライトの入力欄のフォーカス枠線は、詳細度のハックをやめてクラス指定の正式な書き方へ直す。</li>
+      <li>ダークモードの <code>@custom-variant dark</code> は Tailwind 公式の書き方と同一であることを確認した。「正式な書き方へ直す」変更は発生せず、外さないことの確認と、切替が OS 設定に勝つことの検証が作業の中身になる。</li>
+      <li>見た目の変化（実測）: 彩度の高い色が最大 ΔE 3.6 動く、<code>text-[11px]</code> を含む行が約 3px 低くなる、<code>space-y-*</code> の該当 9 箇所で数 px のずれ、直さない場合はライトの入力欄の focus で枠線が青にならない、クラス名を置換しない場合は <code>shadow-sm</code> が少し濃くなる。コントラスト比は 4.5:1 を新たに割る箇所がない。</li>
+      <li>基準画像 20 枚は全枚が 0.1% を超えて失敗する見込みのため全て撮り直す。旧基準を退避して新旧を画素比較し、前後比較の画像を Gate 2 の資料に添付する。回帰テストは、画像と Phase 8 の 2 本はコード変更なし、<code>ComputedStyleRegressionTest</code> は 6 件を不変条件と許容差つきの色比較へ書き換える。</li>
+      <li>基準画像テストは先頭 1 画面しか撮らず、スクロール先・focus・展開状態を固定していない。手動確認と最小限のテスト追加で補う（D5）。本番 Windows でのフォント描画は手元で確かめられない。</li>
+    </ol>
+    <p><b>確認してほしい観点</b></p>
+    <ol>
+      <li>D1（クラス名を 4 系へ置換するか）、D2（button の cursor）、D4（Chart.js のダーク時の目盛色）の推奨を採るか。</li>
+      <li>D3 の合否基準が、色の変化を受け入れつつ、読めなくなる・操作できなくなることを防ぐ線として妥当か。</li>
+      <li>事前に了承する見た目の変化の一覧に、受け入れられないものがないか。</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>影響範囲 早見</h2>
+    <ul class="impact">
+      <li>参照層: <span class="hit">該当</span>（クラス名の置換〔D1 の選択による〕、テストの CSS セレクタ、計算済みスタイルの期待値）</li>
+      <li>状態層: <span class="miss">該当なし</span>（ステータス値・遷移ルールは変えない。ダーク切替の挙動は維持を検証）</li>
+      <li>データ層: <span class="miss">該当なし</span>（スキーマ・既存データ・マイグレーションに触れない）</li>
+      <li>インフラ影響: <span class="hit">I（ビルド・リリース）と J（依存・互換）が該当</span>。他は該当なし（Markdown 3.6）</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>承認者に決めてもらう事項（推奨つき。詳細は Markdown 3.3）</h2>
+
+    <h3 style="font-size:14px;margin:12px 0 6px;">D1. クラス名を 4 系の名前へ置換するか、3 系の名前のまま値の変化を受け入れるか（項目ごと）</h3>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>項目</th><th>箇所数</th><th>A: 4 系の名前へ置換</th><th>B: 3 系の名前のまま</th><th>推奨</th></tr>
+        <tr><td><code>shadow-sm</code></td><td>27</td><td><code>shadow-xs</code> へ。見た目は変わらず、値の上書き設定が不要になる</td><td>影が少し濃く広くなる</td><td><b>A</b></td></tr>
+        <tr><td><code>shadow</code>（bare）</td><td>12</td><td><code>shadow-sm</code> へ。見た目は変わらない。上の行を先に置換する</td><td>bare のまま。4 系でも同値で出力される。将来削除の可能性（推測）</td><td><b>A</b></td></tr>
+        <tr><td><code>rounded</code>（bare）</td><td>79</td><td><code>rounded-sm</code> へ。見た目は変わらない</td><td>bare のまま。4 系でも同値で出力される。将来削除の可能性（推測）</td><td><b>A</b></td></tr>
+        <tr><td><code>space-y-*</code>（子に hidden を持つ）</td><td>9</td><td><code>flex flex-col gap-*</code> へ。3 系・4 系のどちらとも完全には一致しない。テンプレート改修</td><td>4 系の挙動を受け入れる。数 px のずれ</td><td><b>B を原則、許容を超えた箇所だけ A</b></td></tr>
+      </table>
+    </div>
+
+    <h3 style="font-size:14px;margin:16px 0 6px;">D2. button の cursor（pointer → default）</h3>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>選択肢</th><th>内容と影響</th></tr>
+        <tr><td>A: 受け入れる</td><td>button 69 個がホバーしても矢印のまま。画像比較には写らず見落としやすい。<code>buttonsHavePointerCursor</code> を default の断言へ</td></tr>
+        <tr><td>B: pointer を保つ（<b>推奨</b>）</td><td>公式が示す <code>@layer base</code> の 4 行を残し、コメントを「互換」から「方針」へ。見た目・テストとも変更なし</td></tr>
+      </table>
+    </div>
+
+    <h3 style="font-size:14px;margin:16px 0 6px;">D3. 合否基準（Gate 2 で判定）</h3>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>基準</th><th>内容</th></tr>
+        <tr><td>3-a 対象</td><td>5 画面（index・analysis・edinet-list・edinet-list-detail・corporate）× light / dark × desktop 1280x800 / mobile 390x844 = 20 組。加えて backtest・distribution タブ、mobile アクションシート、corporate の折りたたみ展開、用語解説ポップオーバー、システムイベント展開、スクロール先（推奨: 含める）</td></tr>
+        <tr><td>3-b 画像</td><td>色差 ΔE ≤ 5（パレットの最大 3.6）、位置・寸法の差は了承した変化（行の高さ・space-y）に由来するものだけ、それ以外は 2px 以内、全 20 枚と追加状態の目視。撮り直し後は 0.1% を維持</td></tr>
+        <tr><td>3-c コントラスト</td><td>文字は WCAG 2.1 の比を 0.3 を超えて下げず、4.5:1 を新たに割らない（割ったら止まって相談）。非テキストは 3:1 を新たに割らない。ブラウザの計算済みの色で全組合せを実測する</td></tr>
+        <tr><td>3-c' ダークのリング</td><td>A: blue-600 のまま（対 slate-800 が 2.79 でもともと 3:1 未満）／B: 明るい色へ（未測定。実装時に測る）。推奨 B</td></tr>
+        <tr><td>3-d フォーカス</td><td>Tab で全 interactive 要素のフォーカスが視認できる（light・dark）</td></tr>
+        <tr><td>3-e ダーク切替</td><td>ボタンで <code>html.dark</code> が付け外しされ、OS 設定のどちらでもボタンが優先。再読み込みで復元</td></tr>
+        <tr><td>3-f 操作性</td><td>cursor は D2 のとおり。htmx・Alpine・Chart.js・lucide・Litepicker が動く。コンソールエラー・CSP 違反が増えない</td></tr>
+        <tr><td>3-g 変化の範囲</td><td>事前に了承した見た目の変化の範囲内。外れたら止まって相談</td></tr>
+        <tr><td>3-h テスト変更</td><td>基準 20 枚の撮り直しと <code>ComputedStyleRegressionTest</code> の書き換えを承認。画素許容差の追加は A: しない（推奨）／B: する</td></tr>
+      </table>
+    </div>
+
+    <h3 style="font-size:14px;margin:16px 0 6px;">D4. Chart.js の目盛色がダーク時にコントラスト不足（もともとの問題）</h3>
+    <ul>
+      <li>事実（実測）: 既定の <code>#666</code>。slate-800 上で 2.55:1、白上で 5.74:1。互換設定とは無関係で、外しても悪化しない。</li>
+      <li>A: スコープ外にして後続タスクへ（<b>推奨</b>。3-c は DOM のテキストが対象で canvas 内を含めない）。</li>
+      <li>B: このタスクで直す。ダーク時の文字色の切替、切替時のチャート更新、色の CSS 変数化、テスト追加が要り、段階が 1 つ増える。</li>
+    </ul>
+
+    <h3 style="font-size:14px;margin:16px 0 6px;">D5. 基準画像テストの対象外（スクロール先・focus・展開状態）の補い方</h3>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>選択肢</th><th>内容</th></tr>
+        <tr><td>A: 手動確認のみ</td><td>負担は最小。再発防止にならない</td></tr>
+        <tr><td>B: 手動確認 ＋ 不変条件のテスト追加（<b>推奨</b>）</td><td>focus 時の計算済みスタイルと、OS がライトでもダーク切替が効くことの断言を 2 件程度追加</td></tr>
+        <tr><td>C: 基準画像を全ページ・状態撮影へ拡張</td><td>守る範囲は最大。基準画像が増え、揺れ対策と保守の負担が大きい。別タスク向き</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>互換設定の一覧（Markdown 3.1）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>#</th><th>場所</th><th>何を保っているか</th><th>外すと変わるもの</th><th>扱い</th></tr>
+        <tr><td>C1</td><td><code>theme-v3.css</code> の色（22 系統 × 11 段）</td><td>4 系の oklch パレットを 3 系の sRGB へ戻す（参照は 96 色）</td><td>彩度の高い色が最大 ΔE 3.6。slate は最大 0.8 で不可視</td><td>外す</td></tr>
+        <tr><td>C2</td><td><code>--color-black/white</code></td><td>4 系の既定と同値</td><td>変化なし</td><td>外す</td></tr>
+        <tr><td>C3</td><td><code>--shadow-sm</code>・<code>--shadow</code>、3 層 box-shadow の規則</td><td><code>shadow-sm</code> を 3 系の値に。計算済み文字列を 3 層に固定</td><td>置換しなければ <code>shadow-sm</code> が濃くなる。計算済みは 5 層</td><td>外す（D1）</td></tr>
+        <tr><td>C4</td><td><code>--radius</code></td><td><code>rounded</code> を 0.25rem に</td><td>変化なし（設定なしでも同値で出力）</td><td>外す</td></tr>
+        <tr><td>C5</td><td><code>--radius-full</code></td><td><code>rounded-full</code> の計算値を 9999px に</td><td>見た目は同じ。計算値が 3.35544e+07px</td><td>外す</td></tr>
+        <tr><td>C6</td><td><code>--text-*--line-height</code></td><td>継承される行の高さを固定長に</td><td><code>text-[11px]</code> の行が 20px → 15.71px（表の行が約 3px 低い）</td><td>外す</td></tr>
+        <tr><td>C7</td><td><code>--breakpoint-xs</code></td><td>独自 breakpoint（互換ではない）</td><td>使用 0 件。変化なし</td><td>外す</td></tr>
+        <tr><td>C8</td><td>枠線の既定色 gray-200</td><td>色なし border の色</td><td>色なしは静的に 11 箇所のみで、すべて classappend が色を付ける。変化ほぼなし。今後の色なし border の事故予防は失われる</td><td>外す</td></tr>
+        <tr><td>C9</td><td>button の cursor: pointer</td><td>3 系の cursor</td><td>button 69 個が default に</td><td>D2（推奨: 残す）</td></tr>
+        <tr><td>C10</td><td>placeholder の gray-400</td><td>3 系の placeholder 色</td><td>変化なし（forms の gray-500 が先に効いており実質無効）</td><td>外す</td></tr>
+        <tr><td>C11</td><td><code>space-y-*</code> の 3 系の選択子</td><td>hidden の兄弟がある場合の余白位置</td><td>該当 9 箇所で数 px のずれ</td><td>外す（D1）</td></tr>
+        <tr><td>C12</td><td>ライトの入力欄の focus 枠線（<code>html:not(.dark)</code> の詳細度ハック）</td><td>focus 時に枠線を blue-600 に</td><td>外すと枠線は slate-300 のままでリングだけになる</td><td><b>正式な書き方へ直す</b>（フォーム部品 33 個のクラス指定）</td></tr>
+        <tr><td>C13</td><td>rgb() 表記の amber 2 クラス</td><td>テストの比較文字列のため</td><td>色は同じで表記が oklab に</td><td>外す（テストと同時）</td></tr>
+        <tr><td>C14</td><td><code>@custom-variant dark</code></td><td><code>html.dark</code> でのダーク切替</td><td>外すと切替ボタンが効かなくなる（実測）</td><td><b>残す</b>（公式の書き方と同一。変更なし）</td></tr>
+        <tr><td>C15〜17</td><td>forms、<code>@source</code> 2 件、<code>canvas</code> の !important、<code>[x-cloak]</code></td><td>機能（互換ではない）</td><td>外すと壊れる</td><td>残す</td></tr>
+        <tr><td>C18</td><td>テンプレートのクラス名（3 系の名前）</td><td>実質最大の互換要素</td><td>D1 の表のとおり</td><td>D1</td></tr>
+        <tr><td>C19</td><td>Chart.js の rgb 直書き</td><td>3 系の色を JS に直書き</td><td>Tailwind との差は最大 ΔE 3.4 程度</td><td>残す（D4）</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>変化の見込みと影響する画面・要素（Markdown 3.2。実測は確認用ページと手元ビルド）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>変化</th><th>実測・根拠</th><th>影響する画面・要素</th></tr>
+        <tr><td>色の差</td><td>96 色の ΔE は中央値 0.6、平均 1.0、最大 3.6（purple-600）。blue-600・rose-500 は 3.0</td><td>blue（タブ選択・リンク・リング）、rose と emerald（増減・良否）、amber（古いバッジ・警告帯）、紫系の指標カード</td></tr>
+        <tr><td>コントラスト比</td><td>変化は最大 0.3。4.5 をまたぐのは rose-600 白地 4.70 → 4.51 のみ（余裕 0.01）。もともと低いもの（slate-400 白地 2.56 → 2.63 ほか）は変わらず低い</td><td>全画面の文字。実装後に計算済みの色で全組合せを実測</td></tr>
+        <tr><td>影（D1 で置換しない場合）</td><td>shadow-sm が 3 系の 1 層から 4 系の 2 層へ。少し濃く広い</td><td>shadow-sm 27 箇所（analysis 系 19、KPI 4、他 4）</td></tr>
+        <tr><td>行の高さ</td><td><code>text-[11px]</code> の行が 20px → 15.71px</td><td>index の一覧のバッジ行 2 箇所、analysis のランキングの古いバッジ 2 箇所</td></tr>
+        <tr><td><code>space-y</code></td><td>先頭が hidden なら 3 系は上に余白、4 系は付かない。末尾が hidden なら 4 系は下が伸びる。段階 ⑧ の実測: corporate-mobile 31%、edinet-list-detail-mobile 2.4%（互換前）。実際の画面の px は未実測</td><td>corporate-v2 の 5 箇所、edinet-list-v2、edinet-list-table、index-table、index-v2 の各 1 箇所（計 9）</td></tr>
+        <tr><td>ライトの入力欄の focus</td><td>直せば変更前と同じ。外すだけだと枠線は slate-300 のままリングだけ（対白 5.26）</td><td>フォーム部品 33 個。画像テストの対象外</td></tr>
+        <tr><td>button の cursor（D2 で外す場合）</td><td>pointer → default。画像には写らない</td><td>button 69 個</td></tr>
+        <tr><td>画像比較</td><td>1 画素でも ARGB が違えば差分。20 枚すべてが 0.1% 超の見込み（未実測）</td><td>基準画像 20 枚</td></tr>
+        <tr><td>フォント</td><td>互換設定はフォントを触らず、変数は前後で同一（macOS で確認）</td><td>Windows 本番は未確認</td></tr>
+      </table>
+    </div>
+    <p><b>事前に了承してもらう見た目の変化:</b> (1) 彩度の高い色の微変化（最大 ΔE 3.6）、(2) <code>text-[11px]</code> の行が約 3px 低くなる、(3) <code>space-y</code> 該当 9 箇所の数 px のずれ、(4) D1 で置換しない場合の影、(5) D2 で A の場合の cursor、(6) 3.1.1 の直し方を採らない場合のライトの入力欄の focus、(7) Chart.js の色と Tailwind の色の最大 ΔE 3.4 程度のずれ。</p>
+  </section>
+
+  <section class="card">
+    <h2>検証方法（Markdown 3.4）</h2>
+    <p>1 段階 = 1 コミット。色以外を先に確定し、全画面に及ぶパレットを最後にして、変化の要因を切り分ける。ブランチは <code>feature/tailwind4-defaults</code>。</p>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>段階</th><th>外す・直すもの</th><th>期待される変化</th></tr>
+        <tr><td>S0</td><td>コード変更なし。基準測定、旧基準 20 枚と旧 <code>app.css</code> の退避、「前」の画像一式の作成</td><td>なし</td></tr>
+        <tr><td>S1</td><td>死に設定（C2・C7・C10）</td><td>画像差分 0</td></tr>
+        <tr><td>S2</td><td>行の高さ（C6）</td><td><code>text-[11px]</code> の行が約 3px 低い</td></tr>
+        <tr><td>S3</td><td>角丸・影（C3・C4・C5）と D1 の置換</td><td>置換（A）なら見た目の変化なし</td></tr>
+        <tr><td>S4</td><td><code>space-y</code>（C11）</td><td>該当 9 箇所で数 px のずれ</td></tr>
+        <tr><td>S5</td><td>フォーカスを正式な書き方へ（C12）</td><td>ライトは変更前と同じ。ダークはリング色のみ（3-c' で B の場合）</td></tr>
+        <tr><td>S6</td><td>枠線の既定色（C8）、cursor（C9。D2 に従う）</td><td>見た目の変化なし</td></tr>
+        <tr><td>S7</td><td>パレット（C1）</td><td>最大 ΔE 3.6。Playwright の画像は全 20 枚が失敗する見込み（実測を記録）</td></tr>
+        <tr><td>S8</td><td>C13 の削除と <code>ComputedStyleRegressionTest</code> の書き換え（＋ D5 で B の追加テスト）</td><td>テストのみ</td></tr>
+        <tr><td>S9</td><td>基準画像 20 枚の撮り直し、新旧比較、目視、合否判定</td><td>基準更新</td></tr>
+      </table>
+    </div>
+    <p><b>各段階の共通の確認:</b> <code>npm run build:css</code> と <code>./mvnw -B package -DskipTests</code>、通常テスト全件成功（各コミットの必須条件）、Playwright 3 クラスの失敗内訳の記録（期待される変化に当てはまらない失敗は止まって調査）、差分画像の目視、<code>app.css</code> サイズの記録。</p>
+    <p><b>止まって相談する条件:</b> 期待外の差、4.5:1 を割る組合せ、ダーク切替が効かなくなる変化、コンソールエラー・CSP 違反の増加、原因不明の失敗が 2 回続く。</p>
+    <p><b>Gate 2 の資料:</b> 前・後・差分の画像（20 組と追加状態）、色差の分布、位置ずれの一覧、コントラスト比の表、手動確認の結果、計算済みスタイルの変化表を <code>T20261129-tailwind4-defaults-attachments/</code> に添付する。</p>
+    <p><b>基準画像の撮り直し（S9）:</b> 旧基準を退避 → 通常テスト全件成功を確認 → <code>./mvnw test -Dtest=MobileScreenshotRegressionTest -DupdateBaselines=true -DexcludedGroups=</code>（Java 25。過去に自動の権限判定で拒否された前例があるため、Gate 1 の承認を示して実行）→ Playwright 36 件を 2 回実行して全 20 枚が 0.0000% → 新旧を画素比較 → 全 20 枚を目視 → コミット。</p>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>回帰テスト</th><th>扱い</th></tr>
+        <tr><td><code>MobileScreenshotRegressionTest</code></td><td>コード変更なし。基準 20 枚の差し替えのみ。許容 0.1% は維持</td></tr>
+        <tr><td><code>ComputedStyleRegressionTest</code></td><td>6 件を書き換える。3 系の rgb 値の完全一致をやめ、不変条件（切替・コントラスト 4.5 以上・cursor・角丸・影の有無）と、oklch・oklab を rgb へ変換した許容差つきの色比較へ。色比較ヘルパーを共通化（実装方式は実装時に決める）</td></tr>
+        <tr><td><code>Phase8ScreenSnapshotTest</code></td><td>基本的に変更なし。クラス名のセレクタを使っていないため置換の影響を受けない。各段階で実行して成功を確認</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>基準画像テストが先頭 1 画面しか撮らない点と補い方（Markdown 3.5）</h2>
+    <p>事実（確認済み）: viewport の先頭 1 画面だけを撮り（<code>captureBeyondViewport=false</code>）、スクロール先・focus・hover・展開・タブ切替・htmx の部分更新後は固定していない。<code>space-y</code> の差が出る箇所の多くは先頭画面の外にあり、フォーム部品の focus も写らない。「20 枚が通った」ことは、これらが変わっていないことを示さない。</p>
+    <ul>
+      <li>追加状態（スクロール先の全ページ撮影、各タブ、アクションシート、展開、ポップオーバー、focus）の前後比較画像を撮る。</li>
+      <li>手動確認（light / dark × desktop / mobile）: index、corporate、edinet-list と detail、analysis、共通（サイドバー、ダーク切替、htmx、Tab 走査、cursor、コンソール・CSP）。</li>
+      <li>D5 で B を選ぶ場合、focus の計算済みスタイルとダーク切替の不変条件のテストを追加する。</li>
+      <li>dev の seed の提出日は 2027 年 1 月中旬以降、一覧の絞り込みから外れる（親タスクの記録）。手動確認は絞り込みの設定値を大きくするか、その前に行う。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>ブランチ・リリース・本番での確認の限界（Markdown 3.7）</h2>
+    <ul>
+      <li>ブランチ: <code>feature/tailwind4-defaults</code>（<code>develop</code> から派生し <code>develop</code> へマージ）。リリースは他の修正と合わせて v2.6.1。リリース作業と本番配備は本タスクの対象外で、別途承認を得る。</li>
+      <li><b>本番 Windows でのフォント描画は手元（macOS）では確かめられない。</b>基準画像も macOS の Chromium 専用。Gate 2 の合否は macOS での判定に基づき、Windows の見た目は v2.6.1 のリリース手順の中で、本番の 5 画面（light / dark）を目視するスモーク確認に入れる。</li>
+      <li>Windows のフォント差で、<code>text-[11px]</code> の行や <code>space-y</code> の余白の見え方が手元と異なる可能性がある（推測）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>完了条件とスコープ外（Markdown 3.8）</h2>
+    <p><b>完了条件（要約）</b></p>
+    <ul>
+      <li>機能: 「外す」とした設定がすべて削除され、「残す」ものの機能が維持され、C12 が正式な書き方で実装されている。ダーク切替が OS 設定に関係なく動く。htmx・Alpine・Chart.js・lucide・Litepicker が動き、コンソールエラー・CSP 違反が増えない。基準 20 枚が撮り直され、36 件が成功し全 20 枚が 0.0000%。</li>
+      <li>テスト: 各段階で通常テスト全件成功（件数は S0 の測定値以上）とビルド成功。<code>ComputedStyleRegressionTest</code> の書き換えが成功。D3 の判定結果と Gate 2 の資料が揃っている。</li>
+      <li>ドキュメント: ADR-002 への注記（互換設定で 3 系を保つ決定の変更）、<code>CHANGELOG.md</code>（リリース時）、<code>main.css</code> のコメント。</li>
+    </ul>
+    <p><b>スコープ外</b></p>
+    <ul>
+      <li>Chart.js のダーク時の目盛色・凡例色の改善と色の CSS 変数化（D4 で A の場合）。</li>
+      <li>本番へのリリース作業と本番 Windows での目視確認（別途承認）。</li>
+      <li>基準画像テストの全ページ・状態撮影への拡張、画素ごとの許容差の追加。</li>
+      <li>テンプレートの構造変更（D1 の <code>gap</code> への置換は許容を超えた箇所だけ）、画面の新規機能・業務ロジックの変更。</li>
+      <li>Tailwind・forms の版の更新、4 系の他の機能の新規導入。色なし border の事故予防の代替。もともと 4.5:1 未満の文字色の改善（悪化させないことだけが条件）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>確かめられなかった点（Markdown 3.9）</h2>
+    <ul>
+      <li>互換設定を全部外した後の画像 20 枚の実際の差分率（未実測。S7 で実測）。「全枚が 0.1% 超」は推論。</li>
+      <li><code>space-y</code> の該当箇所の実際のずれ（HTML 構造からの推論。実測は段階 ⑧ の 2 画面のみ）。</li>
+      <li>Thymeleaf の動的クラスに色なしの border が出るものがないか。</li>
+      <li>実アプリ上での focus・hover の計算済みスタイル（実測は代表クラス列の静的ページ）。</li>
+      <li>フォーム部品のクラス指定で、ライト・ダークの優先順位が意図どおりになるか（実装時に実測）。</li>
+      <li>Display P3 の画面での oklch の見え方。Windows 本番機でのフォント解決とレンダリング。</li>
+      <li>bare <code>rounded</code>・<code>shadow</code> が将来削除されるか。Litepicker の見た目への影響。</li>
+      <li>公式ツール <code>npx @tailwindcss/upgrade</code> の再実行で D1 の置換ができるか。色比較ヘルパーの実装方式（canvas 方式は未検証）。ダークのリングに blue-400 を使った場合のコントラスト比（未測定）。検証エージェントによる Gate 1 の確認（未実施）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>レビュー詳細</h2>
+    <details>
+      <summary>重点観点・レビュアー記入欄（Gate 1）</summary>
+      <div class="body">
+        <p><b>重点観点:</b> 影響範囲分析の網羅（3.6）／三本柱の確認（3.4・3.5・3.6）／スコープ確定（3.8）／依存追加判断（追加なし）／完了条件（3.8）。確認済みの事実（実測）と推測は【確認】【公式】【推測】で区別し、確かめられなかった点は 3.9 に集約している。</p>
+        <div class="tbl-scroll">
+          <table>
+            <tr><th>項目</th><th>内容</th></tr>
+            <tr><td>承認者</td><td></td></tr>
+            <tr><td>レビュー依頼日</td><td>2026-11-29</td></tr>
+            <tr><td>回答日</td><td></td></tr>
+            <tr><td>結論</td><td>（Markdown 側に記入）</td></tr>
+            <tr><td>コメント</td><td>（Markdown 側に記入）</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>Gate 2（未実施）</summary>
+      <div class="body">
+        <p><b>重点観点:</b> 差分レビュー／動作確認結果（前後比較の画像、合否基準の判定、手動確認）／副次影響（見た目の変化の一覧との照合、コントラスト比、フォーカスの視認性）／ドキュメント整合性。</p>
+        <div class="tbl-scroll">
+          <table>
+            <tr><th>項目</th><th>内容</th></tr>
+            <tr><td>承認者</td><td></td></tr>
+            <tr><td>レビュー依頼日</td><td></td></tr>
+            <tr><td>回答日</td><td></td></tr>
+            <tr><td>結論</td><td>（Markdown 側に記入）</td></tr>
+            <tr><td>コメント</td><td>（Markdown 側に記入）</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>AI 作業ログ</h2>
+    <details>
+      <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>
+      <div class="body muted-block">
+        <p>調査の方法と記号、確認済みの事実、変化の見込みの全表、影響範囲分析とインフラ影響チェックの詳細、テスト設計（T-CS・T-FO）は、一次情報源の Markdown <code>&lt;details&gt;</code> 配下を参照してください。</p>
+      </div>
+    </details>
+  </section>
+
+</div>
+</body>
+</html>
