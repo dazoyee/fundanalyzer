@@ -97,6 +97,7 @@ exception/   … 業務例外
 ### 永続化（Doma + Flyway）
 
 - マイグレーションは `src/main/resources/db/migration/V*.sql`。**既存ファイルは編集せず、新規バージョンを追加**。
+- 空の DB には `src/main/resources/db/baseline/B0.4.8__baseline.sql`（本番のスキーマ定義とマスタ行と同じ内容の baseline migration）が適用される。`prod` の `spring.flyway.locations` にだけ含め、dev・test は読まない。**B は固定（編集しない）で、以降のスキーマ変更は `V` を追加する**。`V0.1.0` は空の MariaDB に流すと外部キーの型不一致で失敗するため編集せず B で回避している。手順は [CONTRIBUTING.md](CONTRIBUTING.md) の「空の DB からの構築と検証」を参照。
 - DAO は `domain/domain/dao/{master|transaction|view}/` に配置。SQLは Doma 規約で `src/main/resources/META-INF/github/...` に対応する SQL ファイルを置く。
 - 設定で対象外とする企業/業種/書類タイプ等は `app.config.scraping.*` 等に集約。コード内ハードコードしない。
 - 企業価値算出の係数（営業利益倍率・流動負債比率・資本コスト）は `industry` マスタの列で管理。`IndustrySpecification.resolveCoefficient()` で解決する。

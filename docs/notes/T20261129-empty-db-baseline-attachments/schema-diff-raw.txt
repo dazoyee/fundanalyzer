@@ -1,0 +1,79 @@
+tables only in V経由(V0.1.0の型だけ修正) []
+tables only in 本番 []
+TABLE analysis_result V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE bs_subject V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE company V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE corporate_view V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE document V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE edinet_document V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE edinet_list_view V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE financial_statement V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE industry V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE investment_indicator V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE minkabu V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE pl_subject V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE scraping_keyword V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE stock_price V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE system_event V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE valuation V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE valuation_view V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+TABLE view_filter_setting V経由(V0.1.0の型だけ修正) ['InnoDB', 'utf8mb4_general_ci', 'Dynamic', ''] 本番 ['InnoDB', 'utf8mb3_general_ci', 'Dynamic', '']
+COL ('bs_subject', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('company', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('company', 'industry_id') [('type', 'bigint(20) unsigned', 'int(10)')]
+COL ('company', 'updated_at') [('default', 'curtime()', '<NULL>')]
+COL ('document', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('document', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('document', 'updated_at') [('default', 'curtime()', '<NULL>')]
+COL ('edinet_document', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('edinet_document', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('edinet_list_view', 'cant_scraped_id') [('comment', '未分析ID', '未分析コード')]
+COL ('edinet_list_view', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('edinet_list_view', 'not_analyzed_id') [('comment', '処理確認ID', '処理確認コード')]
+COL ('edinet_list_view', 'updated_at') [('default', 'curtime()', '<NULL>')]
+COL ('industry', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('industry', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('minkabu', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('minkabu', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('pl_subject', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('scraping_keyword', 'created_at') [('default', 'curtime()', 'current_timestamp()')]
+COL ('scraping_keyword', 'id') [('type', 'bigint(20) unsigned', 'int(11)')]
+COL ('stock_price', 'created_at') [('default', 'curtime()', '<NULL>')]
+COL ('valuation', 'day_since_submit_date') [('pos', '8', '9')]
+COL ('valuation', 'difference_from_submit_date') [('pos', '9', '10')]
+COL ('valuation', 'discount_rate') [('pos', '12', '13')]
+COL ('valuation', 'discount_value') [('pos', '11', '12')]
+COL ('valuation', 'graham_index') [('pos', '7', '8')]
+COL ('valuation', 'investment_indicator_id') [('pos', '6', '7')]
+COL ('valuation', 'stock_price') [('pos', '5', '6')]
+COL ('valuation', 'stock_price_id') [('pos', '4', '5')]
+COL ('valuation', 'submit_date') [('pos', '13', '3')]
+COL ('valuation', 'submit_date_ratio') [('pos', '10', '11')]
+COL ('valuation', 'target_date') [('pos', '3', '4')]
+IDXNAME bs_subject V経由(V0.1.0の型だけ修正) uk_bs_subject_id vs 本番 outline_subject_id
+IDXNAME company V経由(V0.1.0の型だけ修正) fk_industry_id vs 本番 industry_id
+IDXNAME company V経由(V0.1.0の型だけ修正) uk_company_code vs 本番 code
+IDX document 本番 only index_submit_date [('submit_date', '1')] nonuniq= 1
+IDXNAME document V経由(V0.1.0の型だけ修正) fk_document_edinet_code vs 本番 edinet_code
+IDXNAME document V経由(V0.1.0の型だけ修正) idx_document_type_code vs 本番 index_document_type_code
+IDXNAME document V経由(V0.1.0の型だけ修正) uk_document_document_id vs 本番 document_id
+IDX edinet_document V経由(V0.1.0の型だけ修正) only idx_doc_type_code [('doc_type_code', '1')] nonuniq= 1
+IDX edinet_document 本番 only index_submit_date_time [('submit_date_time', '1')] nonuniq= 1
+IDXNAME edinet_document V経由(V0.1.0の型だけ修正) uk_ed_doc_id vs 本番 doc_id
+IDXNAME edinet_list_view V経由(V0.1.0の型だけ修正) uk_elv_submit_date vs 本番 submit_date
+IDXNAME industry V経由(V0.1.0の型だけ修正) uk_industry_name vs 本番 name
+IDXNAME minkabu V経由(V0.1.0の型だけ修正) uk_m vs 本番 company_code
+IDXNAME pl_subject V経由(V0.1.0の型だけ修正) uk_pl_subject_id vs 本番 outline_subject_id
+IDXNAME scraping_keyword V経由(V0.1.0の型だけ修正) uk_scraping_keyword vs 本番 keyword
+IDXNAME stock_price V経由(V0.1.0の型だけ修正) uk_sp vs 本番 company_code_target_date_source_of
+FK company V経由(V0.1.0の型だけ修正) only/diff ('fk_industry_id', 'industry_id', 'industry', 'id', 'RESTRICT', 'RESTRICT')
+FK company 本番 only/diff ('company_ibfk_1', 'industry_id', 'industry', 'id', 'RESTRICT', 'RESTRICT')
+FK document V経由(V0.1.0の型だけ修正) only/diff ('fk_document_edinet_code', 'edinet_code', 'company', 'edinet_code', 'RESTRICT', 'RESTRICT')
+FK document 本番 only/diff ('document_ibfk_1', 'edinet_code', 'company', 'edinet_code', 'RESTRICT', 'RESTRICT')
+CHECK document V経由(V0.1.0の型だけ修正) only/diff ('decoded', "`decoded` in ('0','1','9')")
+CHECK document V経由(V0.1.0の型だけ修正) only/diff ('decoded_check', "`decoded` in ('0','1','5','9')")
+CHECK document V経由(V0.1.0の型だけ修正) only/diff ('downloaded', "`downloaded` in ('0','1','9')")
+CHECK document V経由(V0.1.0の型だけ修正) only/diff ('downloaded_check', "`downloaded` in ('0','1','5','9')")
+CHECK document 本番 only/diff ('decoded', "`decoded` in ('0','1','5','9')")
+CHECK document 本番 only/diff ('downloaded', "`downloaded` in ('0','1','5','9')")
+CHECK financial_statement V経由(V0.1.0の型だけ修正) only/diff ('created_type', "`created_type` in ('0','1')")

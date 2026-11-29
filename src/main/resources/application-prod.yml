@@ -31,7 +31,8 @@ spring:
     baseline-on-migrate: true
     baseline-version: 0.1.0
     baseline-description: Initial
-    locations: classpath:db/migration
+    # db/baseline の B 接頭辞ファイルは、履歴表が無い空のスキーマにだけ適用される（履歴のある DB では無視される）。dev は含めない
+    locations: classpath:db/migration,classpath:db/baseline
 
   thymeleaf:
     encoding: UTF-8

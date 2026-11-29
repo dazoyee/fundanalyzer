@@ -1,0 +1,38 @@
+# 検証出力の抜粋（MariaDB 10.7.3 / Flyway 12.4.0 / Connector/J 26.10.0。資格情報は含まない）
+
+## a. 空の DB（Flyway 直接実行。locations は db/migration と db/baseline）
+migrationsExecuted=1 success=true / 履歴表:
+1	0.4.8	baseline	SQL_BASELINE	B0.4.8__baseline.sql	1040775511	1
+スキーマ dump（--no-data、flyway_schema_history 除外、AUTO_INCREMENT 除去）と本番 prod-schema.sql の同じ正規化との diff: 差分なし（     332 行）
+初期データ 4 表: V 経由の DB との INSERT 差分（created_at・updated_at を除く）: 差分なし（      36 行）
+
+## b. 本番相当の DB（本番の表定義 + flyway_schema_history 28 行を再現）
+再現した履歴と prod-history.tsv（installed_by・execution_time を除く）の差分: なし
+validate: Successfully validated 30 migrations
+migrate: Schema is up to date. No migration necessary. / migrationsExecuted=0
+info: 0.4.8 SQL SUCCESS create system event / 0.4.8 SQL_BASELINE IGNORED baseline
+履歴表（installed_on を含む全列）: 前後で一致
+スキーマ dump: 前後で一致
+
+## c1. アプリ（prod プロファイル、空の DB）
+Successfully validated 29 migrations (execution time 00:00.061s)
+All configured schemas are empty; a baseline marker will not be added to Flyway's schema history table
+Migrating schema `fundanalyzer` to version "0.4.8 - baseline"
+Successfully applied 1 migration to schema `fundanalyzer`, now at version v0.4.8 (execution time 00:00.367s)
+Started FundanalyzerApplication in 13.828 seconds (process running for 15.259)
+health: UP / 画面 /fundanalyzer/v3/index: HTTP 200 / DB 以外への確立済み接続: 0
+履歴表:
+1 0.4.8 SQL_BASELINE B0.4.8__baseline.sql 1040775511 1
+スキーマ: 本番 prod-schema.sql の正規化と差分なし
+
+## c2. アプリ（prod プロファイル、本番相当の DB）
+Successfully validated 30 migrations (execution time 00:00.111s)
+Current version of schema `fundanalyzer`: 0.4.8
+Schema `fundanalyzer` is up to date. No migration necessary.
+Started FundanalyzerApplication in 16.618 seconds (process running for 18.557)
+health: UP / 画面: HTTP 200 / DB 以外への確立済み接続: 0
+履歴表: 前後で一致 / スキーマ: 前後で一致
+
+## d. ./mvnw -B clean test -DexcludedGroups=playwright
+[INFO] Tests run: 1094, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
