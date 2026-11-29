@@ -279,8 +279,8 @@ class FileOperatorTest {
         }
 
         @Test
-        @DisplayName("部分展開の最終名ディレクトリや古い一時ディレクトリが残っていても、完全な内容に置き換わる")
-        void decodeZipFile_残骸がある_置き換わる(@TempDir final Path tempDir) throws IOException {
+        @DisplayName("古い一時ディレクトリが残っていても内容は混ざらず、既存の展開先のファイルには触れない")
+        void decodeZipFile_古い一時ディレクトリ_混ざらない(@TempDir final Path tempDir) throws IOException {
             createZip(tempDir.resolve("re.zip"), List.of(new ZipEntryData("new.txt", "N".getBytes(StandardCharsets.UTF_8))));
             final Path outputDir = tempDir.resolve("re-output");
             Files.createDirectories(outputDir);
@@ -291,9 +291,208 @@ class FileOperatorTest {
             fileOperator.decodeZipFile(tempDir.resolve("re").toFile(), outputDir.toFile());
 
             assertTrue(Files.exists(outputDir.resolve("new.txt")));
-            assertFalse(Files.exists(outputDir.resolve("stale.txt")));
+            assertTrue(Files.exists(outputDir.resolve("stale.txt")), "zip に含まれない既存のファイルは残ること");
             assertFalse(Files.exists(outputDir.resolve("junk.txt")));
             assertFalse(Files.exists(tempDir.resolve("re-output.tmp")));
+        }
+    }
+
+    @Nested
+    @DisplayName("decodeZipFile メソッド（既存の展開先がある場合）")
+    class DecodeZipFileIntoExisting {
+
+        @Test
+        @DisplayName("企業一覧の経路（展開先の配下に入力の zip がある）→zip 配下が残り、展開結果が加わる")
+        void decodeZipFile_企業一覧の経路_入力のzipが残る(@TempDir final Path tempDir) throws IOException {
+            final Path company = tempDir.resolve("company");
+            final Path zipDir = company.resolve("zip");
+            Files.createDirectories(zipDir);
+            createZip(zipDir.resolve("EdinetcodeDlInfo.zip"),
+                    List.of(new ZipEntryData("EdinetcodeDlInfo.csv", "csv".getBytes(StandardCharsets.UTF_8))));
+            Files.writeString(zipDir.resolve("other.txt"), "keep");
+            Files.writeString(company.resolve("EdinetcodeDlInfo.csv"), "old");
+
+            fileOperator.decodeZipFile(zipDir.resolve("EdinetcodeDlInfo").toFile(), company.toFile());
+
+            assertTrue(Files.exists(zipDir.resolve("EdinetcodeDlInfo.zip")), "入力の zip が残ること");
+            assertEquals("keep", Files.readString(zipDir.resolve("other.txt")));
+            assertEquals("csv", Files.readString(company.resolve("EdinetcodeDlInfo.csv")), "同名は新しい内容に置き換わること");
+            assertFalse(Files.exists(tempDir.resolve("company.tmp")), "一時ディレクトリが残らないこと");
+        }
+
+        @Test
+        @DisplayName("展開先の既存のサブディレクトリ・ファイル→展開した zip に含まれないものには触れない")
+        void decodeZipFile_既存のサブディレクトリ_残る(@TempDir final Path tempDir) throws IOException {
+            final Path out = tempDir.resolve("out");
+            Files.createDirectories(out.resolve("sub/deep"));
+            Files.writeString(out.resolve("sub/deep/f.txt"), "f");
+            Files.writeString(out.resolve("user.txt"), "u");
+            Files.writeString(out.resolve("same.txt"), "old");
+            createZip(tempDir.resolve("in.zip"), List.of(
+                    new ZipEntryData("same.txt", "new".getBytes(StandardCharsets.UTF_8)),
+                    new ZipEntryData("sub/added.txt", "a".getBytes(StandardCharsets.UTF_8))));
+
+            fileOperator.decodeZipFile(tempDir.resolve("in").toFile(), out.toFile());
+
+            assertEquals("f", Files.readString(out.resolve("sub/deep/f.txt")));
+            assertEquals("u", Files.readString(out.resolve("user.txt")));
+            assertEquals("new", Files.readString(out.resolve("same.txt")));
+            assertEquals("a", Files.readString(out.resolve("sub/added.txt")));
+        }
+
+        @Test
+        @DisplayName("展開に失敗したとき→既存の展開先の中身が変わらず、一時ディレクトリも残らない")
+        void decodeZipFile_展開に失敗_既存は変わらない(@TempDir final Path tempDir) throws IOException {
+            final Path out = tempDir.resolve("out");
+            Files.createDirectories(out.resolve("zip"));
+            Files.writeString(out.resolve("zip/in.zip.keep"), "keep");
+            Files.writeString(out.resolve("same.txt"), "old");
+            createZip(tempDir.resolve("bad.zip"), List.of(
+                    new ZipEntryData("same.txt", "new".getBytes(StandardCharsets.UTF_8)),
+                    new ZipEntryData("../evil.txt", "evil".getBytes(StandardCharsets.UTF_8))));
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("bad").toFile(), out.toFile()));
+
+            assertEquals("old", Files.readString(out.resolve("same.txt")));
+            assertEquals("keep", Files.readString(out.resolve("zip/in.zip.keep")));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+        }
+
+        @Test
+        @DisplayName("一時ディレクトリは展開先の配下に作られない")
+        void decodeZipFile_一時ディレクトリは展開先の外(@TempDir final Path tempDir) throws IOException {
+            final Path out = tempDir.resolve("out");
+            createZip(tempDir.resolve("in.zip"),
+                    List.of(new ZipEntryData("a.txt", "a".getBytes(StandardCharsets.UTF_8))));
+            final java.util.List<Path> seen = new java.util.ArrayList<>();
+            final FileOperator spy = new FileOperator() {
+                @Override
+                void atomicMove(final Path source, final Path target) throws IOException {
+                    seen.add(source);
+                    super.atomicMove(source, target);
+                }
+            };
+
+            spy.decodeZipFile(tempDir.resolve("in").toFile(), out.toFile());
+
+            assertEquals(1, seen.size());
+            assertFalse(seen.get(0).startsWith(out), "一時ディレクトリが展開先の配下にないこと");
+        }
+    }
+
+    @Nested
+    @DisplayName("decodeZipFile メソッド（移動の失敗）")
+    class DecodeZipFileMoveFailure {
+
+        private FileOperator failing(final boolean atomic, final boolean plain, final boolean file, final boolean copy) {
+            return new FileOperator() {
+                @Override
+                void atomicMove(final Path source, final Path target) throws IOException {
+                    if (atomic) {
+                        throw new java.nio.file.AtomicMoveNotSupportedException(
+                                source.toString(), target.toString(), "test");
+                    }
+                    super.atomicMove(source, target);
+                }
+
+                @Override
+                void plainMove(final Path source, final Path target) throws IOException {
+                    if (plain) {
+                        throw new java.nio.file.AccessDeniedException(source.toString());
+                    }
+                    super.plainMove(source, target);
+                }
+
+                @Override
+                void moveFile(final Path source, final Path target) throws IOException {
+                    if (file) {
+                        throw new java.nio.file.AccessDeniedException(source.toString());
+                    }
+                    super.moveFile(source, target);
+                }
+
+                @Override
+                void copyFile(final Path source, final Path target) throws IOException {
+                    if (copy) {
+                        throw new java.nio.file.AccessDeniedException(source.toString());
+                    }
+                    super.copyFile(source, target);
+                }
+            };
+        }
+
+        private Path zipWithOneFile(final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("in.zip"),
+                    List.of(new ZipEntryData("a.txt", "a".getBytes(StandardCharsets.UTF_8))));
+            return tempDir.resolve("in");
+        }
+
+        @Test
+        @DisplayName("アトミックな移動が使えない→通常の移動で完了し、一時ディレクトリが残らない")
+        void decodeZipFile_アトミック移動不可_通常移動(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+
+            failing(true, false, false, false).decodeZipFile(in.toFile(), out.toFile());
+
+            assertEquals("a", Files.readString(out.resolve("a.txt")));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+        }
+
+        @Test
+        @DisplayName("ディレクトリの移動がすべて失敗→ファイル単位で移して完了し、一時ディレクトリが残らない")
+        void decodeZipFile_ディレクトリ移動不可_ファイル単位(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+
+            failing(true, true, false, false).decodeZipFile(in.toFile(), out.toFile());
+
+            assertEquals("a", Files.readString(out.resolve("a.txt")));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+        }
+
+        @Test
+        @DisplayName("移動がすべて失敗→IOException となり、展開先も一時ディレクトリも残らない")
+        void decodeZipFile_移動がすべて失敗_何も残らない(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+
+            assertThrows(IOException.class,
+                    () -> failing(true, true, true, true).decodeZipFile(in.toFile(), out.toFile()));
+
+            assertFalse(Files.exists(out));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+        }
+
+        @Test
+        @DisplayName("ファイルの移動が失敗してもコピーで完了し、一時ディレクトリが残らない")
+        void decodeZipFile_ファイル移動不可_コピーで完了(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+            Files.createDirectories(out);
+            Files.writeString(out.resolve("keep.txt"), "keep");
+
+            failing(false, false, true, false).decodeZipFile(in.toFile(), out.toFile());
+
+            assertEquals("keep", Files.readString(out.resolve("keep.txt")));
+            assertEquals("a", Files.readString(out.resolve("a.txt")));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+        }
+
+        @Test
+        @DisplayName("既存の展開先への移動がコピーも含めて失敗→IOException となり、既存は残り、一時ディレクトリは残らない")
+        void decodeZipFile_既存への移動が失敗_一時物が残らない(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+            Files.createDirectories(out);
+            Files.writeString(out.resolve("keep.txt"), "keep");
+
+            assertThrows(IOException.class,
+                    () -> failing(false, false, true, true).decodeZipFile(in.toFile(), out.toFile()));
+
+            assertEquals("keep", Files.readString(out.resolve("keep.txt")));
+            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
         }
     }
 
@@ -320,6 +519,39 @@ class FileOperatorTest {
             assertFalse(Files.exists(decode.resolve("S100AAAA.tmp")));
             assertTrue(Files.exists(edinet.resolve("S100BBBB.zip")));
             assertTrue(Files.exists(decode.resolve("S100BBBB").resolve("y.xbrl")));
+        }
+
+        @Test
+        @DisplayName("この処理が作る名前と位置に当たらないファイル・ディレクトリは削除しない")
+        void removeTemporaryFiles_対象外の名前は残す(@TempDir final Path tempDir) throws IOException {
+            final Path edinet = tempDir.resolve("edinet");
+            final Path decode = tempDir.resolve("decode");
+            final Path day = decode.resolve("2026/NOVEMBER/2026-11-27");
+            final Path edinetDay = edinet.resolve("2026/NOVEMBER/2026-11-27");
+            Files.createDirectories(day);
+            Files.createDirectories(edinetDay);
+            // 日付のディレクトリ直下ではない位置
+            Files.createDirectories(decode.resolve("company.tmp"));
+            Files.writeString(decode.resolve("company.tmp/u.txt"), "u");
+            Files.createDirectories(decode.resolve("2026/user.tmp"));
+            Files.writeString(edinet.resolve("user.zip.part"), "u");
+            Files.writeString(edinet.resolve("2026/user.zip.part"), "u");
+            // 位置は合うが、ファイルとディレクトリが逆・別の接尾辞
+            Files.writeString(day.resolve("file.tmp"), "u");
+            Files.createDirectories(edinetDay.resolve("dir.zip.part"));
+            Files.writeString(edinetDay.resolve("memo.part"), "u");
+            Files.writeString(edinetDay.resolve("memo.txt"), "u");
+
+            FileOperator.removeTemporaryFiles(edinet, decode);
+
+            assertTrue(Files.exists(decode.resolve("company.tmp/u.txt")));
+            assertTrue(Files.exists(decode.resolve("2026/user.tmp")));
+            assertTrue(Files.exists(edinet.resolve("user.zip.part")));
+            assertTrue(Files.exists(edinet.resolve("2026/user.zip.part")));
+            assertTrue(Files.exists(day.resolve("file.tmp")));
+            assertTrue(Files.isDirectory(edinetDay.resolve("dir.zip.part")));
+            assertTrue(Files.exists(edinetDay.resolve("memo.part")));
+            assertTrue(Files.exists(edinetDay.resolve("memo.txt")));
         }
 
         @Test

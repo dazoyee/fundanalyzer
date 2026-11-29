@@ -52,8 +52,13 @@ public class FileOperator {
     private static final Pattern DRIVE_PREFIX = Pattern.compile("^[A-Za-z]:");
     /** 解凍の途中のディレクトリ名に付ける接尾辞. */
     static final String TEMP_DIR_SUFFIX = ".tmp";
-    /** 起動時の一時物の探索で辿る深さ. */
-    private static final int TEMP_SCAN_DEPTH = 5;
+    /** 起動時の一時物の探索で辿る深さ（年/月/提出日/名前）. */
+    private static final int TEMP_SCAN_DEPTH = 4;
+    /** 提出日のディレクトリ名を判定する正規表現. */
+    private static final Pattern DATE_NAME =
+            Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
+    /** ダウンロード中の zip に付く接尾辞. */
+    private static final String PART_SUFFIX = ".zip.part";
     /** 拒否したエントリ名をログに出すときの最大文字数. */
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
     /** 展開時に読み書きするバッファの大きさ. */
@@ -93,9 +98,9 @@ public class FileOperator {
         try {
             deleteRecursively(temp);
             extract(new File(fileInputPath + ".zip"), temp);
-            // 最終名のディレクトリは完全に展開できた印になる。残骸は置き換える。
-            deleteRecursively(output);
-            Files.move(temp, output, StandardCopyOption.ATOMIC_MOVE);
+            // 既存の展開先は削除せず、展開した内容だけを移す
+            promote(temp, output);
+            deleteRecursively(temp);
         } catch (final IOException | RuntimeException e) {
             try {
                 deleteRecursively(temp);
@@ -229,8 +234,9 @@ public class FileOperator {
                                      final Path decodeRoot) throws IOException {
         if (Files.isDirectory(edinetRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (Stream<Path> walk = Files.walk(edinetRoot, TEMP_SCAN_DEPTH)) {
-                final List<Path> parts =
-                        walk.filter(FileOperator::isPartFile).toList();
+                final List<Path> parts = walk
+                        .filter(p -> isOwnTemporary(edinetRoot, p))
+                        .filter(FileOperator::isPartFile).toList();
                 for (final Path p : parts) {
                     Files.deleteIfExists(p);
                 }
@@ -238,11 +244,116 @@ public class FileOperator {
         }
         if (Files.isDirectory(decodeRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (Stream<Path> walk = Files.walk(decodeRoot, TEMP_SCAN_DEPTH)) {
-                final List<Path> dirs =
-                        walk.filter(FileOperator::isTempDir).toList();
+                final List<Path> dirs = walk
+                        .filter(p -> isOwnTemporary(decodeRoot, p))
+                        .filter(FileOperator::isTempDir).toList();
                 for (final Path p : dirs) {
                     deleteRecursively(p);
                 }
+            }
+        }
+    }
+
+    // 保存先の「年/月/提出日」の直下にある一時物だけを、この処理が作ったものとみなす
+    private static boolean isOwnTemporary(final Path root, final Path path) {
+        if (root.relativize(path).getNameCount() != TEMP_SCAN_DEPTH) {
+            return false;
+        }
+        final Path day = path.getParent();
+        return day != null && DATE_NAME.matcher(nameOf(day)).matches();
+    }
+
+    /**
+     * 展開した一時ディレクトリの内容を展開先へ移す.
+     *
+     * <p>展開先が無ければディレクトリごと移し、あれば内容だけを上書きで移す。
+     * ディレクトリのアトミックな移動に失敗したときは、通常の移動、
+     * ファイル単位の移動の順に切り替える（Windows でファイルが掴まれている場合など）。
+     */
+    private void promote(final Path temp, final Path output) throws IOException {
+        if (Files.exists(output, LinkOption.NOFOLLOW_LINKS)) {
+            mergeInto(temp, output);
+            return;
+        }
+        final Path parent = output.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        try {
+            atomicMove(temp, output);
+            return;
+        } catch (final IOException atomicFailure) {
+            log.warn(FundanalyzerLogClient.toClientLogObject(
+                    MessageFormat.format(
+                            "アトミックな移動に失敗したため通常の移動に切り替えます。\t{0}",
+                            atomicFailure.getClass().getSimpleName()),
+                    Category.DOCUMENT,
+                    Process.DECODE
+            ));
+        }
+        try {
+            plainMove(temp, output);
+            return;
+        } catch (final IOException plainFailure) {
+            deleteRecursively(output);
+        }
+        try {
+            Files.createDirectories(output);
+            mergeInto(temp, output);
+        } catch (final IOException | RuntimeException e) {
+            // この呼び出しで作った展開先だけを片付ける
+            try {
+                deleteRecursively(output);
+            } catch (final IOException deleteFailure) {
+                e.addSuppressed(deleteFailure);
+            }
+            throw e;
+        }
+    }
+
+    private void mergeInto(final Path source, final Path target)
+            throws IOException {
+        final List<Path> entries;
+        try (Stream<Path> walk = Files.walk(source)) {
+            entries = walk.toList();
+        }
+        for (final Path entry : entries) {
+            final Path destination = target.resolve(source.relativize(entry).toString());
+            if (Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS)) {
+                Files.createDirectories(destination);
+            } else {
+                moveFileWithFallback(entry, destination);
+            }
+        }
+    }
+
+    void atomicMove(final Path source, final Path target) throws IOException {
+        Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
+    }
+
+    void plainMove(final Path source, final Path target) throws IOException {
+        Files.move(source, target);
+    }
+
+    void moveFile(final Path source, final Path target) throws IOException {
+        Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    void copyFile(final Path source, final Path target) throws IOException {
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private void moveFileWithFallback(final Path source, final Path target)
+            throws IOException {
+        try {
+            moveFile(source, target);
+        } catch (final IOException moveFailure) {
+            try {
+                copyFile(source, target);
+                Files.deleteIfExists(source);
+            } catch (final IOException copyFailure) {
+                moveFailure.addSuppressed(copyFailure);
+                throw moveFailure;
             }
         }
     }
@@ -253,13 +364,17 @@ public class FileOperator {
     }
 
     private static boolean isPartFile(final Path path) {
+        final String name = nameOf(path);
         return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-               && nameOf(path).endsWith(".zip.part");
+               && name.length() > PART_SUFFIX.length()
+               && name.endsWith(PART_SUFFIX);
     }
 
     private static boolean isTempDir(final Path path) {
+        final String name = nameOf(path);
         return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
-               && nameOf(path).endsWith(TEMP_DIR_SUFFIX);
+               && name.length() > TEMP_DIR_SUFFIX.length()
+               && name.endsWith(TEMP_DIR_SUFFIX);
     }
 
     /**
