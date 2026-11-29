@@ -27,6 +27,7 @@ import github.com.ioridazo.fundanalyzer.exception.FundanalyzerBadDataException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerFileException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRestClientException;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRuntimeException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerScrapingException;
 import org.apache.logging.log4j.Level;
@@ -130,7 +131,9 @@ public class ScrapingInteractor implements ScrapingUseCase {
             } else {
                 documentSpecification.updateDownloadToError(document);
             }
-        } catch (IOException e) {
+        } catch (FundanalyzerTransientFileException e) {
+            logTransientDecodeFailure(document, e);
+        } catch (IOException | RuntimeException e) {
             handleDecodeFailure(document, e, startTime);
         }
     }
@@ -157,14 +160,34 @@ public class ScrapingInteractor implements ScrapingUseCase {
             fileOperator.decodeZipFile(zipBase, makeTargetPath(
                     pathDecode, document.submitDate(), document.documentId()));
             documentSpecification.updateDecodeToDone(document);
-        } catch (IOException e) {
+        } catch (FundanalyzerTransientFileException e) {
+            logTransientDecodeFailure(document, e);
+        } catch (IOException | RuntimeException e) {
             handleDecodeFailure(document, e, startTime);
         }
     }
 
+    // 一時的な失敗は ERROR にせず、解凍が未完了のまま残して次回の処理で再解凍する
+    private void logTransientDecodeFailure(
+            final Document document, final IOException e) {
+        log.warn(FundanalyzerLogClient.toInteractorLogObject(
+                MessageFormat.format(
+                        "zipファイルの解凍後の移動に失敗しました。"
+                        + "再試行できる状態で残します。"
+                        + "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
+                        document.submitDate(),
+                        document.documentId(),
+                        e.getMessage()
+                ),
+                document,
+                Category.SCRAPING,
+                Process.DECODE
+        ));
+    }
+
     private void handleDecodeFailure(
             final Document document,
-            final IOException e,
+            final Exception e,
             final long startTime) {
         log.error(FundanalyzerLogClient.toInteractorLogObject(
                 MessageFormat.format(

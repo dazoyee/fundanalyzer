@@ -173,6 +173,59 @@ class ScrapingInteractorTest {
     }
 
     @Nested
+    class decodeFailures {
+
+        Document document = defaultDocument(DocumentTypeCode.DTC_120);
+
+        @DisplayName("download : 解凍の一時的な失敗（移動の失敗）は ERROR にせず、再解凍できる状態に残す")
+        @Test
+        void download_transient() throws IOException {
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException("x", null))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(documentSpecification, times(0)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("download : 解凍で RuntimeException が起きても、その書類だけ ERROR にして続行する")
+        @Test
+        void download_runtimeException() throws IOException {
+            doThrow(new IllegalArgumentException("bad entry")).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
+        @DisplayName("decode : 解凍の一時的な失敗は ERROR にしない")
+        @Test
+        void decode_transient() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException("x", null))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(0)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 解凍で RuntimeException が起きても、その書類だけ ERROR にして続行する")
+        @Test
+        void decode_runtimeException() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new IllegalArgumentException("bad entry")).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+    }
+
+    @Nested
     class bs {
 
         Document document = defaultDocument(DocumentTypeCode.DTC_120);

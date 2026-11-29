@@ -390,7 +390,7 @@ class FileOperatorTest {
     class DecodeZipFileMoveFailure {
 
         private FileOperator failing(final boolean atomic, final boolean plain, final boolean file, final boolean copy) {
-            return new FileOperator() {
+            final FileOperator operator = new FileOperator() {
                 @Override
                 void atomicMove(final Path source, final Path target) throws IOException {
                     if (atomic) {
@@ -424,6 +424,8 @@ class FileOperatorTest {
                     super.copyFile(source, target);
                 }
             };
+            operator.moveRetryIntervalMillis = 0;
+            return operator;
         }
 
         private Path zipWithOneFile(final Path tempDir) throws IOException {
@@ -467,6 +469,58 @@ class FileOperatorTest {
 
             assertFalse(Files.exists(out));
             assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("移動が AccessDeniedException で一時的に失敗してもやり直して完了する")
+        void decodeZipFile_一時的なアクセス拒否_やり直して完了(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+            final int[] calls = {0};
+            final FileOperator operator = new FileOperator() {
+                @Override
+                void atomicMove(final Path source, final Path target) throws IOException {
+                    if (calls[0]++ < 2) {
+                        throw new java.nio.file.AccessDeniedException(source.toString());
+                    }
+                    super.atomicMove(source, target);
+                }
+            };
+            operator.moveRetryIntervalMillis = 0;
+
+            operator.decodeZipFile(in.toFile(), out.toFile());
+
+            assertEquals(3, calls[0]);
+            assertEquals("a", Files.readString(out.resolve("a.txt")));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("移動が失敗し続けると、解凍の ERROR とは区別できる一時的な失敗として投げる")
+        void decodeZipFile_移動が失敗し続ける_一時的な失敗(@TempDir final Path tempDir) throws IOException {
+            final Path in = zipWithOneFile(tempDir);
+            final Path out = tempDir.resolve("out");
+            final FileOperator operator = failing(true, true, true, true);
+            operator.moveRetryIntervalMillis = 0;
+
+            assertThrows(github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException.class,
+                    () -> operator.decodeZipFile(in.toFile(), out.toFile()));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("壊れた zip は一時的な失敗ではなく通常の IOException")
+        void decodeZipFile_壊れたzip_一時的な失敗ではない(@TempDir final Path tempDir) throws IOException {
+            final byte[] random = new byte[256 * 1024];
+            new java.util.Random(2).nextBytes(random);
+            createZip(tempDir.resolve("bad.zip"), List.of(new ZipEntryData("big.bin", random)));
+            final byte[] whole = Files.readAllBytes(tempDir.resolve("bad.zip"));
+            Files.write(tempDir.resolve("bad.zip"), java.util.Arrays.copyOf(whole, whole.length / 2));
+
+            final IOException e = assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("bad").toFile(), tempDir.resolve("o").toFile()));
+
+            assertFalse(e instanceof github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException);
         }
 
         @Test

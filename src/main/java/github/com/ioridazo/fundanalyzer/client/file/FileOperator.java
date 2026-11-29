@@ -3,6 +3,7 @@ package github.com.ioridazo.fundanalyzer.client.file;
 import github.com.ioridazo.fundanalyzer.client.log.Category;
 import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException;
 import io.micrometer.observation.annotation.Observed;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,6 +19,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -50,6 +52,10 @@ public class FileOperator {
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
+    /** 移動の再試行の既定の待ち時間(ミリ秒). */
+    private static final int MOVE_RETRY_INTERVAL_MILLIS = 200;
+    /** 移動を試みる回数. */
+    private static final int MOVE_ATTEMPTS = 3;
     /** 一時名に使う乱数. */
     private static final SecureRandom RANDOM = new SecureRandom();
     /** 一時ディレクトリの作成を試みる回数. */
@@ -73,6 +79,9 @@ public class FileOperator {
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
     /** 展開時に読み書きするバッファの大きさ. */
     private static final int BUFFER_SIZE = 8192;
+
+    /** 移動を再試行するときの待ち時間(ミリ秒). */
+    int moveRetryIntervalMillis = MOVE_RETRY_INTERVAL_MILLIS;
 
     FileOperator() {
     }
@@ -106,8 +115,14 @@ public class FileOperator {
         final Path temp = createTempDirectory(output);
         try {
             extract(new File(fileInputPath + ".zip"), temp);
-            // 既存の展開先は削除せず、展開した内容だけを移す
-            promote(temp, output);
+            try {
+                // 既存の展開先は削除せず、展開した内容だけを移す
+                promote(temp, output);
+            } catch (final IOException moveFailure) {
+                throw new FundanalyzerTransientFileException(
+                        "展開した内容の移動に失敗しました。時間をおいて再試行できます。",
+                        moveFailure);
+            }
             deleteRecursively(temp);
         } catch (final IOException | RuntimeException e) {
             try {
@@ -308,7 +323,7 @@ public class FileOperator {
             Files.createDirectories(parent);
         }
         try {
-            atomicMove(temp, output);
+            retrying(() -> atomicMove(temp, output));
             return;
         } catch (final IOException atomicFailure) {
             log.warn(FundanalyzerLogClient.toClientLogObject(
@@ -320,7 +335,7 @@ public class FileOperator {
             ));
         }
         try {
-            plainMove(temp, output);
+            retrying(() -> plainMove(temp, output));
             return;
         } catch (final IOException plainFailure) {
             deleteRecursively(output);
@@ -355,6 +370,33 @@ public class FileOperator {
         }
     }
 
+    /** 再試行する処理. */
+    @FunctionalInterface
+    private interface IoAction {
+        void run() throws IOException;
+    }
+
+    // Windows でほかのプロセスがハンドルを開いているとアクセス拒否になりうるため、
+    // 短い間隔で数回やり直す。
+    private void retrying(final IoAction action) throws IOException {
+        for (int attempt = 1;; attempt++) {
+            try {
+                action.run();
+                return;
+            } catch (final AccessDeniedException e) {
+                if (attempt >= MOVE_ATTEMPTS) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(moveRetryIntervalMillis);
+                } catch (final InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+    }
+
     void atomicMove(final Path source, final Path target) throws IOException {
         Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
     }
@@ -374,10 +416,10 @@ public class FileOperator {
     private void moveFileWithFallback(final Path source, final Path target)
             throws IOException {
         try {
-            moveFile(source, target);
+            retrying(() -> moveFile(source, target));
         } catch (final IOException moveFailure) {
             try {
-                copyFile(source, target);
+                retrying(() -> copyFile(source, target));
                 Files.deleteIfExists(source);
             } catch (final IOException copyFailure) {
                 moveFailure.addSuppressed(copyFailure);
