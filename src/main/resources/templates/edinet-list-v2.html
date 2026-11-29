@@ -19,13 +19,13 @@
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
         <form method="get" th:action="@{/v1/company}">
             <button type="submit"
-                    class="w-full rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                    class="w-full rounded-sm border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                 会社情報更新
             </button>
         </form>
         <form method="get" th:action="@{/v1/update/edinet/view}">
             <button type="submit"
-                    class="w-full rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                    class="w-full rounded-sm border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                 処理状況更新
             </button>
         </form>
@@ -63,7 +63,7 @@
                th:value="${keyword}"
                placeholder="提出日で検索（YYYY-MM-DD）"
                aria-label="提出日で検索"
-               class="w-full rounded border border-slate-300 px-3 py-2 sm:w-72 dark:border-slate-600 dark:bg-slate-900"
+               class="w-full rounded-sm border border-slate-300 px-3 py-2 sm:w-72 dark:border-slate-600 dark:bg-slate-900"
                th:attr="hx-get=@{/v3/edinet-list/table(target=${target},sort=${sortParam},page=0)}"
                hx-target="#edinet-list-table"
                hx-trigger="keyup changed delay:300ms, search"
@@ -75,7 +75,7 @@
         <select id="edinet-list-sort-select"
                 name="sort"
                 aria-label="並び替え"
-                class="flex-1 rounded border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"
+                class="flex-1 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"
                 th:attr="hx-get=@{/v3/edinet-list/table(target=${target},q=${keyword},page=0)}"
                 hx-target="#edinet-list-table"
                 hx-trigger="change"

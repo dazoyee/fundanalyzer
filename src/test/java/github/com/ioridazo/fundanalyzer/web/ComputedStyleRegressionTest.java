@@ -144,7 +144,7 @@ class ComputedStyleRegressionTest {
         try (BrowserContext ctx = ScreenshotSupport.newContext(browser, false)) {
             try (Page page = open(ctx, "/v3/index", 1280)) {
                 assertEquals("6px", style(page, TOGGLE, "borderRadius"));
-                final String card = "section.rounded-2xl.shadow-sm";
+                final String card = "section.rounded-2xl.shadow-xs";
                 assertEquals("16px", style(page, card, "borderRadius"));
                 assertEquals(SHADOW_SM, style(page, card, "boxShadow"));
                 assertEquals("1px", style(page, card, "borderTopWidth"));
@@ -152,7 +152,7 @@ class ComputedStyleRegressionTest {
                 assertEquals("rgb(255, 255, 255)", style(page, card, "backgroundColor"));
             }
             try (Page page = open(ctx, "/v3/edinet-list", 1280)) {
-                final String button = "button.w-full.rounded.border-slate-300";
+                final String button = "button.w-full.rounded-sm.border-slate-300";
                 assertEquals("4px", style(page, button, "borderRadius"));
                 assertEquals("rgb(203, 213, 225)", style(page, button, "borderTopColor"));
                 assertEquals("rgb(255, 255, 255)", style(page, button, "backgroundColor"));
@@ -162,7 +162,7 @@ class ComputedStyleRegressionTest {
                 assertEquals("12px", style(page, alert, "borderRadius"));
                 assertEquals("rgb(253, 230, 138)", style(page, alert, "borderTopColor"));
                 assertEquals("rgb(255, 251, 235)", style(page, alert, "backgroundColor"));
-                final String panel = "section.overflow-hidden.rounded-xl.shadow-sm";
+                final String panel = "section.overflow-hidden.rounded-xl.shadow-xs";
                 assertEquals("12px", style(page, panel, "borderRadius"));
                 assertEquals(SHADOW_SM, style(page, panel, "boxShadow"));
             }
@@ -179,12 +179,12 @@ class ComputedStyleRegressionTest {
     void borderColorDark() {
         try (BrowserContext ctx = ScreenshotSupport.newContext(browser, true)) {
             try (Page page = open(ctx, "/v3/index", 1280)) {
-                final String card = "section.rounded-2xl.shadow-sm";
+                final String card = "section.rounded-2xl.shadow-xs";
                 assertEquals("rgb(51, 65, 85)", style(page, card, "borderTopColor"));
                 assertEquals("rgb(30, 41, 59)", style(page, card, "backgroundColor"));
             }
             try (Page page = open(ctx, "/v3/edinet-list", 1280)) {
-                final String button = "button.w-full.rounded.border-slate-300";
+                final String button = "button.w-full.rounded-sm.border-slate-300";
                 assertEquals("rgb(71, 85, 105)", style(page, button, "borderTopColor"));
                 assertEquals("rgb(30, 41, 59)", style(page, button, "backgroundColor"));
             }

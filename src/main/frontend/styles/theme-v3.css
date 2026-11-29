@@ -1,7 +1,6 @@
 /*
  * Tailwind 3 の見た目を保つためのテーマ値。
- * 色は 3 系の sRGB 値（4 系の既定は oklch）、shadow-sm / shadow / rounded / rounded-full は 3 系の値を指す。
- * テンプレートのクラス名は 3 系のまま使う。
+ * 色は 3 系の sRGB 値（4 系の既定は oklch）を指す。
  */
 @theme {
   --color-slate-50: #f8fafc;
@@ -246,9 +245,4 @@
   --color-rose-800: #9f1239;
   --color-rose-900: #881337;
   --color-rose-950: #4c0519;
-
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --radius: 0.25rem;
-  --radius-full: 9999px;
 }

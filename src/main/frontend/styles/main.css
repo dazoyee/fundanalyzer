@@ -30,20 +30,6 @@
 }
 
 /*
- * 影の合成を 3 系と同じ構成（ring-offset・ring・影の 3 層）にする。
- * 4 系は inset の 2 層が加わり、計算済みスタイルの box-shadow が 5 層になるため。
- * 見た目は変わらない。variant 付き（hover:shadow-* など）は詳細度が高いので影響しない。
- */
-@layer utilities {
-  .shadow,
-  .shadow-sm,
-  .shadow-lg,
-  .shadow-xl {
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-  }
-}
-
-/*
  * space-y-* を 3 系の挙動に合わせる。
  * 3 系は「[hidden] 属性でない直前の兄弟がある要素」の上に余白を付ける。
  * 4 系は「最後の子でない要素」の下に余白を付けるため、display:none の兄弟
