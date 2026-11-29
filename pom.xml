@@ -26,7 +26,7 @@
         <doma.version>3.15.0</doma.version>
         <ecs-logging-java.version>1.5.0</ecs-logging-java.version>
         <opencsv.version>5.7.1</opencsv.version>
-        <okhttp3.version>4.10.0</okhttp3.version>
+        <okhttp3.version>5.5.1</okhttp3.version>
 
         <git-commit-id-maven-plugin.version>10.0.1</git-commit-id-maven-plugin.version>
         <maven-assembly-plugin.version>3.5.0</maven-assembly-plugin.version>
