@@ -32,6 +32,7 @@
   .gate h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
   [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
+  [data-status="passed"] .badge { background: var(--ok-bg); color: var(--ok-fg); }
   [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
   .gate .ask { font-size: 13px; margin: 0 0 8px; }
   .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
@@ -73,11 +74,11 @@
   <section class="card">
     <h2>Gate 判定</h2>
     <div class="gate-grid">
-      <div class="gate" data-status="requested">
-        <h3>Gate 1: 設計の承認 <span class="badge">依頼中</span></h3>
+      <div class="gate" data-status="passed">
+        <h3>Gate 1: 設計の承認 <span class="badge">合格</span></h3>
         <p class="ask"><b>判断してほしいこと:</b> 下の「承認者が選ぶ 5 点」を、推奨つきの選択肢から選ぶ。</p>
-        <p class="meta">承認者: — ／ 依頼日: 2026-11-29 ／ 回答日: —</p>
-        <p class="meta"><b>結論: 未記入</b></p>
+        <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
+        <p class="meta"><b>結論: 合格</b>（決定事項 1〜5 はすべて推奨案）</p>
       </div>
       <div class="gate" data-status="todo">
         <h3>Gate 2: 最終確認 <span class="badge">未実施</span></h3>
