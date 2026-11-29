@@ -123,6 +123,24 @@ class CompanyInteractorTest {
     }
 
     @Nested
+    class importCompanyInfoZipLimit {
+
+        @DisplayName("importCompanyInfo : 展開の上限超過は従来どおり FundanalyzerFileException になり、DB を更新しない")
+        @Test
+        void zipLimit() throws IOException {
+            when(edinetCodeListClient.download(any())).thenReturn("fileName");
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException("limit"))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            final var e = assertThrows(FundanalyzerFileException.class, () -> companyInteractor.importCompanyInfo());
+
+            assertEquals(github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException.class,
+                    e.getCause().getClass());
+            verify(companyInteractor, times(0)).saveCompanyInfo();
+        }
+    }
+
+    @Nested
     class updateRemovedCompany {
 
         @DisplayName("updateRemovedCompany : 除外フラグを有効にする")

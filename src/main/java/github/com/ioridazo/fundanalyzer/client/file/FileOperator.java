@@ -4,6 +4,7 @@ import github.com.ioridazo.fundanalyzer.client.log.Category;
 import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException;
 import io.micrometer.observation.annotation.Observed;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -52,6 +53,13 @@ public class FileOperator {
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
+    /** 展開後の総サイズの上限(バイト). */
+    @Value("${app.config.scraping.decode-limit.max-total-bytes}")
+    private long maxTotalBytes = Long.MAX_VALUE;
+    /** 展開するエントリ数の上限（ディレクトリも数える）. */
+    @Value("${app.config.scraping.decode-limit.max-entries}")
+    private int maxEntries = Integer.MAX_VALUE;
+
     /** 移動の再試行の既定の待ち時間(ミリ秒). */
     private static final int MOVE_RETRY_INTERVAL_MILLIS = 200;
     /** 移動を試みる回数. */
@@ -87,6 +95,17 @@ public class FileOperator {
     }
 
     /**
+     * 展開の上限を差し替える（Spring を通さずに生成するテスト用）.
+     *
+     * @param totalBytes 展開後の総サイズの上限(バイト)
+     * @param entries    エントリ数の上限
+     */
+    final void limitTo(final long totalBytes, final int entries) {
+        this.maxTotalBytes = totalBytes;
+        this.maxEntries = entries;
+    }
+
+    /**
      * ZIPファイルをデコードする.
      *
      * <p>展開先の外へ出るエントリ（親ディレクトリへの遡り、絶対パス、
@@ -94,6 +113,8 @@ public class FileOperator {
      * 展開は一時ディレクトリ（{@code <展開先>.tmp}）へ行い、全エントリの
      * 展開に成功してから展開先へアトミックに移す。
      * 失敗時は一時ディレクトリを削除し、展開先は作られない。
+     * 展開後の総サイズまたはエントリ数が上限を超えたときは、展開を中止して
+     * {@link FundanalyzerZipLimitException} とする。
      *
      * @param fileInputPath  入力ファイルパス
      * @param fileOutputPath 出力ファイルパス
@@ -142,7 +163,7 @@ public class FileOperator {
         ));
     }
 
-    private static void extract(final File zipFile, final Path outputDir)
+    private void extract(final File zipFile, final Path outputDir)
             throws IOException {
         final Path root = outputDir.toAbsolutePath().normalize();
         final byte[] buffer = new byte[BUFFER_SIZE];
@@ -153,8 +174,14 @@ public class FileOperator {
 
             Files.createDirectories(root);
 
+            long totalBytes = 0;
+            int entries = 0;
             ZipEntry zipEntry = zis.getNextEntry();
             while (zipEntry != null) {
+                entries++;
+                if (entries > maxEntries) {
+                    throw limitExceeded("エントリ数", maxEntries, zipFile);
+                }
                 final Path target = resolveEntry(root, zipEntry.getName());
 
                 if (zipEntry.isDirectory()) {
@@ -168,6 +195,12 @@ public class FileOperator {
                             Files.newOutputStream(target))) {
                         int len;
                         while ((len = zis.read(buffer)) > 0) {
+                            // 宣言サイズは信用せず、実際に読んだ量で判定する
+                            totalBytes += len;
+                            if (totalBytes > maxTotalBytes) {
+                                throw limitExceeded(
+                                    "総サイズ(バイト)", maxTotalBytes, zipFile);
+                            }
                             out.write(buffer, 0, len);
                         }
                     }
@@ -175,6 +208,13 @@ public class FileOperator {
                 zipEntry = zis.getNextEntry();
             }
         }
+    }
+
+    private static FundanalyzerZipLimitException limitExceeded(
+            final String kind, final long limit, final File zipFile) {
+        return new FundanalyzerZipLimitException(MessageFormat.format(
+                "zipの展開が上限を超えたため、解凍を中止しました。\t種類:{0}\t上限:{1}\tファイル:{2}",
+                kind, String.valueOf(limit), zipFile.getName()));
     }
 
     // エントリ名を展開先の配下のパスへ解決する。配下に収まらない名前は拒否する。

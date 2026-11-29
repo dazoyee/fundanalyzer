@@ -5,6 +5,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.ClassPathResource;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -129,6 +136,201 @@ class FileOperatorTest {
             assertTrue(Files.isDirectory(outputDir));
             try (java.util.stream.Stream<Path> stream = Files.list(outputDir)) {
                 assertEquals(0L, stream.count(), "空ZIPの場合は何も展開されないこと");
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("decodeZipFile メソッド（展開の上限）")
+    class DecodeZipFileLimits {
+
+        private static final int LIMIT_BYTES = 100;
+        private static final int LIMIT_ENTRIES = 3;
+
+        @BeforeEach
+        void limits() {
+            fileOperator.limitTo(LIMIT_BYTES, LIMIT_ENTRIES);
+        }
+
+        @Test
+        @DisplayName("総サイズが上限ちょうど→成功する")
+        void total_ちょうど_成功(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(
+                    new ZipEntryData("a.bin", new byte[60]), new ZipEntryData("b.bin", new byte[40])));
+
+            fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile());
+
+            assertEquals(60, Files.size(tempDir.resolve("out/a.bin")));
+            assertEquals(40, Files.size(tempDir.resolve("out/b.bin")));
+        }
+
+        @Test
+        @DisplayName("総サイズが 1 バイト超過→上限の例外で失敗し、一時物も展開先も残らない")
+        void total_超過_失敗(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(
+                    new ZipEntryData("a.bin", new byte[60]), new ZipEntryData("b.bin", new byte[41])));
+
+            final IOException e = assertThrows(FundanalyzerZipLimitException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile()));
+
+            assertFalse(e instanceof FundanalyzerTransientFileException);
+            assertTrue(e.getMessage().contains(String.valueOf(LIMIT_BYTES)), "上限値を含むこと");
+            assertFalse(Files.exists(tempDir.resolve("out")));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("単一エントリで 1 バイト超過→失敗する")
+        void total_単一エントリ超過_失敗(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(new ZipEntryData("a.bin", new byte[101])));
+
+            assertThrows(FundanalyzerZipLimitException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile()));
+        }
+
+        @Test
+        @DisplayName("エントリ数が上限ちょうど→成功する（ディレクトリも数える）")
+        void entries_ちょうど_成功(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(
+                    new ZipEntryData("d/", new byte[0]),
+                    new ZipEntryData("d/a.txt", new byte[1]),
+                    new ZipEntryData("d/b.txt", new byte[1])));
+
+            fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile());
+
+            assertTrue(Files.exists(tempDir.resolve("out/d/b.txt")));
+        }
+
+        @Test
+        @DisplayName("ディレクトリだけでエントリ数が上限を超える→失敗する")
+        void entries_ディレクトリ超過_失敗(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(
+                    new ZipEntryData("d1/", new byte[0]), new ZipEntryData("d2/", new byte[0]),
+                    new ZipEntryData("d3/", new byte[0]), new ZipEntryData("d4/", new byte[0])));
+
+            final IOException e = assertThrows(FundanalyzerZipLimitException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile()));
+
+            assertTrue(e.getMessage().contains(String.valueOf(LIMIT_ENTRIES)), "上限値を含むこと");
+            assertFalse(Files.exists(tempDir.resolve("out")));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("展開の途中で超過→既存の展開先の中身が変わらず、一時物も残らない")
+        void 途中で超過_既存は変わらない(@TempDir final Path tempDir) throws IOException {
+            final Path out = tempDir.resolve("out");
+            Files.createDirectories(out.resolve("sub"));
+            Files.writeString(out.resolve("same.txt"), "old");
+            Files.writeString(out.resolve("sub/keep.txt"), "keep");
+            createZip(tempDir.resolve("z.zip"), List.of(
+                    new ZipEntryData("same.txt", new byte[50]), new ZipEntryData("big.bin", new byte[80])));
+
+            assertThrows(FundanalyzerZipLimitException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), out.toFile()));
+
+            assertEquals("old", Files.readString(out.resolve("same.txt")));
+            assertEquals("keep", Files.readString(out.resolve("sub/keep.txt")));
+            assertFalse(Files.exists(out.resolve("big.bin")));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("宣言サイズが不明(-1)のエントリでも、実際に読んだ量で判定される")
+        void 宣言サイズ不明_実測で判定(@TempDir final Path tempDir) throws IOException {
+            createStreamedZip(tempDir.resolve("z.zip"), 101);
+
+            assertThrows(FundanalyzerZipLimitException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile()));
+        }
+
+        @Test
+        @DisplayName("宣言サイズが不明(-1)でも、上限ちょうどなら成功する")
+        void 宣言サイズ不明_ちょうど_成功(@TempDir final Path tempDir) throws IOException {
+            createStreamedZip(tempDir.resolve("z.zip"), 100);
+
+            fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile());
+
+            assertEquals(100, Files.size(tempDir.resolve("out/s.bin")));
+        }
+
+        @Test
+        @DisplayName("宣言サイズを小さく偽っていても、実際に読んだ量で判定される")
+        void 宣言サイズが偽り_実測で判定(@TempDir final Path tempDir) throws IOException {
+            final Path zip = tempDir.resolve("z.zip");
+            createStreamedZip(zip, 101);
+            // ローカルヘッダの非圧縮サイズ(オフセット22)を 1 に書き換え、データ記述子なしの偽装に近づける
+            final byte[] bytes = Files.readAllBytes(zip);
+            bytes[22] = 1;
+            bytes[23] = 0;
+            bytes[24] = 0;
+            bytes[25] = 0;
+            Files.write(zip, bytes);
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile()));
+            assertNoTemp(tempDir);
+        }
+
+        @Test
+        @DisplayName("設定値を変えると上限が変わる")
+        void 設定値を変える(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("z.zip"), List.of(new ZipEntryData("a.bin", new byte[101])));
+            fileOperator.limitTo(101, LIMIT_ENTRIES);
+
+            fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile());
+
+            assertEquals(101, Files.size(tempDir.resolve("out/a.bin")));
+        }
+    }
+
+    @Nested
+    @DisplayName("展開の上限の設定")
+    class DecodeLimitConfiguration {
+
+        private ConfigurableEnvironment environment(final String... resources) {
+            final ConfigurableEnvironment env = new StandardEnvironment();
+            env.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+            env.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+            try {
+                // 後に渡したものが優先（プロファイル個別が共通を上書きする順）
+                for (final String resource : resources) {
+                    for (final var source : new YamlPropertySourceLoader()
+                            .load(resource, new ClassPathResource(resource))) {
+                        env.getPropertySources().addFirst(source);
+                    }
+                }
+            } catch (final IOException e) {
+                throw new IllegalStateException(e);
+            }
+            return env;
+        }
+
+        @Test
+        @DisplayName("共通設定の既定値は 500MB と 10,000 件")
+        void 既定値() {
+            final ConfigurableEnvironment env = environment("application.yml");
+            assertEquals(524_288_000L,
+                    env.getProperty("app.config.scraping.decode-limit.max-total-bytes", Long.class));
+            assertEquals(10_000,
+                    env.getProperty("app.config.scraping.decode-limit.max-entries", Integer.class));
+        }
+
+        @Test
+        @DisplayName("prod でも既定値が効き、FileOperator に注入される")
+        void prodでも効く() throws ReflectiveOperationException {
+            final ConfigurableEnvironment env = environment("application.yml", "application-prod.yml");
+            try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+                context.setEnvironment(env);
+                context.register(FileOperator.class);
+                context.refresh();
+                final FileOperator bean = context.getBean(FileOperator.class);
+                final var field = FileOperator.class.getDeclaredField("maxTotalBytes");
+                field.setAccessible(true);
+                assertEquals(524_288_000L, field.get(bean));
+                final var entries = FileOperator.class.getDeclaredField("maxEntries");
+                entries.setAccessible(true);
+                assertEquals(10_000, entries.get(bean));
             }
         }
     }
@@ -724,6 +926,24 @@ class FileOperatorTest {
             assertTrue(result.isPresent());
             assertEquals(List.of("only.txt"), result.get());
         }
+    }
+
+    /**
+     * データ記述子を使い、エントリの宣言サイズが -1 になる ZIP を作る。
+     *
+     * @param zipPath ZIP ファイルの絶対パス
+     * @param size    エントリの実際のバイト数
+     * @throws IOException 入出力例外
+     */
+    private static void createStreamedZip(final Path zipPath, final int size) throws IOException {
+        final java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(raw, Charset.forName("MS932"))) {
+            final ZipEntry entry = new ZipEntry("s.bin");
+            zos.putNextEntry(entry);
+            zos.write(new byte[size]);
+            zos.closeEntry();
+        }
+        Files.write(zipPath, raw.toByteArray());
     }
 
     private static void assertNoTemp(final Path dir) throws IOException {
