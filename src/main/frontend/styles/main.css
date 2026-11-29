@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import "./theme-v3.css";
-
 @plugin "@tailwindcss/forms";
 
 @source "../../resources/templates";
