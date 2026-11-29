@@ -4,11 +4,15 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import github.com.ioridazo.fundanalyzer.domain.domain.specification.ViewFilterSettingSpecification;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
@@ -28,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
                 "app.config.view.analysis.ranking-exclude-days=100000",
-                "app.config.view.edinet-list.size=100000",
-                "app.config.view.corporate.size=100000"})
+                "app.config.view.edinet-list.size=100000"})
 @Tag("playwright")
 @DisplayName("計算済みスタイルの回帰（cursor・border・角丸・影・ダークモード）")
 class ComputedStyleRegressionTest {
@@ -40,11 +43,29 @@ class ComputedStyleRegressionTest {
     private static final String SHADOW_LG = "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, "
             + "rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.1) 0px 4px 6px -4px";
 
+    private static final int CORPORATE_SIZE_ALL = 100_000;
+
     private static Playwright playwright;
     private static Browser browser;
 
     @LocalServerPort
     int port;
+
+    @Autowired
+    private ViewFilterSettingSpecification viewFilterSettingSpecification;
+
+    private Integer originalCorporateSize;
+
+    @BeforeEach
+    void widenCorporateRange() {
+        originalCorporateSize = viewFilterSettingSpecification.findSetting().corporateSize();
+        viewFilterSettingSpecification.updateSetting(null, null, null, null, CORPORATE_SIZE_ALL);
+    }
+
+    @AfterEach
+    void restoreCorporateRange() {
+        viewFilterSettingSpecification.updateSetting(null, null, null, null, originalCorporateSize);
+    }
 
     @BeforeAll
     static void setupClass() {

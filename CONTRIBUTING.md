@@ -60,16 +60,15 @@
 
 ## 開発フロー
 
-タスクは以下の 6 ステップで進めます。詳細は [`docs/guideline/workflow.md`](docs/guideline/workflow.md) を参照。
+タスクは以下の 5 ステップで進めます。詳細は [`docs/guideline/workflow.md`](docs/guideline/workflow.md) を参照。
 
 1. **把握・整理** — 関連コード・ドキュメントを確認し、スコープを確定する
 2. **プロトタイピング** — API・ER 図・シーケンス図などで外から見える形を作る
-3. **影響設計** *(Gate 1: 人間承認必須)* — 影響範囲分析・設計ドキュメント更新
-4. **テスト設計** *(Gate 2)* — テスト戦略選定・テストケース作成
-5. **実装** — テストファーストで実装する
-6. **多軸検証** *(Gate 3: 人間承認必須)* — CI 通過・コードレビュー・動作確認
+3. **設計（影響設計＋テスト設計）** *(Gate 1: 人間承認必須)* — 影響範囲分析・設計ドキュメント更新・テスト戦略とテストケースの作成
+4. **実行サイクル** — テストファーストで実装する
+5. **実装作業後の検証** *(Gate 2: 人間承認必須)* — CI 通過・コードレビュー・動作確認
 
-Gate 1 / Gate 3 は人間レビュアの承認が必須です（スキップ不可）。
+Gate 1 / Gate 2 は人間レビュアの承認が必須です（スキップ不可）。
 
 ---
 
@@ -158,6 +157,31 @@ git push origin develop
 ```bash
 git branch -d release/vX.Y.Z
 ```
+
+---
+
+## 依存関係の更新（Dependabot）
+
+`.github/dependabot.yml` で、Maven（`/`）・npm（`/src/main/frontend`）・GitHub Actions（`/`）の更新 PR を作る。
+設定ファイルは既定ブランチ（`main`）にあるものが読まれるため、`develop` への追加はリリースで `main` に届いた後に有効になる。
+
+- **バージョン更新**: `target-branch: develop` で `develop` 向けに作られる。コミットの接頭辞は `build(deps)`（Actions は `ci(deps)`）、ラベルは `dependencies`。Maven・npm は minor・patch を 1 本の PR にまとめ、major は個別の PR になる。
+- **Spring Boot**: `org.springframework.boot:*` は minor・major の更新を無視し、patch のみ受ける。minor 以上は別の移行作業として扱う。
+- **セキュリティ更新**: `target-branch` を指定していても、セキュリティ更新の PR は `main` 向けに作られる。`main` へはマージせず、同じ更新を `develop` に取り込む（`develop` から作業ブランチを切って該当の更新を `git cherry-pick` し、`develop` 向けの PR にする）。取り込んだ後、`main` 向けの PR はクローズする（`main` には次のリリースで届く）。
+- **CI**: `pipeline.yml` は `workflow_dispatch` のみで、PR では自動実行されない。マージ前に、PR のブランチを指定して「CI のみ」を手動で実行する（`gh workflow run pipeline.yml --ref <dependabot のブランチ名> --repo dazoyee/fundanalyzer`、`version` は空）。
+- **フロントエンドの更新**: Playwright テストは CI から除外されているため、CI の成功では見た目の崩れを検知できない。npm の更新 PR は、マージ前にローカルで次を実行し、基準画像との差が無いことを確かめる。
+
+  ```bash
+  ./mvnw test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=
+  ```
+
+### 設定の有効化時に残っている `dependabot/*` ブランチの整理
+
+`develop` 向けの設定が有効になる前に作られた `dependabot/*` ブランチ（と PR）は、向き先が `main` のものがあり、`develop` に取り込めない。次の手順で整理する。ブランチの削除には権限が要るため、承認者の指示で行う。
+
+1. `git branch -r --list 'origin/dependabot/*'` と `gh pr list --search 'head:dependabot/' --state open` で、残っているブランチと PR を確かめる。
+2. PR があればクローズし、ブランチを削除する（`gh pr close <番号> --delete-branch`、PR が無いものは `git push origin --delete <ブランチ名>`）。
+3. 次回の Dependabot の実行で、`develop` 向けに更新 PR が作り直される。取り込みたい更新が既にあるときは、クローズする前に内容を確かめ、必要なら `develop` へ取り込む。
 
 ---
 

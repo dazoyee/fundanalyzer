@@ -21,6 +21,12 @@ public class FundanalyzerRestClientException extends RestClientException {
         this.isRetry = false;
     }
 
+    public FundanalyzerRestClientException(
+            final String message, final Throwable throwable, final boolean isRetry) {
+        super(message, throwable);
+        this.isRetry = isRetry;
+    }
+
     public boolean isRetry() {
         return isRetry;
     }

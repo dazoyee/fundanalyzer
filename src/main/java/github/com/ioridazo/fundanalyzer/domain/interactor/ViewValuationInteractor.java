@@ -99,6 +99,7 @@ public class ViewValuationInteractor implements ViewValuationUseCase {
      * @return 企業コード（4桁）→ 業種内zスコア
      */
     @Override
+    @Cacheable("grahamIndustryZScore")
     public Map<String, BigDecimal> findGrahamIndustryZScore() {
         return computeGrahamIndustryZScore(viewAllValuation(), companySpecification.industryIdByCode4());
     }

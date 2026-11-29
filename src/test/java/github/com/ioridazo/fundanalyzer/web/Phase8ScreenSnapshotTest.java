@@ -5,14 +5,18 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.ViewportSize;
+import github.com.ioridazo.fundanalyzer.domain.domain.specification.ViewFilterSettingSpecification;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
@@ -41,19 +45,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
                 "app.config.view.analysis.ranking-exclude-days=100000",
-                "app.config.view.edinet-list.size=100000",
-                "app.config.view.corporate.size=100000"})
+                "app.config.view.edinet-list.size=100000"})
 @Tag("playwright")
 @DisplayName("Phase 8 スナップショット回帰検証")
 class Phase8ScreenSnapshotTest {
 
     private static final Path SNAPSHOT_DIR = Paths.get("target", "playwright-snapshots");
 
+    private static final int CORPORATE_SIZE_ALL = 100_000;
+
     private static Playwright playwright;
     private static Browser browser;
 
     @LocalServerPort
     int port;
+
+    @Autowired
+    private ViewFilterSettingSpecification viewFilterSettingSpecification;
+
+    private Integer originalCorporateSize;
+
+    @BeforeEach
+    void widenCorporateRange() {
+        originalCorporateSize = viewFilterSettingSpecification.findSetting().corporateSize();
+        viewFilterSettingSpecification.updateSetting(null, null, null, null, CORPORATE_SIZE_ALL);
+    }
+
+    @AfterEach
+    void restoreCorporateRange() {
+        viewFilterSettingSpecification.updateSetting(null, null, null, null, originalCorporateSize);
+    }
 
     @BeforeAll
     static void setupClass() {

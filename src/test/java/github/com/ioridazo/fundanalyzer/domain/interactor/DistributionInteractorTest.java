@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @DisplayName("DistributionInteractor のテスト")
@@ -81,9 +83,9 @@ class DistributionInteractorTest {
                     "3000", 2,
                     "3001", 2
             ));
-            when(industrySpecification.isTarget(1)).thenReturn(true);
-            when(industrySpecification.isTarget(2)).thenReturn(true);
-            when(industrySpecification.isTarget(3)).thenReturn(false);
+            when(industrySpecification.isTarget(eq(1), any())).thenReturn(true);
+            when(industrySpecification.isTarget(eq(2), any())).thenReturn(true);
+            when(industrySpecification.isTarget(eq(3), any())).thenReturn(false);
 
             final DistributionResult actual = interactor.distribution();
 

@@ -511,13 +511,18 @@ public class DocumentInteractor implements DocumentUseCase {
                 DocumentStatus.NOT_YET,
                 DocumentStatus.HALF_WAY
         ).anyMatch(ds -> ds == document.downloaded())) {
-            final boolean isPresent = fileOperator.findDecodedFile(document.submitDate()).stream()
-                    .anyMatch(folderList -> folderList.stream().anyMatch(document.documentId()::equals));
-
-            if (isPresent) {
+            if (isDecodedFolderPresent(document)) {
                 documentSpecification.updateStoreToDone(document);
             } else {
                 scraping.download(document);
+            }
+        } else if (DocumentStatus.DONE == document.downloaded()
+                   && DocumentStatus.NOT_YET == document.decoded()) {
+            // 解凍の途中で止まった書類。ERROR は恒久的な原因とみなし再試行しない。
+            if (isDecodedFolderPresent(document)) {
+                documentSpecification.updateStoreToDone(document);
+            } else {
+                scraping.decode(document);
             }
         } else if (DocumentStatus.ERROR == document.downloaded()) {
             log.warn(FundanalyzerLogClient.toInteractorLogObject(
@@ -530,6 +535,19 @@ public class DocumentInteractor implements DocumentUseCase {
                     Process.DOWNLOAD
             ));
         }
+    }
+
+    /**
+     * 解凍済みのフォルダが存在するか.
+     * 最終名のフォルダは、完全に展開できたことの印になる
+     *
+     * @param document ドキュメント
+     * @return 存在するとき true
+     */
+    private boolean isDecodedFolderPresent(final Document document) {
+        return fileOperator.findDecodedFile(document.submitDate()).stream()
+                .anyMatch(folderList -> folderList.stream()
+                        .anyMatch(document.documentId()::equals));
     }
 
     /**

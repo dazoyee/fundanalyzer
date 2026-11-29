@@ -6,6 +6,7 @@ import github.com.ioridazo.fundanalyzer.client.log.Category;
 import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.transaction.DocumentDao;
+import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.IndustryEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.DocumentStatus;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.FinancialStatementEnum;
@@ -182,10 +183,15 @@ public class DocumentSpecification {
      * @return ドキュメント情報リスト
      */
     public List<Document> removeTargetList(final DateInputData inputData) {
-        return documentDao.selectByTypeAndSubmitDate(targetTypeCodesToRemove, inputData.getDate()).stream()
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
+        return documentDao.selectByTypeAndSubmitDate(
+                        targetTypeCodesToRemove, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
-                .filter(this::isTarget)
+                .map(entity -> Document.of(entity,
+                        edinetDocumentSpecification.inquiryLimitedEdinetDocument(
+                                entity.documentId())))
+                .filter(document -> isTarget(document, industries))
                 .filter(Document::isTarget)
                 .toList();
     }
@@ -314,6 +320,17 @@ public class DocumentSpecification {
      */
     public void updateDownloadToDone(final Document document) {
         documentDao.update(DocumentEntity.ofUpdateDownloadToDone(document, nowLocalDateTime()));
+    }
+
+    /**
+     * ダウンロード処理を未処理に戻す.
+     *
+     * @param document ドキュメント情報
+     */
+    public void updateDownloadToNotYet(final Document document) {
+        documentDao.update(
+                DocumentEntity.ofUpdateDownloadToNotYet(
+                        document, nowLocalDateTime()));
     }
 
     /**
@@ -540,10 +557,16 @@ public class DocumentSpecification {
 
     @CachePut(CACHE_KEY_TARGET_DOCUMENTS)
     public List<Document> findTargetList(final DateInputData inputData) {
-        return documentDao.selectByTypeAndSubmitDate(targetTypeCodes, inputData.getDate()).stream()
+        // 業種情報は書類の走査の前に 1 回だけ取得し、ループでは取得済みの一覧を使う
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
+        return documentDao.selectByTypeAndSubmitDate(
+                        targetTypeCodes, inputData.getDate()).stream()
                 .filter(entity -> entity.getEdinetCode().isPresent())
-                .map(entity -> Document.of(entity, edinetDocumentSpecification.inquiryLimitedEdinetDocument(entity.documentId())))
-                .filter(this::isTarget)
+                .map(entity -> Document.of(entity,
+                        edinetDocumentSpecification.inquiryLimitedEdinetDocument(
+                                entity.documentId())))
+                .filter(document -> isTarget(document, industries))
                 .filter(Document::isTarget)
                 .toList();
     }
@@ -605,8 +628,12 @@ public class DocumentSpecification {
      * @param document ドキュメント情報
      * @return boolean
      */
-    private boolean isTarget(final Document document) {
-        return companySpecification.findCompanyByEdinetCode(document.edinetCode()).stream()
-                .anyMatch(company -> industrySpecification.isTarget(company.industryId()));
+    private boolean isTarget(
+            final Document document, final List<IndustryEntity> industries) {
+        return companySpecification
+                .findCompanyByEdinetCode(document.edinetCode(), industries)
+                .stream()
+                .anyMatch(company -> industrySpecification.isTarget(
+                        company.industryId(), industries));
     }
 }

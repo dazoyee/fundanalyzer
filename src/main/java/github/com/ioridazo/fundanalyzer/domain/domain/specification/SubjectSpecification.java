@@ -109,6 +109,7 @@ public class SubjectSpecification {
      * @param bsEnum 貸借対照表の科目
      * @return 貸借対照表の科目情報リスト
      */
+    @Cacheable(cacheNames = "bsSubjectByEnum", key = "#bsEnum")
     public List<Subject> findBsSubjectList(final BsSubject.BsEnum bsEnum) {
         return inquiryBsSubjectList().stream()
                 .filter(bsSubject -> Objects.equals(bsEnum.getOutlineSubjectId(), bsSubject.getOutlineSubjectId()))
@@ -124,6 +125,7 @@ public class SubjectSpecification {
      * @param plEnum 損益計算書の科目
      * @return 損益計算書の科目情報リスト
      */
+    @Cacheable(cacheNames = "plSubjectByEnum", key = "#plEnum")
     public List<Subject> findPlSubjectList(final PlSubject.PlEnum plEnum) {
         return inquiryPlSubjectList().stream()
                 .filter(plSubject -> Objects.equals(plEnum.getOutlineSubjectId(), plSubject.outlineSubjectId()))

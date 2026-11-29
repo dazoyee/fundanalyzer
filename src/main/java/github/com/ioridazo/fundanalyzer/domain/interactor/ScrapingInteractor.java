@@ -27,6 +27,7 @@ import github.com.ioridazo.fundanalyzer.exception.FundanalyzerBadDataException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerFileException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerNotExistException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRestClientException;
+import github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerRuntimeException;
 import github.com.ioridazo.fundanalyzer.exception.FundanalyzerScrapingException;
 import org.apache.logging.log4j.Level;
@@ -130,22 +131,79 @@ public class ScrapingInteractor implements ScrapingUseCase {
             } else {
                 documentSpecification.updateDownloadToError(document);
             }
-        } catch (IOException e) {
-            log.error(FundanalyzerLogClient.toInteractorLogObject(
-                    MessageFormat.format(
-                            "zipファイルの解凍処理に失敗しました。スタックトレースから原因を確認してください。" +
-                            "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
-                            document.submitDate(),
-                            document.documentId(),
-                            e.getMessage()
-                    ),
-                    document,
-                    Category.SCRAPING,
-                    Process.DECODE,
-                    System.currentTimeMillis() - startTime
-            ), e);
-            documentSpecification.updateDecodeToError(document);
+        } catch (FundanalyzerTransientFileException e) {
+            logTransientDecodeFailure(document, e);
+        } catch (IOException | RuntimeException e) {
+            handleDecodeFailure(document, e, startTime);
         }
+    }
+
+    /**
+     * ダウンロード済みの zip を再解凍する.
+     * zip が無ければ、ダウンロードを未処理に戻して取得からやり直す。
+     *
+     * @param document ドキュメント
+     */
+    @Override
+    public void decode(final Document document) {
+        final long startTime = System.currentTimeMillis();
+
+        final File zipBase = makeTargetPath(
+                pathEdinet, document.submitDate(), document.documentId());
+        if (!fileOperator.zipExists(zipBase)) {
+            documentSpecification.updateDownloadToNotYet(document);
+            download(document);
+            return;
+        }
+
+        try {
+            fileOperator.decodeZipFile(zipBase, makeTargetPath(
+                    pathDecode, document.submitDate(), document.documentId()));
+            documentSpecification.updateDecodeToDone(document);
+        } catch (FundanalyzerTransientFileException e) {
+            logTransientDecodeFailure(document, e);
+        } catch (IOException | RuntimeException e) {
+            handleDecodeFailure(document, e, startTime);
+        }
+    }
+
+    // 一時的な失敗は ERROR にせず、解凍が未完了のまま残して次回の処理で再解凍する
+    private void logTransientDecodeFailure(
+            final Document document, final IOException e) {
+        log.warn(FundanalyzerLogClient.toInteractorLogObject(
+                MessageFormat.format(
+                        "zipファイルの解凍後の移動に失敗しました。"
+                        + "再試行できる状態で残します。"
+                        + "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
+                        document.submitDate(),
+                        document.documentId(),
+                        e.getMessage()
+                ),
+                document,
+                Category.SCRAPING,
+                Process.DECODE
+        ));
+    }
+
+    private void handleDecodeFailure(
+            final Document document,
+            final Exception e,
+            final long startTime) {
+        log.error(FundanalyzerLogClient.toInteractorLogObject(
+                MessageFormat.format(
+                        "zipファイルの解凍処理に失敗しました。"
+                        + "スタックトレースから原因を確認してください。"
+                        + "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
+                        document.submitDate(),
+                        document.documentId(),
+                        e.getMessage()
+                ),
+                document,
+                Category.SCRAPING,
+                Process.DECODE,
+                System.currentTimeMillis() - startTime
+        ), e);
+        documentSpecification.updateDecodeToError(document);
     }
 
     /**

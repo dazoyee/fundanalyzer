@@ -5,6 +5,7 @@ import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.Results;
 import github.com.ioridazo.fundanalyzer.client.edinet.entity.response.ResultsFixture;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.master.CompanyDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.CompanyEntity;
+import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.IndustryEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.Consolidated;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.ListCategories;
 import github.com.ioridazo.fundanalyzer.domain.value.Company;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -134,6 +136,7 @@ class CompanySpecificationTest {
             final CompanyEntity entity = livedCompanyEntity("1234", "edinetCode", 10);
             when(companyDao.selectByEdinetCode("edinetCode")).thenReturn(Optional.of(entity));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final Optional<Company> actual = companySpecification.findCompanyByEdinetCode("edinetCode");
 
@@ -193,6 +196,7 @@ class CompanySpecificationTest {
             final CompanyEntity entity = livedCompanyEntity("1234", "edinetCode", 10);
             when(companyDao.selectByCode("1234")).thenReturn(Optional.of(entity));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final Optional<Company> actual = companySpecification.findCompanyByCode("1234");
 
@@ -252,6 +256,7 @@ class CompanySpecificationTest {
             );
             when(companyDao.selectByFavorite()).thenReturn(List.of(withCode, withoutCode));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final List<Company> actual = companySpecification.findFavoriteCompanies();
 
@@ -384,6 +389,7 @@ class CompanySpecificationTest {
             );
             when(companyDao.selectByStar()).thenReturn(List.of(withCode, withoutCode));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final List<Company> actual = companySpecification.findStarCompanies();
 
@@ -502,10 +508,11 @@ class CompanySpecificationTest {
             final CompanyEntity removed = removedCompanyEntity("2222", "E0002", 10);
             final CompanyEntity nonTarget = livedCompanyEntity("3333", "E0003", 99);
             when(companyDao.selectByCodeIsNotNull()).thenReturn(List.of(lived, removed, nonTarget));
-            when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
-            when(industrySpecification.convertFromIdToName(99)).thenReturn("対象外業種");
-            when(industrySpecification.isTarget(10)).thenReturn(true);
-            when(industrySpecification.isTarget(99)).thenReturn(false);
+            when(industrySpecification.inquiryIndustryList()).thenReturn(INDUSTRIES);
+            when(industrySpecification.convertFromIdToName(10, INDUSTRIES)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(99, INDUSTRIES)).thenReturn("対象外業種");
+            when(industrySpecification.isTarget(10, INDUSTRIES)).thenReturn(true);
+            when(industrySpecification.isTarget(99, INDUSTRIES)).thenReturn(false);
 
             final List<Company> actual = companySpecification.inquiryAllTargetCompanies();
 
@@ -535,8 +542,9 @@ class CompanySpecificationTest {
             final CompanyEntity lived = livedCompanyEntity("1111", "E0001", 10);
             final CompanyEntity removed = removedCompanyEntity("2222", "E0002", 10);
             when(companyDao.selectByCodeIsNotNull()).thenReturn(List.of(lived, removed));
-            when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
-            when(industrySpecification.isTarget(10)).thenReturn(true);
+            when(industrySpecification.inquiryIndustryList()).thenReturn(INDUSTRIES);
+            when(industrySpecification.convertFromIdToName(10, INDUSTRIES)).thenReturn("情報・通信業");
+            when(industrySpecification.isTarget(10, INDUSTRIES)).thenReturn(true);
 
             final List<Company> actual = companySpecification.findAllTargetCompanies();
 
@@ -544,6 +552,8 @@ class CompanySpecificationTest {
             assertEquals("1111", actual.get(0).code());
         }
     }
+
+    private static final List<IndustryEntity> INDUSTRIES = List.of();
 
     private CompanyEntity livedCompanyEntity(final String code, final String edinetCode, final Integer industryId) {
         return new CompanyEntity(

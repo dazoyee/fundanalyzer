@@ -5,6 +5,7 @@ import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
 import github.com.ioridazo.fundanalyzer.config.AnalysisCoefficient;
 import github.com.ioridazo.fundanalyzer.domain.domain.specification.IndustrySpecification;
+import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.IndustryEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.AnalysisResultEntity;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.transaction.FinancialStatementEnum;
 import github.com.ioridazo.fundanalyzer.domain.domain.specification.AnalysisResultSpecification;
@@ -299,8 +300,8 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
                 Process.ANALYSIS
         ));
 
-        // 業種係数キャッシュを最新化してから係数を解決する
-        industrySpecification.findIndustryList();
+        // 業種係数キャッシュを最新化し、取得した一覧で全件の係数を解決する
+        final List<IndustryEntity> industries = industrySpecification.findIndustryList();
 
         final List<AnalysisResultEntity> targetList = analysisResultSpecification.findAll();
         int updatedCount = 0;
@@ -311,15 +312,15 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
             try {
                 final Document document = documentSpecification.findDocument(entity.documentId());
                 final FinanceValue financeValue = financialStatementSpecification.getFinanceValue(document);
-                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode())
+                final Integer industryId = companySpecification.findCompanyByEdinetCode(document.edinetCode(), industries)
                         .map(Company::industryId)
                         .orElse(null);
-                final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId);
+                final AnalysisCoefficient coefficient = industrySpecification.resolveCoefficient(industryId, industries);
                 final AnalysisResult recalculated = new AnalysisResult(
                         financeValue,
                         document,
                         coefficient,
-                        resolveCorporateValueModel(industryId)
+                        resolveCorporateValueModel(industryId, industries)
                 );
 
                 if (hasChanged(entity, recalculated)) {
@@ -383,6 +384,13 @@ public class AnalyzeInteractor implements AnalyzeUseCase {
         ));
 
         return result;
+    }
+
+    private AnalysisResult.CorporateValueModel resolveCorporateValueModel(
+            final Integer industryId, final List<IndustryEntity> industries) {
+        return industrySpecification.isNetAssetModel(industryId, industries)
+                ? AnalysisResult.CorporateValueModel.NET_ASSET
+                : AnalysisResult.CorporateValueModel.STANDARD;
     }
 
     private AnalysisResult.CorporateValueModel resolveCorporateValueModel(final Integer industryId) {

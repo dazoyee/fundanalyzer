@@ -7,6 +7,7 @@ import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.master.CompanyDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.CompanyEntity;
+import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.IndustryEntity;
 import github.com.ioridazo.fundanalyzer.domain.value.Company;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -51,9 +52,24 @@ public class CompanySpecification {
      * @return 企業情報
      */
     public Optional<Company> findCompanyByEdinetCode(final String edinetCode) {
+        return findCompanyByEdinetCode(
+                edinetCode, industrySpecification.inquiryIndustryList());
+    }
+
+    /**
+     * 企業情報を取得する(取得済みの業種情報を使う).
+     *
+     * @param edinetCode EDINETコード
+     * @param industries 業種情報
+     * @return 企業情報
+     */
+    public Optional<Company> findCompanyByEdinetCode(
+            final String edinetCode, final List<IndustryEntity> industries) {
         return companyDao.selectByEdinetCode(edinetCode)
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())));
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)));
     }
 
     /**
@@ -84,9 +100,13 @@ public class CompanySpecification {
      * @return 企業情報リスト
      */
     public List<Company> findFavoriteCompanies() {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         return companyDao.selectByFavorite().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)))
                 .toList();
     }
 
@@ -96,9 +116,13 @@ public class CompanySpecification {
      * @return 企業情報リスト
      */
     public List<Company> findStarCompanies() {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         return companyDao.selectByStar().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)))
                 .toList();
     }
 
@@ -132,16 +156,20 @@ public class CompanySpecification {
      * @param resultBeanList CSVリスト
      */
     public void upsert(final List<EdinetCsvResultBean> resultBeanList) {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         resultBeanList.parallelStream().forEach(resultBean -> {
                     if (isPresent(resultBean.getEdinetCode())) {
                         companyDao.update(CompanyEntity.ofUpdate(
-                                industrySpecification.convertFromNameToId(resultBean.getIndustry()),
+                                industrySpecification.convertFromNameToId(
+                                        resultBean.getIndustry(), industries),
                                 resultBean,
                                 nowLocalDateTime()
                         ));
                     } else {
                         companyDao.insert(CompanyEntity.ofInsert(
-                                industrySpecification.convertFromNameToId(resultBean.getIndustry()),
+                                industrySpecification.convertFromNameToId(
+                                        resultBean.getIndustry(), industries),
                                 resultBean,
                                 nowLocalDateTime()
                         ));
@@ -203,11 +231,13 @@ public class CompanySpecification {
      *
      * @return 4桁コード→業種ID
      */
+    @Cacheable("industryIdByCode4")
     public Map<String, Integer> industryIdByCode4() {
         return inquiryAllTargetCompanies().stream()
                 .collect(Collectors.toMap(Company::getCode4, Company::industryId, (existing, ignored) -> existing));
     }
 
+    @Cacheable("targetCode4Set")
     public Set<String> targetCode4Set() {
         return inquiryAllTargetCompanies().stream()
                 .map(Company::getCode4)
@@ -216,10 +246,17 @@ public class CompanySpecification {
 
     @CachePut(CACHE_KEY_ALL_TARGET_COMPANIES)
     public List<Company> findAllTargetCompanies() {
+        // 業種情報は全社の走査の前に 1 回だけ取得し、ループでは取得済みの一覧を使う
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         return companyDao.selectByCodeIsNotNull().stream()
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(
+                        entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)))
                 .filter(Company::lived)
-                .filter(company -> industrySpecification.isTarget(company.industryId()))
+                .filter(company -> industrySpecification.isTarget(
+                        company.industryId(), industries))
                 .toList();
     }
 
