@@ -10,10 +10,6 @@
 /* ダークモードは html 要素の .dark クラスで切り替える（OS 設定には追従しない） */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --breakpoint-xs: 375px;
-}
-
 /*
  * Tailwind 3 から見た目を変えないための互換スタイル。
  * 既定値が変わった項目（枠線色・ボタンのカーソル・プレースホルダ色）を 3 系の値へ戻す。
@@ -30,11 +26,6 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--color-gray-400);
   }
 }
 
