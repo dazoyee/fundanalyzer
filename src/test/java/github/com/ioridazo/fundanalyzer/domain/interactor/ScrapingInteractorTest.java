@@ -128,6 +128,129 @@ class ScrapingInteractorTest {
     }
 
     @Nested
+    class decode {
+
+        Document document = defaultDocument(DocumentTypeCode.DTC_120);
+
+        @DisplayName("decode : 取得済みの zip があれば、ダウンロードせずに再解凍する")
+        @Test
+        void zipExists() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(edinetClient, times(0)).acquisition(any(), any());
+            verify(documentSpecification, times(0)).updateDownloadToNotYet(document);
+            verify(fileOperator, times(1)).decodeZipFile(any(), any());
+            verify(documentSpecification, times(1)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 再解凍に失敗したときは解凍を ERROR にする")
+        @Test
+        void zipExists_iOException() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new IOException()).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
+        @DisplayName("decode : zip が無ければ、ダウンロードを未処理に戻して取得からやり直す")
+        @Test
+        void zipAbsent() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(false);
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToNotYet(document);
+            verify(edinetClient, times(1)).acquisition(any(), any());
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(fileOperator, times(1)).decodeZipFile(any(), any());
+            verify(documentSpecification, times(1)).updateDecodeToDone(document);
+        }
+    }
+
+    @Nested
+    class decodeFailures {
+
+        Document document = defaultDocument(DocumentTypeCode.DTC_120);
+
+        @DisplayName("download : 解凍の一時的な失敗（移動の失敗）は ERROR にせず、再解凍できる状態に残す")
+        @Test
+        void download_transient() throws IOException {
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException("x", null))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(documentSpecification, times(0)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("download : 解凍で RuntimeException が起きても、その書類だけ ERROR にして続行する")
+        @Test
+        void download_runtimeException() throws IOException {
+            doThrow(new IllegalArgumentException("bad entry")).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
+        @DisplayName("download : 展開の上限超過は decoded=ERROR にし、downloaded は DONE のまま残す")
+        @Test
+        void download_zipLimit() throws IOException {
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException("limit"))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 展開の上限超過は decoded=ERROR にする")
+        @Test
+        void decode_zipLimit() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException("limit"))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
+        @DisplayName("decode : 解凍の一時的な失敗は ERROR にしない")
+        @Test
+        void decode_transient() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerTransientFileException("x", null))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(0)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 解凍で RuntimeException が起きても、その書類だけ ERROR にして続行する")
+        @Test
+        void decode_runtimeException() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new IllegalArgumentException("bad entry")).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+    }
+
+    @Nested
     class bs {
 
         Document document = defaultDocument(DocumentTypeCode.DTC_120);

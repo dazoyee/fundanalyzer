@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  T20261130 レビュー提示層（HTML）。一次情報源は docs/notes/T20261130-zip-extraction-limits.md。
+  Gate 判定の結論・承認者・コメントは Markdown 側に記載する。外部依存なしの単一自己完結ファイル。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T20261130 — zip 展開の上限 ｜ タスク記録</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --accent: #1f6feb;
+    --todo-bg: #eaeef2; --todo-fg: #57606a; --req-bg: #fff4d6; --req-fg: #8a6d00;
+    --ok-bg: #dcfce7; --ok-fg: #15803d; --ng-bg: #fee2e2; --ng-fg: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.65; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .note { font-size: 12px; color: var(--muted); background: #eef2f6; border: 1px dashed var(--line);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 20px; }
+  header.task h1 { font-size: 22px; margin: 0 0 6px; }
+  header.task .summary { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 16px; margin: 0 0 12px; }
+  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .gate-grid { grid-template-columns: 1fr; } }
+  .gate { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fcfcfd; }
+  .gate h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
+  [data-status="passed"] .badge { background: var(--ok-bg); color: var(--ok-fg); }
+  [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
+  .gate .ask { font-size: 13px; margin: 0 0 8px; }
+  .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  ul.impact { margin: 0; padding-left: 18px; font-size: 13px; }
+  .hit { color: var(--ng-fg); font-weight: 600; }
+  .miss { color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+  details > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); list-style: none; padding: 6px 0; }
+  details > summary::before { content: "▸ "; }
+  details[open] > summary::before { content: "▾ "; }
+  details .body { padding: 6px 2px 10px; font-size: 14px; }
+  .tbl-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f8; font-weight: 600; white-space: nowrap; }
+  code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fcfcfd; }
+  .stage h4 { margin: 0 0 6px; font-size: 14px; }
+  .stage p { margin: 4px 0; font-size: 13px; }
+  .stage .stop { color: var(--ng-fg); }
+  .stage .ok { color: var(--ok-fg); }
+  .muted-block { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="note">
+    この HTML は<b>人間の閲覧窓口（提示層）</b>です。一次情報源は Markdown
+    （<code>docs/notes/T20261130-zip-extraction-limits.md</code>）。Gate 判定の結論・承認者・コメントは必ず Markdown 側に記載してください。
+  </p>
+
+  <header class="task">
+    <h1>T20261130 — zip 展開の上限（展開後の総サイズとエントリ数）</h1>
+    <p class="summary">zip の展開に上限が無い問題を、展開しながら総サイズとエントリ数を数えて超過時に中止する形で解消する。再試行の上限はコードを足さず、有限である根拠を文書化する。</p>
+  </header>
+
+  <section class="card">
+    <h2>Gate 進捗</h2>
+    <div class="gate-grid">
+      <div class="gate" data-status="passed">
+        <h3>Gate 1: 設計の承認 <span class="badge">合格</span></h3>
+        <p class="ask">判定は総サイズとエントリ数。既定は 500MB・10,000 件。超過は新しい例外で中止する。</p>
+        <p class="meta">承認者: iori-oiso ／ 回答日: 2026-11-30</p>
+      </div>
+      <div class="gate" data-status="requested">
+        <h3>Gate 2: 最終確認 <span class="badge">合格</span></h3>
+        <p class="ask">実装と検証の結果を見て、develop へのマージに進めてよいか。</p>
+        <p class="meta">承認者: iori-oiso ／ 回答日: 2026-11-30</p>
+        <p class="meta"><b>結論: 合格</b></p>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>影響範囲タイプ</h2>
+    <ul class="impact">
+      <li><span class="hit">参照層: 該当</span> — <code>FileOperator</code> のフィールドと展開ループ、新しい例外型。シグネチャは変えない</li>
+      <li><span class="miss">状態層: 該当なし</span> — 上限超過は既存の <code>IOException</code> の経路で <code>ERROR</code> になる</li>
+      <li><span class="miss">データ層: 該当なし</span> — スキーマ・既存データは変えない</li>
+      <li>インフラ影響: 設定キーの追加のみ（共通の <code>application.yml</code>）</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>変更の要点</h2>
+    <ul>
+      <li>展開しながら数える。総サイズ（実際に読んだ量）とエントリ数（ディレクトリも数える）。圧縮率と 1 エントリごとの上限は入れない。</li>
+      <li>設定キー <code>app.config.scraping.decode-limit.max-total-bytes</code>（既定 524,288,000）と <code>max-entries</code>（既定 10,000）。</li>
+      <li>超過で <code>FundanalyzerZipLimitException</code>（<code>IOException</code> の子）。一時物は残らず、既存の展開先は変わらない。</li>
+      <li>書類は <code>decoded=ERROR</code> で再試行されない。企業一覧は従来どおりのエラーと記録。</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>上限値の根拠（本番の実測。2026 年 9〜10 月）</h2>
+    <div class="tbl-scroll"><table>
+      <tr><th>項目</th><th>実測</th><th>既定</th></tr>
+      <tr><td>展開後の総サイズ</td><td>最大 36MB・99% が 12.4MB 以下・中央値 2MB</td><td>500MB（最大の約 14 倍）</td></tr>
+      <tr><td>エントリ数</td><td>最大 135・99% が 62 以下</td><td>10,000（最大の約 74 倍）</td></tr>
+      <tr><td>zip（2026 年 7,939 件）</td><td>最大 5.7MB・99% が 2.5MB 以下</td><td>-</td></tr>
+      <tr><td>企業一覧</td><td>zip 約 0.6MB・CSV 2.3MB</td><td>-</td></tr>
+    </table></div>
+    <p class="muted-block">過去の年の書類は未調査。</p>
+  </section>
+  <section class="card">
+    <h2>再試行が有限である根拠（コードは追加しない）</h2>
+    <ul>
+      <li>定時処理は毎日 1 回（<code>AnalysisScheduler.java:64-75</code>）、過去 30 日分の提出日（<code>application.yml:282</code>、<code>application-prod.yml:174</code>）を対象にする（<code>AnalysisService.java:68-74</code>）。同じ書類の再訪は最大 31 回。</li>
+      <li>取得 1 回の中でも <code>retryEdinet</code>（<code>EdinetClient.java:237-242</code>、<code>AppConfig.java:118-125</code>、本番 <code>max-attempts: 6</code>・<code>back-off: 30s</code>、<code>application-prod.yml:111-112</code>）が掛かるため、失敗し続ける書類へのリクエストは最大 31 × 6 = 186 回。</li>
+      <li>恒久的な失敗（404・壊れた zip・上限超過）は 1 回で <code>ERROR</code>（<code>ScrapingInteractor.java:131-137</code>）。</li>
+      <li>手動実行（<code>AnalysisController.java:61-71</code>）は再訪回数の上限が無い。無限になりうるのは、古い日付範囲を手動で繰り返し指定した場合と <code>past-days</code> を大きくした場合だけ。</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>制約と未確認の点</h2>
+    <ul>
+      <li>総サイズの上限は zip 1 つあたり。同時実行の上限 50（<code>application.yml:23</code>）を掛けた最悪約 25GB まで一時的に使いうる。本番の空きは約 730GB。実際の並列度は未確認。</li>
+      <li>未確認: 過去の年の書類サイズ、<code>retryEdinet</code> がどの例外を再試行の対象にするか、運用側 <code>release/config/application-prod.yml</code> の実体。</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>検証</h2>
+    <ul>
+      <li><code>./mvnw -B clean test -DexcludedGroups=playwright</code>: 1164 件、失敗 0（直前の develop は 1149）。</li>
+      <li><code>./mvnw -B checkstyle:check</code>: 4141 件（着手前と同じ）。</li>
+      <li>追加テストのうち、修正前に失敗したのは 6 件（上限系）。</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>更新履歴</h2>
+    <div class="tbl-scroll"><table>
+      <tr><th>日付</th><th>概要</th></tr>
+      <tr><td>2026-11-30</td><td>初版。Gate 1 合格を記録。実装・テスト・根拠を記載し、Gate 2 を依頼</td></tr>
+    </table></div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!--
+  T20261129 レビュー提示層（HTML）。一次情報源は docs/notes/T20261129-post-modernize-followups.md。
+  Markdown から再生成する使い捨て。git 管理対象外。Gate 判定の結論・承認者・コメントは Markdown 側に記載する。
+  外部依存なしの単一自己完結ファイル。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T20261129 — スタック更新後のフォローアップ ｜ タスク記録</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --accent: #1f6feb;
+    --todo-bg: #eaeef2; --todo-fg: #57606a; --req-bg: #fff4d6; --req-fg: #8a6d00;
+    --ok-bg: #dcfce7; --ok-fg: #15803d; --ng-bg: #fee2e2; --ng-fg: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.65; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .note { font-size: 12px; color: var(--muted); background: #eef2f6; border: 1px dashed var(--line);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 20px; }
+  header.task h1 { font-size: 22px; margin: 0 0 6px; }
+  header.task .summary { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 16px; margin: 0 0 12px; }
+  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .gate-grid { grid-template-columns: 1fr; } }
+  .gate { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fcfcfd; }
+  .gate h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
+  [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
+  [data-status="ok"] .badge { background: var(--ok-bg); color: var(--ok-fg); }
+  .gate .ask { font-size: 13px; margin: 0 0 8px; }
+  .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  ul.impact { margin: 0; padding-left: 18px; font-size: 13px; }
+  .hit { color: var(--ng-fg); font-weight: 600; }
+  .miss { color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+  details > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); list-style: none; padding: 6px 0; }
+  details > summary::before { content: "▸ "; }
+  details[open] > summary::before { content: "▾ "; }
+  details .body { padding: 6px 2px 10px; font-size: 14px; }
+  .tbl-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f8; font-weight: 600; white-space: nowrap; }
+  code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fcfcfd; }
+  .stage h4 { margin: 0 0 6px; font-size: 14px; }
+  .stage p { margin: 4px 0; font-size: 13px; }
+  .stage .stop { color: var(--ng-fg); }
+  .stage .ok { color: var(--ok-fg); }
+  .muted-block { color: var(--muted); font-size: 12px; }
+  .rec { color: var(--ok-fg); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="note">
+    この HTML は<b>人間の閲覧窓口（提示層）</b>です。一次情報源は Markdown
+    （<code>docs/notes/T20261129-post-modernize-followups.md</code>）。Gate 判定の結論・承認者・コメントは必ず Markdown 側に記載してください。
+    本ファイルは Markdown から再生成可能な使い捨てです。
+  </p>
+
+  <header class="task">
+    <h1>T20261129 — スタック更新後のフォローアップ</h1>
+    <p class="summary">文書整合・CI・seed・書類取得・zip 展開・画面応答・Dependabot の 7 項目を 1 ブランチ・項目ごとのコミットで直し、Gate 2 合格後に v2.6.1 として本番へ出す（リリース直前に承認を得る）。</p>
+  </header>
+
+  <section class="card">
+    <h2>Gate 判定</h2>
+    <div class="gate-grid">
+      <div class="gate" data-status="ok">
+        <h3>Gate 1: 設計の承認 <span class="badge">合格</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 7 項目の修正設計・テスト設計・完了条件・スコープ外を承認してよいか。あわせて、下記 D1〜D9 を推奨つきの選択肢から選ぶ。</p>
+        <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
+        <p class="meta"><b>結論: 合格</b></p>
+      </div>
+      <div class="gate" data-status="todo">
+        <h3>Gate 2: 最終確認 <span class="badge">合格</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 実装と検証が終わった後に記入する。</p>
+        <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
+        <p class="meta"><b>結論: 合格</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>判断してほしい事項（推奨つき）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>#</th><th>論点</th><th>選択肢</th><th>推奨</th></tr>
+        <tr><td>D1</td><td>項目 3b: dev の seed が日付の経過で画面から消える（本番には適用されない）</td>
+          <td>A: <code>CURRENT_DATE</code> 基準で日付をずらす新しい dataset マイグレーション（画面の日付が日々変わり、基準画像の運用を作り直す必要）／B: dev の表示期間設定を広げる（yml の <code>edinet-list.size</code>・<code>ranking-exclude-days</code>、新しい dataset で <code>corporate_size</code> を UPDATE。チャートの 30〜365 日の直書き窓は直らない）／C: 何もしない</td>
+          <td class="rec">B</td></tr>
+        <tr><td>D2</td><td>項目 4: 解凍に失敗・中断した書類の再試行経路</td>
+          <td>A: <code>downloaded=DONE</code> かつ <code>decoded=NOT_YET</code> のみ自動で再解凍（zip が無ければ再取得）。<code>ERROR</code> は自動対象外／B: <code>ERROR</code> も上限つきで再試行（上限の保持先が要る）／C: 入れない</td>
+          <td class="rec">A</td></tr>
+        <tr><td>D3</td><td>項目 6: 画面応答時間の合否基準</td>
+          <td>A: テストで業種テーブルの SELECT が社数に依存しない（1 回以下）ことのみ／B: A ＋ 本番のキャッシュ空時の応答が報告値の半分以下（10 秒以内）、5 秒以内は目標／C: A ＋ <code>/v3/corporate</code> の p95 が 5 秒以内</td>
+          <td class="rec">B</td></tr>
+        <tr><td>D4</td><td>項目 7: target-branch 指定でもセキュリティ更新は main 向けになる</td>
+          <td>A: 許容し、main 向け PR を develop へ取り込む運用（cherry-pick またはバックマージ）／B: target-branch を付けず全て main 向け／C: 版更新は使わず、セキュリティ更新のみ</td>
+          <td class="rec">A</td></tr>
+        <tr><td>D5</td><td>項目 7: Dependabot の PR で CI が動かない（<code>workflow_dispatch</code> のみ）</td>
+          <td>A: <code>pull_request</code> トリガーを足して <code>ci</code> ジョブのみ動かす／B: 足さず、マージ前に手動の「CI のみ」実行で確かめる運用を CONTRIBUTING に書く／C: 別タスク</td>
+          <td class="rec">B（A は別タスク）</td></tr>
+        <tr><td>D6</td><td>項目 7: 既存の <code>dependabot/*</code> ブランチ 7 本（maven 1、npm 6）</td>
+          <td>A: 設定の有効化後にクローズし、develop 向けで作り直させる／B: 1 本ずつ確認して取り込む／C: 放置</td>
+          <td class="rec">A</td></tr>
+        <tr><td>D7</td><td>項目 7: 設定の有効化時期（設定ファイルは既定ブランチに必要と推測。公式の該当箇所は未確認）</td>
+          <td>A: v2.6.1 のリリースで main に届いてから有効になることを受け入れる／B: <code>dependabot.yml</code> だけ先に main へ入れる（Git Flow の例外）</td>
+          <td class="rec">A</td></tr>
+        <tr><td>D8</td><td>項目 7: Spring Boot の minor 以上の更新</td>
+          <td>A: <code>ignore</code> で minor・major を抑止し patch のみ受ける／B: 抑止しない</td>
+          <td class="rec">A</td></tr>
+        <tr><td>D9</td><td>項目 6: 業種一覧の使い回し方</td>
+          <td>A: <code>findAllTargetCompanies</code> の先頭で 1 回取得して使い回す（最小変更）／B: キャッシュ付きメソッドを別 Bean に分けプロキシ経由にする</td>
+          <td class="rec">A を主、B は必要な箇所のみ</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>重要な変更ポイントと確認してほしい観点（Gate 1）</h2>
+    <p><b>重要な変更ポイント</b></p>
+    <ol>
+      <li>画面応答（項目 6）: <code>@Cacheable</code> が同一クラス内の呼び出しで効かず、全社ループの中で <code>industry</code> を繰り返し SELECT していることが最有力の原因（コードで確認。秒数・クエリ数は未計測）。業種一覧を 1 回取得して使い回し、返す値は変えない。</li>
+      <li>書類取得（項目 4）: zip を一時ファイルへ書いて完了後にアトミックに移し、欠けた zip を「取得済み」としない。解凍も一時ディレクトリへ展開してから移す。</li>
+      <li>Zip Slip（項目 5）: 展開先の外へ出るエントリを拒否する。入力元は EDINET（HTTPS）のみで緊急ではないが、同じ <code>FileOperator</code> の修正として直す。</li>
+      <li>文書・CI・テスト（項目 1〜3a）: CONTRIBUTING を 5 ステップ・Gate 1 / 2 へ、release ジョブの checkout を v7 へ、効いていない <code>corporate.size</code> の上書きを <code>view_filter_setting</code> の更新へ。</li>
+      <li>Dependabot（項目 7）: <code>.github/dependabot.yml</code> を追加（maven、npm の <code>/src/main/frontend</code>、github-actions、target-branch は develop）。D4〜D8 は承認者の決定事項。</li>
+    </ol>
+    <p><b>確認してほしい観点</b></p>
+    <ol>
+      <li>確認した事実と、推測・未計測を区別して書いてある（Markdown 3.8 に 16 件）。</li>
+      <li>項目 2・4・5・6 の一部は本番でしか確かめられない（release ジョブ、実際の接続断、本番データ量での応答時間）。ローカルとリリース時の確認の線引きが妥当か。</li>
+      <li>スコープ外の線引き。</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>影響範囲 早見</h2>
+    <ul class="impact">
+      <li>参照層: <span class="hit">該当</span>（業種・科目を引く Specification の呼び出し構造、<code>FileOperator</code> / <code>EdinetClient</code> の書き込み手順、テストの設定上書き）</li>
+      <li>状態層: <span class="hit">該当</span>（書類の <code>downloaded</code> / <code>decoded</code> の遷移に再試行経路を足すかを D2 で判断）</li>
+      <li>データ層: <span class="miss">該当なし</span>（スキーマ・本番データの変更なし。D1 で案 B・A を選ぶと dev 専用の dataset マイグレーションが加わり、本番の Flyway は dataset を読まない）</li>
+      <li>インフラ影響: <span class="hit">A・B・D・E・G・H・I・J が該当</span>（C・F は該当なし。詳細は Markdown 3.3）</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>項目ごとの設計の要点</h2>
+    <div class="stage">
+      <h4>項目 1: CONTRIBUTING.md の体系の是正</h4>
+      <p>6 ステップ・Gate 3 の記述を、workflow.md の 5 ステップ（3 設計 = Gate 1、5 実装作業後の検証 = Gate 2）に合わせる。「Gate 3」→「Gate 2」への最小修正は 6 ステップと Gate の割り当ての矛盾が残るため採らない。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 2: release ジョブの checkout</h4>
+      <p><code>actions/checkout@v4</code> → <code>@v7</code>（<code>ci</code> ジョブと同じ版）。据え置きの理由だった runner の版は 2.338.2 と確認されている。v7 の入力仕様は着手時に公式で確認する（未確認）。</p>
+      <p class="stop"><b>ローカルで確かめられない:</b> 「CI のみ」実行は <code>release</code> ジョブを通らないため、実際のリリースでしか確認できない。緩和策は actionlint と、失敗時の戻し手順。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 3: seed の固定日付</h4>
+      <p>3a: Playwright 3 テストで <code>view_filter_setting.corporate_size</code> を更新して日付依存を外し、読む箇所の無い <code>app.config.view.corporate.size</code>（テストの指定と yml 2 か所）を削除する。更新が効くことは、値を小さくすると index が空になる負のテストで確かめる。3b は D1。dev の H2 は起動のたびに全マイグレーションを適用し、本番は dataset を読まない。</p>
+      <p>外れる日（確認した事実）: 四半期系 2026-12-10、メイン系 2027-01-19〜2027-02-04、edinet-list 2027-03-20 以降。<code>/v3/analysis</code> のランキングは dev では空。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 5: Zip Slip</h4>
+      <p>エントリの書き出し先を <code>Path</code> で正規化し、展開先の配下に収まらない名前（<code>../</code>、絶対パス、ドライブ文字）は例外にして展開を中止する。例外は既存の解凍失敗の経路（<code>decoded=ERROR</code>）に乗せる。新しい依存は加えない。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 4: 書類ダウンロードの途中失敗</h4>
+      <p>zip は <code>docId.zip.part</code> に書き、全量成功後に <code>ATOMIC_MOVE</code> で最終名へ。失敗時は削除。解凍は <code>docId.tmp</code> に展開してから <code>docId</code> へ。起動時に <code>*.part</code>・<code>*.tmp</code> を掃除する。これで「最終名の zip が存在する＝完全」となり、既存の <code>FileAlreadyExistsException</code> を成功扱いにする分岐が成り立つ。ファイルの最終パスは変えない。</p>
+      <p>失敗パターン P1〜P4 はコードの机上追跡で、再現はしていない。過去に固定された書類の件数は DB 未参照で未確認。再試行経路は D2。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 6: 画面の応答時間</h4>
+      <p>最有力の原因（コードで確認）: <code>IndustrySpecification</code> と <code>CompanySpecification</code> の同一クラス内呼び出しで <code>@Cacheable</code> が効かず、<code>findAllTargetCompanies</code> が 1 社あたり最大 8 回 <code>industry</code> を SELECT する。<code>/v3/corporate</code> は全社ループが 2 回、<code>/v3/analysis</code> はキャッシュ空のとき 2 回走る。</p>
+      <p><b>未計測:</b> 企業数約 3,900・約 62,000 クエリ・12〜25 秒は机上の見積もり。次点の原因（z スコアの全社再計算、科目テーブルの N+1、株価の全件 GROUP BY、重複取得、TTL 5 分）は修正後の計測で残存を確かめる。</p>
+      <p>修正の前後の比較: テストでは <code>IndustryDao.selectAll</code> の呼び出し回数を N=1・1,000 で比べる（修正前に失敗することを先に確認）。本番では Actuator の <code>http.server.requests</code>・<code>cache.gets</code>・<code>hikaricp.connections.acquire</code> を読み取りで比較する。</p>
+    </div>
+    <div class="stage">
+      <h4>項目 7: Dependabot</h4>
+      <p><code>.github/dependabot.yml</code>: maven（<code>/</code>）、npm（<code>/src/main/frontend</code>）、github-actions（<code>/</code>）。target-branch は develop、週次（Actions は月次）、minor・patch をグループ化、コミット prefix は <code>build(deps)</code> / <code>ci(deps)</code>。Playwright は CI から除外されているため、フロントエンド更新の見た目の崩れは CI で検知できない旨を CONTRIBUTING に書く。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>テスト設計の概要（全ケースは Markdown 3.6）</h2>
+    <ul>
+      <li>T-DOC: CONTRIBUTING の Gate 表記とステップ数が正本と一致する。</li>
+      <li>T-CI: actionlint、<code>ci</code> と <code>release</code> の checkout の版が同じ。リリース時に <code>release</code> ジョブの push が通る。</li>
+      <li>T-SEED: Playwright 3 テストが基準画像（0.1% 以内）のまま通る。<code>corporate_size</code> を小さくすると index が空になる負のテスト。本番の Flyway に dataset が含まれない。</li>
+      <li>T-ZIP: 通常の zip は展開される。<code>../</code>・絶対パスは拒否され、展開先の外にも最終名のディレクトリにも残らない。</li>
+      <li>T-DL: 途中失敗で最終名の zip も <code>.part</code> も残らない。MockWebServer の本文途中切断で「取得済み」にならない。壊れた zip の解凍で最終名ディレクトリが残らない。起動時の掃除が最終名を消さない。D2-A の再解凍。</li>
+      <li>T-PERF: N に依らず業種の SELECT が 1 回以下。<code>industryIdByCode4</code>・<code>targetCode4Set</code>・z スコアで再計算が走らない。計算結果と画面（基準画像 20 枚）が不変。</li>
+      <li>T-DEP: スキーマ適合、3 エコシステムの指定。有効化後の PR の向き先・グルーピングはリリース後に確認。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>完了条件とスコープ外</h2>
+    <p><b>完了条件（要約）</b></p>
+    <ul>
+      <li>機能: 7 項目の修正が反映され、D1〜D9 の決定内容が反映されている。返す値は変わらない。</li>
+      <li>テスト: 共通条件（全件成功、ビルド、静的解析、Playwright 基準画像）を満たす。T-PERF の「修正前に失敗する」確認が証跡に残る。本番でしか確かめられない項目は、確認した結果と未確認の点を区別して記録する。</li>
+      <li>文書: CONTRIBUTING・CLAUDE.md を更新する。ADR は起票しない（不具合修正と運用整備で、選択の記録は本記録の D4〜D8）。</li>
+    </ul>
+    <p><b>スコープ外</b></p>
+    <ul>
+      <li>項目 6 の次点の原因の修正、キャッシュ TTL の延長・ウォームアップ、SQL の 1 本化。</li>
+      <li>D1 の案 A（日付を動的にずらす仕組み）と基準画像の運用変更。</li>
+      <li><code>pipeline.yml</code> への <code>pull_request</code> トリガーの追加（D5 の推奨では別タスク）。</li>
+      <li>過去に固定された書類の本番 DB の一括修復。</li>
+      <li>Spring Boot 4.2 以降への更新、Dependabot の PR 内容の取り込み。</li>
+      <li>既存の <code>dependabot/*</code> ブランチの実際のクローズ・再作成（文書化まで）。</li>
+      <li>画面の新規機能・仕様変更、業務ロジックの変更。</li>
+      <li>本番リリースと本番での動作確認（Gate 2 合格後に別途承認を得て実施）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>推測・未計測・確認できなかった点（主なもの。全 16 件は Markdown 3.8）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>事項</th><th>区分</th><th>確かめる時点</th></tr>
+        <tr><td>企業数 N、1 クエリあたりの時間、秒数の内訳、次点の原因の寄与</td><td>未計測・推測</td><td>修正前の記録、修正後の比較（本番の読み取り）</td></tr>
+        <tr><td>過去に固定された書類の件数、状態を戻す処理が他に無いか</td><td>確認できなかった</td><td>リリース承認時（本番 DB の読み取り）、着手時の grep</td></tr>
+        <tr><td>失敗パターン P1〜P4 の再現、<code>ATOMIC_MOVE</code> が本番の Windows で使えるか</td><td>未実施・確認できなかった</td><td>実装時（MockWebServer）、リリース後</td></tr>
+        <tr><td><code>checkout@v7</code> の入力仕様、<code>release</code> ジョブが v7 で動くこと</td><td>確認できなかった・ローカルでは確認不可</td><td>着手時（公式）、リリース時</td></tr>
+        <tr><td>日付を進めた状態での基準画像の失敗、前後ナビ・<code>edinet-list-detail</code>・<code>BacktestInteractor</code> の日付依存</td><td>推測・確認できなかった</td><td>項目 3 の着手時</td></tr>
+        <tr><td>Dependabot の設定ファイルの配置要件、既存ブランチの向き先、<code>cooldown</code>・<code>groups</code>・<code>labels</code> の挙動</td><td>確認できなかった</td><td>有効化後</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>レビュー詳細</h2>
+    <details>
+      <summary>重点観点とレビュアー記入欄</summary>
+      <div class="body">
+        <p><b>重点観点:</b> 影響範囲分析の網羅（3.3）／三本柱の確認（3.4・3.5）／スコープ確定（3.6）／依存追加判断（新規の外部ライブラリは追加しない。ADR は起票しない）／完了条件（3.6）／推測・未計測の明示（3.8）。</p>
+        <div class="tbl-scroll">
+          <table>
+            <tr><th>項目</th><th>内容</th></tr>
+            <tr><td>承認者</td><td>iori-oiso</td></tr>
+            <tr><td>レビュー依頼日</td><td>2026-11-29</td></tr>
+            <tr><td>回答日</td><td>2026-11-29</td></tr>
+            <tr><td>結論</td><td><b>合格</b></td></tr>
+            <tr><td>コメント</td><td>「決定事項 D1〜D9 はすべて推奨案」。D1=B、D2=A、D3=B、D4=A、D5=B、D6=A（実行は承認者の指示で行い、本タスクでは手順の文書化まで）、D7=A、D8=A、D9=A を主に B を必要な箇所にだけ併用</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>実装実績（ステップ 4）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>項目</th><th>コミット</th><th>結果</th></tr>
+        <tr><td>0 Gate 1 の記録</td><td><code>2bbc517d</code></td><td>済</td></tr>
+        <tr><td>1 CONTRIBUTING の体系</td><td><code>b5127c00</code></td><td>済（5 ステップ・Gate 1 / 2）</td></tr>
+        <tr><td>2 release の checkout</td><td><code>fff85468</code></td><td>済（v7。実行はリリース時のみ確認可）</td></tr>
+        <tr><td>3 seed と Playwright</td><td><code>d30aa367</code></td><td>済（Playwright 36 件成功、基準画像の変更なし）</td></tr>
+        <tr><td>5 Zip Slip</td><td><code>964cd24b</code></td><td>済（新規 7 件中 6 件が修正前に失敗）</td></tr>
+        <tr><td>4 書類の取得・解凍</td><td><code>4cc4bf27</code></td><td>済（D2=A の再解凍経路。Content-Length の照合を追加）</td></tr>
+        <tr><td>6 画面応答時間</td><td><code>709492a8</code></td><td>済（新規 6 件が修正前に全て失敗。本番の秒数は未計測）</td></tr>
+        <tr><td>7 Dependabot</td><td><code>74147777</code></td><td>済（有効化後の挙動は未確認）</td></tr>
+        <tr><td>Checkstyle・null 処理の補正</td><td><code>2457de39</code>、<code>b5640aeb</code></td><td>Checkstyle 4143 から 4133</td></tr>
+      </table>
+    </div>
+    <p><b>テスト:</b> <code>Tests run: 1122, Failures: 0, Errors: 0, Skipped: 0</code>（Playwright 除外）、Playwright <code>Tests run: 36, Failures: 0</code>。</p>
+    <p><b>設計から外れた点:</b> <code>industryIdByCode4</code> と <code>targetCode4Set</code> の対象企業の取得はメソッドごとに 1 回（計 2 回、社数に依存しない）。項目 4 に Content-Length の照合を追加。SpotBugs は 177 から 178（<code>EI_EXPOSE_REP2</code> が 3 増、<code>RV_RETURN_VALUE_IGNORED_BAD_PRACTICE</code> が 2 減）。</p>
+  </section>
+
+  <section class="card">
+    <h2>追加の修正と既知の制約（ステップ 4）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>件</th><th>内容</th><th>コミット</th></tr>
+        <tr><td>解凍の上書き</td><td>展開先を丸ごと削除していたため、企業一覧の取り込みで配下の zip が消える不具合。展開先を削除せず内容だけを上書きで移す。移動の失敗は通常の移動、ファイル単位へ切り替える</td><td><code>f6eaaa93</code></td></tr>
+        <tr><td>A</td><td>ダウンロードの IO 起因の失敗を再試行できる状態（HALF_WAY）に残す</td><td><code>0a114fdf</code></td></tr>
+        <tr><td>C</td><td>一時名を一意にし、起動時の掃除をその名前に限る</td><td><code>5ad6c676</code></td></tr>
+        <tr><td>B</td><td>移動の AccessDenied を再試行し、続けて失敗したときは解凍を未完了のまま残す。解凍の RuntimeException はその書類だけ ERROR</td><td><code>6fe32a0b</code></td></tr>
+        <tr><td>D</td><td>起動時の掃除は 1 件ずつ失敗を記録して続ける</td><td><code>e9da8ba1</code></td></tr>
+        <tr><td>E</td><td>ループから業種を引く箇所で取得済みの業種一覧を使う。クエリ回数のテストは Spring のプロキシ越し</td><td><code>1a8fc01d</code></td></tr>
+      </table>
+    </div>
+    <p><b>テスト:</b> <code>Tests run: 1149, Failures: 0, Errors: 0, Skipped: 0</code>（Playwright 除外）、Playwright <code>Tests run: 36, Failures: 0</code>。Checkstyle 4143 から 4138、SpotBugs 177 から 178。</p>
+    <p><b>既知の制約・後続課題:</b></p>
+    <ul>
+      <li>再計算や <code>updateView</code> の後、<code>grahamIndustryZScore</code> などのキャッシュが本番で最長 5 分古い値を返す（<code>allValuationView</code> と同じ性質）。</li>
+      <li>zip の展開に総サイズ・件数の上限が無い。→ 解消: <a href="T20261130-zip-extraction-limits.html">T20261130-zip-extraction-limits</a>（総サイズ 500MB・エントリ数 10,000 の既定の上限）。</li>
+      <li>Windows の予約名（<code>NUL</code> など）のエントリ、ルート自身を指すエントリは対象にしていない。</li>
+      <li>旧版の途中切れの zip や部分展開のディレクトリが最終名で残っている場合の移行用の整合チェックは無い。</li>
+      <li>chunked 応答の途中切れの検出はストリーム側の例外に依存する。</li>
+      <li>通信タイムアウトなどの失敗も再試行（HALF_WAY）になり、継続して失敗する書類は実行のたびに再試行される。→ 定時処理の再訪は最大 31 回で止まる（根拠: <a href="T20261130-zip-extraction-limits.html">T20261130-zip-extraction-limits</a>）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>AI 作業ログ</h2>
+    <details>
+      <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>
+      <div class="body muted-block">
+        <p>確認した事実、項目ごとの設計の詳細（失敗パターン、原因候補 1〜6、日付の外れる表、設定案の YAML）、影響範囲分析の詳細表（状態遷移マトリクスを含む）、インフラ影響 A〜J、テストケース全件、リリースの概略は、一次情報源の Markdown <code>&lt;details&gt;</code> 配下を参照してください。</p>
+      </div>
+    </details>
+  </section>
+
+</div>
+</body>
+</html>

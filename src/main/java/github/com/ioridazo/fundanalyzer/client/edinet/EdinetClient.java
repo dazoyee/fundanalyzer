@@ -19,6 +19,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.retry.support.RetryTemplate;
@@ -32,6 +33,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -46,6 +48,8 @@ public class EdinetClient {
     private static final Logger log = LogManager.getLogger(EdinetClient.class);
 
     private static final String EDINET = "edinet";
+    /** ダウンロード中のファイルに付ける接尾辞. */
+    private static final String PART_SUFFIX = ".part";
 
     private final RestClient restClient;
     private final RetryTemplate retryTemplate;
@@ -351,8 +355,15 @@ public class EdinetClient {
         } catch (final CallNotPermittedException e) {
             throw new FundanalyzerRestClientException(EDINET + "との通信でサーキットブレーカーがオープンしました。", true);
         } catch (final Exception e) {
-            throw new FundanalyzerRestClientException(e.getMessage(), e.getCause());
+            // 通信の途中切断や書き込みの失敗（IO 起因）は一時的な失敗として再試行できる状態にする
+            throw new FundanalyzerRestClientException(
+                    e.getMessage(), e.getCause(), isTransientIoFailure(e));
         }
+    }
+
+    private static boolean isTransientIoFailure(final Exception e) {
+        return e instanceof FundanalyzerCircuitBreakerRecordException
+               && e.getCause() instanceof ResourceAccessException;
     }
 
     /**
@@ -390,22 +401,56 @@ public class EdinetClient {
     /**
      * ダウンロードしたファイルが zip であることを確かめて保存する
      *
+     * <p>一時ファイル（{@code <保存先>.part}）へ全量を書き、本文の長さが応答の Content-Length と一致することを
+     * 確かめてから、最終名へアトミックに移す。失敗時は一時ファイルを削除する。
+     * 最終名のファイルが存在するときは、完全に保存済みとして {@link FileAlreadyExistsException} を投げる。
+     *
      * @param response HTTP レスポンス
      * @param path     保存先
      * @return null
      * @throws IOException エラー発生時
      */
     @SuppressWarnings("SameReturnValue")
-    Object copyFile(final ClientHttpResponse response, final Path path) throws IOException {
-        final InputStream file = EdinetZipResponse.requireZip(response, Category.DOCUMENT);
-        try {
-            Files.copy(file, path);
-        } catch (final FileAlreadyExistsException e) {
+    Object copyFile(final ClientHttpResponse response, final Path path)
+            throws IOException {
+        final InputStream file =
+                EdinetZipResponse.requireZip(response, Category.DOCUMENT);
+        if (Files.exists(path)) {
             log.error(FundanalyzerLogClient.toClientLogObject(
-                    MessageFormat.format("重複ファイル：\"{0}\"", e.getFile()),
+                    MessageFormat.format("重複ファイル：\"{0}\"", path),
                     Category.DOCUMENT,
                     Process.DOWNLOAD
             ));
+            throw new FileAlreadyExistsException(path.toString());
+        }
+
+        // 同じ書類を同時に処理しても一時ファイルが衝突しないよう、名前を一意にする
+        final Path dir = path.toAbsolutePath().getParent();
+        final Path fileName = path.getFileName();
+        if (dir == null || fileName == null) {
+            throw new IOException("保存先のパスが不正です。");
+        }
+        final Path part = Files.createTempFile(dir, fileName + ".", PART_SUFFIX);
+        try {
+            final long copied = Files.copy(
+                    file, part, StandardCopyOption.REPLACE_EXISTING);
+            final HttpHeaders headers = response.getHeaders();
+            final long expected = headers.getContentLength();
+            if (expected >= 0
+                && !headers.containsHeader(HttpHeaders.CONTENT_ENCODING)
+                && copied != expected) {
+                throw new IOException(MessageFormat.format(
+                        "ダウンロードしたファイルの大きさが応答の"
+                        + " Content-Length と一致しません。\t期待:{0}\t実際:{1}",
+                        expected, copied));
+            }
+            Files.move(part, path, StandardCopyOption.ATOMIC_MOVE);
+        } catch (final IOException | RuntimeException e) {
+            try {
+                Files.deleteIfExists(part);
+            } catch (final IOException deleteFailure) {
+                e.addSuppressed(deleteFailure);
+            }
             throw e;
         }
         return null;

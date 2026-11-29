@@ -209,7 +209,6 @@ app:
       outlier-of-standard-deviation: 10000  # 除外する標準偏差の外れ値
       coefficient-of-variation: 0.5  # 以下を表示
       diff-forecast-stock: 100  # 株価予想と最新株価との差が100以上を表示
-      corporate.size: 300  # 日間を表示
       edinet-list.size: 400  # 日間を表示
       system-event:
         size: 7  # 日間を表示
@@ -226,6 +225,9 @@ app:
         lower-limit-ratio: 0.1  # 前回値比で下限未満なら警告
         upper-limit-ratio: 10.0  # 前回値比で上限超なら警告
         minimum-amount: 100000000  # 前回値・今回値の絶対値がともにこの金額未満なら警告しない（重要性の閾値）
+      decode-limit:  # zip 展開の上限（1 つの zip あたり。超えたら展開を中止する）
+        max-total-bytes: 524288000  # 展開後の総サイズ(バイト)。500MB
+        max-entries: 10000  # エントリ数（ディレクトリも数える）
       no-industry: # 処理対象外
         内国法人・組合（有価証券報告書等の提出義務者以外）
         ,外国法人・組合

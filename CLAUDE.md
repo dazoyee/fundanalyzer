@@ -97,10 +97,13 @@ exception/   … 業務例外
 ### 永続化（Doma + Flyway）
 
 - マイグレーションは `src/main/resources/db/migration/V*.sql`。**既存ファイルは編集せず、新規バージョンを追加**。
+- 空の DB には `src/main/resources/db/baseline/B0.4.8__baseline.sql`（本番のスキーマ定義とマスタ行と同じ内容の baseline migration）が適用される。`prod` の `spring.flyway.locations` にだけ含め、dev・test は読まない。**B は固定（編集しない）で、以降のスキーマ変更は `V` を追加する**。`V0.1.0` は空の MariaDB に流すと外部キーの型不一致で失敗するため編集せず B で回避している。手順は [CONTRIBUTING.md](CONTRIBUTING.md) の「空の DB からの構築と検証」を参照。
 - DAO は `domain/domain/dao/{master|transaction|view}/` に配置。SQLは Doma 規約で `src/main/resources/META-INF/github/...` に対応する SQL ファイルを置く。
 - 設定で対象外とする企業/業種/書類タイプ等は `app.config.scraping.*` 等に集約。コード内ハードコードしない。
+- zip 展開の上限（1 つの zip あたり）は `app.config.scraping.decode-limit.max-total-bytes`（既定 500MB）と `max-entries`（既定 10,000）。超過は `FundanalyzerZipLimitException`（書類は `decoded=ERROR`）。根拠は [`docs/notes/T20261130-zip-extraction-limits.md`](docs/notes/T20261130-zip-extraction-limits.md)。
 - 企業価値算出の係数（営業利益倍率・流動負債比率・資本コスト）は `industry` マスタの列で管理。`IndustrySpecification.resolveCoefficient()` で解決する。
 - **係数を変更したら必ず一括再計算を実行する**: 分析結果・評価は「モデル検証」の意味論（全期間を常に現行係数で一貫させる）を採用しており、係数マイグレーション適用後に `POST /v1/admin/analysis/recalculate` で過去分の `analysis_result`（企業価値・RIM）と `valuation`（割引値・割引率）を再計算する。新旧係数の混在を許容しない（設計判断の経緯は `docs/notes/` の対応タスク md を参照）。
+- `/v3/index` の表示期間は DB の `view_filter_setting.corporate_size` が実効設定で、`app.config.view.corporate.size` という設定は存在しない。dev の seed は固定日付のため、`db/dataset` のマイグレーションと `application-dev.yml` で表示期間を広げている。
 - BPS/EPS/ROE/ROA・PER/PBR/グレアム指数などの係数非依存指標は永続化せず、財務諸表値・株価から表示時に都度計算する。
 
 ### View / 画面
@@ -142,9 +145,11 @@ exception/   … 業務例外
 ## コーディング上の留意点（このリポ固有）
 
 - **record 優先**: 値クラス・エンティティは `record` で書く。Lombok が残っているのは可変クラス・ログ出力などの一部のみで、新規の値クラスには使わない。グローバル規約の「Lombok 禁止」と混同しないこと。
+- **`@Cacheable` は同一クラス内の呼び出しでは効かない**: プロキシを通らないため、`this` 経由の呼び出しは毎回実行される（Specification から自クラスの `inquiryXxx()` を呼ぶ場合など）。全社ループの中では取得済みの一覧を引数で渡す。
 - **Doma 3**: アノテーションプロセッサ（`doma-processor`）は `maven-compiler-plugin` の `annotationProcessorPaths` で lombok の次に指定している。IDE で注釈処理を有効化していないと DAO 実装クラスが生成されずビルドが通らない。
 - **ログレベル**: `logging.level.org.apache.hc` を DEBUG 以下にしないこと。EDINET の API キーを含む URL がログに出る。
 - **スクリーンショット回帰テスト**: `MobileScreenshotRegressionTest` の基準画像は、撮影した macOS の Chromium でのみ一致する。別 OS では撮り直す（手順はテストクラスの Javadoc）。
+- **Tailwind 4**: 3 系の見た目を保つ互換設定は置かず、既定値（パレット・`shadow-xs` / `shadow-sm`・`rounded-sm`・`space-y`）に従う。枠線の既定色は `currentcolor` のため、`border` / `divide` には色クラスを併記する。ダークモードは html の `.dark`（`@custom-variant dark`）で切り替え、OS 設定には追従しない。フォーム部品の focus 枠線はクラス（`focus:border-blue-600` など）で指定する。
 - **`release/start.bat`**: CP932 + CRLF。編集するときは UTF-8 へ変換して直し、CP932 + CRLF へ戻す。
 - **Checkstyle**: `sun_checks.xml` をプロジェクト直下に置いて使用。新規クラス追加時は通すこと。
 - **`develop/document/*.drawio`**: ER 図・フローチャート・アプリ構成図。アーキテクチャ変更時は更新する。

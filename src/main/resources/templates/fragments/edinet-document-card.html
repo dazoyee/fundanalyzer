@@ -11,7 +11,7 @@
 -->
 <div th:fragment="card (submitDate, documentDetail)"
      x-data="{ open: true }"
-     class="rounded border border-slate-200 dark:border-slate-700">
+     class="rounded-sm border border-slate-200 dark:border-slate-700">
     <button type="button" @click="open = !open" :aria-expanded="open"
             class="flex w-full items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm font-semibold dark:border-slate-700 dark:bg-slate-700">
         <span class="inline-flex items-center gap-2">
@@ -55,7 +55,7 @@
                             <input type="hidden" th:value="${submitDate}" name="submitDate"/>
                             <input type="hidden" th:value="${documentDetail.document.documentId}" name="documentId"/>
                             <button type="submit"
-                                    class="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
+                                    class="rounded-sm border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
                                 除外
                             </button>
                         </form>
@@ -65,7 +65,7 @@
             </table>
         </div>
 
-        <div class="block rounded border border-slate-200 p-3 sm:hidden dark:border-slate-700" data-mobile-card>
+        <div class="block rounded-sm border border-slate-200 p-3 sm:hidden dark:border-slate-700" data-mobile-card>
             <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-xs">
                 <dt class="whitespace-nowrap text-slate-500 dark:text-slate-400">書類ID</dt><dd class="break-all font-mono" th:text="${documentDetail.document.documentId}">-</dd>
                 <dt class="whitespace-nowrap text-slate-500 dark:text-slate-400">EDINETコード</dt><dd class="break-all font-mono" th:text="${documentDetail.document.edinetCode}">-</dd>
@@ -81,7 +81,7 @@
                 <input type="hidden" th:value="${submitDate}" name="submitDate"/>
                 <input type="hidden" th:value="${documentDetail.document.documentId}" name="documentId"/>
                 <button type="submit"
-                        class="w-full rounded border border-slate-300 px-3 py-2 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
+                        class="w-full rounded-sm border border-slate-300 px-3 py-2 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
                     除外
                 </button>
             </form>
@@ -93,7 +93,7 @@
                 <input type="hidden" th:value="${submitDate}" name="date"/>
                 <input type="hidden" th:value="${documentDetail.document.documentId}" name="documentId"/>
                 <button type="submit"
-                        class="w-full rounded border border-blue-400 bg-white px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700">
+                        class="w-full rounded-sm border border-blue-400 bg-white px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700">
                     スクレイピング/分析する
                 </button>
             </form>
@@ -101,7 +101,7 @@
                 <input type="hidden" th:value="${submitDate}" name="date"/>
                 <input type="hidden" th:value="${documentDetail.document.documentId}" name="documentId"/>
                 <button type="submit"
-                        class="w-full rounded border border-blue-400 bg-white px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700">
+                        class="w-full rounded-sm border border-blue-400 bg-white px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700">
                     ステータス更新：すべて完了
                 </button>
             </form>
@@ -110,7 +110,7 @@
         <!-- 書類ファイル外部リンク 3 種 + 財務値 10 編集フォーム -->
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <!-- BS/PL/NS リンク -->
-            <div class="rounded border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
+            <div class="rounded-sm border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
                 <dl class="grid grid-cols-[3rem_1fr] gap-x-3 gap-y-2 text-sm">
                     <dt class="font-semibold">BS</dt>
                     <dd class="break-all">
@@ -143,7 +143,7 @@
             </div>
 
             <!-- 10 財務値 -->
-            <div class="rounded border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
+            <div class="rounded-sm border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
                 <dl class="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-2 text-sm"
                     th:with="fv=${documentDetail.financeValue}">
 
@@ -173,9 +173,9 @@
                                 <input type="hidden" th:value="${fld[0].subjectId}" name="subjectId"/>
                                 <input type="number" name="value"
                                        th:attr="aria-label=|${fld[0].name} の値|"
-                                       class="w-32 rounded border border-slate-300 px-2 py-1 text-xs dark:border-slate-600 dark:bg-slate-900"/>
+                                       class="w-32 rounded-sm border border-slate-300 px-2 py-1 text-xs dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"/>
                                 <button type="submit"
-                                        class="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
+                                        class="rounded-sm border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-700">
                                     登録
                                 </button>
                             </form>

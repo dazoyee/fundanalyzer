@@ -69,8 +69,11 @@ public class DistributionInteractor implements DistributionUseCase {
                 .map(grahamIndex -> grahamIndex == null ? null : grahamIndex.doubleValue())
                 .toList();
 
-        final List<IndustryInput> industries = industrySpecification.inquiryIndustryList().stream()
-                .filter(entity -> industrySpecification.isTarget(entity.id()))
+        final List<IndustryEntity> allIndustries =
+                industrySpecification.inquiryIndustryList();
+        final List<IndustryInput> industries = allIndustries.stream()
+                .filter(entity -> industrySpecification.isTarget(
+                        entity.id(), allIndustries))
                 .map(entity -> toIndustryInput(entity, valuationsByIndustryId))
                 .toList();
 

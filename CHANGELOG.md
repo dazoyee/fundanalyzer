@@ -8,8 +8,33 @@
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-11-30
+
+### Added
+- 空の MariaDB から構築するための初期スキーマ（Flyway の baseline migration `B0.4.8`）。本番用の `locations` にだけ追加し、履歴のある DB では適用されない。業種・科目・スクレイピングのキーワードのマスタを含む
+- zip 展開の上限（展開後の総サイズ 500MB、エントリ数 10,000。`app.config.scraping.decode-limit.*` で変更できる）
+- ダウンロード済みで未解凍の書類を、次回の処理で再解凍する経路
+- Dependabot の設定（Maven・npm・GitHub Actions。バージョン更新の向き先は develop）
+
 ### Changed
-- 実行環境を Java 25 へ変更（本番サーバの JDK も Java 25 が必要）
+- Tailwind CSS 3 系の見た目を保つ互換設定を外し、Tailwind 4 の既定値へ移行。配色がわずかに変わり、一部の画面で行の高さと余白が変わる。影と角丸、ボタンのカーソルは従来どおり
+- 書類のダウンロードと解凍を一時ファイル経由に変更。通信の途中切断などの一時的な失敗は、エラーで固定せず次回の処理で再試行する
+- 企業一覧・書類一覧・分布の集計で、業種マスタを 1 回だけ読むように変更（画面の応答時間の改善）
+- release ジョブの `actions/checkout` を v7 へ更新
+- dev の表示期間の設定を広げ、seed の日付が古くなっても画面にデータが表示されるように変更
+
+### Fixed
+- 書類のダウンロードが途中で切れたとき、欠けた zip が取得済みとして扱われる問題
+- 画面回帰テストの表示期間の指定が効いておらず、日付の経過で失敗する問題
+- `CONTRIBUTING.md` の開発フローの記述（5 ステップ・Gate 1 / Gate 2）
+
+### Security
+- zip 展開で、展開先の外へ出るエントリ（親ディレクトリへの遡り、絶対パス）を拒否
+
+## [2.6.0] - 2026-11-29
+
+### Changed
+- 実行環境を Java 25 へ変更。`release/start.bat` は JDK をフルパスで指定する（Windows のサービスは、OS を再起動するまでシステムの PATH の変更を反映しないため）
 - Spring Boot 4.1.3、Doma 3.15.0、Maven 3.9.16 へ更新
 - EDINET・株価サイト向けの HTTP クライアントを RestClient（Apache HttpClient 5）へ変更。タイムアウト値とリダイレクト非追従の挙動は従来どおり
 - 仮想スレッドを有効化。非同期処理の同時実行数を 50 に制限し、スケジューラは直列実行を維持
@@ -21,6 +46,7 @@
 ### Removed
 - Jenkins 用のパイプライン定義とリリーススクリプト
 - 未使用のトレーシング依存（OpenTelemetry / Zipkin）と Spring Cloud の BOM
+- `release/start.bat` と `release/env.example` の Elastic APM エージェントの指定
 - clover によるカバレッジ計測（JaCoCo に一本化）
 
 ### Security
