@@ -116,7 +116,19 @@ public class IndustrySpecification {
      * @throws FundanalyzerNotExistException 業種IDが null または該当業種が存在しないとき
      */
     public AnalysisCoefficient resolveCoefficient(final Integer industryId) {
-        return inquiryIndustryList().stream()
+        return resolveCoefficient(industryId, inquiryIndustryList());
+    }
+
+    /**
+     * 業種別の企業価値算出係数を取得する(取得済みの業種情報を使う).
+     *
+     * @param industryId 業種ID
+     * @param industries 業種情報
+     * @return 係数
+     */
+    public AnalysisCoefficient resolveCoefficient(
+            final Integer industryId, final List<IndustryEntity> industries) {
+        return industries.stream()
                 .filter(industry -> Objects.equals(industryId, industry.id()))
                 // 係数列が NULL の行（未マイグレーション・簡易生成等）は対象外とし NPE を防ぐ
                 .filter(industry -> industry.operatingProfitWeight() != null
@@ -175,7 +187,18 @@ public class IndustrySpecification {
      * @return boolean
      */
     public boolean isNetAssetModel(final Integer id) {
-        final List<IndustryEntity> industries = inquiryIndustryList();
+        return isNetAssetModel(id, inquiryIndustryList());
+    }
+
+    /**
+     * 純資産ベース企業価値モデル適用対象かどうか(取得済みの業種情報を使う).
+     *
+     * @param id         業種ID
+     * @param industries 業種情報
+     * @return boolean
+     */
+    public boolean isNetAssetModel(
+            final Integer id, final List<IndustryEntity> industries) {
         return netAssetModelIndustryList.stream()
                 .map(name -> convertFromNameToId(name, industries))
                 .filter(Objects::nonNull)

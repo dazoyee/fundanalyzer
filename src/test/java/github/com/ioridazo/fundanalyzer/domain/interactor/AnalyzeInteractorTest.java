@@ -559,8 +559,9 @@ class AnalyzeInteractorTest {
         void setUp() {
             when(documentSpecification.findDocument("documentId")).thenReturn(document());
             when(financialStatementSpecification.getFinanceValue(any(Document.class))).thenReturn(financeValue());
-            when(companySpecification.findCompanyByEdinetCode("edinetCode")).thenReturn(Optional.of(company()));
-            when(industrySpecification.resolveCoefficient(1)).thenReturn(coefficient());
+            when(industrySpecification.findIndustryList()).thenReturn(List.of());
+            when(companySpecification.findCompanyByEdinetCode(eq("edinetCode"), any())).thenReturn(Optional.of(company()));
+            when(industrySpecification.resolveCoefficient(eq(1), any())).thenReturn(coefficient());
         }
 
         @DisplayName("recalculate : 値が変わる行のみ更新される")

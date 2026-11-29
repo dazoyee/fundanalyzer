@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -135,6 +136,7 @@ class CompanySpecificationTest {
             final CompanyEntity entity = livedCompanyEntity("1234", "edinetCode", 10);
             when(companyDao.selectByEdinetCode("edinetCode")).thenReturn(Optional.of(entity));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final Optional<Company> actual = companySpecification.findCompanyByEdinetCode("edinetCode");
 
@@ -194,6 +196,7 @@ class CompanySpecificationTest {
             final CompanyEntity entity = livedCompanyEntity("1234", "edinetCode", 10);
             when(companyDao.selectByCode("1234")).thenReturn(Optional.of(entity));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final Optional<Company> actual = companySpecification.findCompanyByCode("1234");
 
@@ -253,6 +256,7 @@ class CompanySpecificationTest {
             );
             when(companyDao.selectByFavorite()).thenReturn(List.of(withCode, withoutCode));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final List<Company> actual = companySpecification.findFavoriteCompanies();
 
@@ -385,6 +389,7 @@ class CompanySpecificationTest {
             );
             when(companyDao.selectByStar()).thenReturn(List.of(withCode, withoutCode));
             when(industrySpecification.convertFromIdToName(10)).thenReturn("情報・通信業");
+            when(industrySpecification.convertFromIdToName(eq(10), any())).thenReturn("情報・通信業");
 
             final List<Company> actual = companySpecification.findStarCompanies();
 

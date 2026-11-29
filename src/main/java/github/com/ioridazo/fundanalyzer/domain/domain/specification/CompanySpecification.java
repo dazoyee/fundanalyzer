@@ -52,9 +52,24 @@ public class CompanySpecification {
      * @return 企業情報
      */
     public Optional<Company> findCompanyByEdinetCode(final String edinetCode) {
+        return findCompanyByEdinetCode(
+                edinetCode, industrySpecification.inquiryIndustryList());
+    }
+
+    /**
+     * 企業情報を取得する(取得済みの業種情報を使う).
+     *
+     * @param edinetCode EDINETコード
+     * @param industries 業種情報
+     * @return 企業情報
+     */
+    public Optional<Company> findCompanyByEdinetCode(
+            final String edinetCode, final List<IndustryEntity> industries) {
         return companyDao.selectByEdinetCode(edinetCode)
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())));
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)));
     }
 
     /**
@@ -85,9 +100,13 @@ public class CompanySpecification {
      * @return 企業情報リスト
      */
     public List<Company> findFavoriteCompanies() {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         return companyDao.selectByFavorite().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)))
                 .toList();
     }
 
@@ -97,9 +116,13 @@ public class CompanySpecification {
      * @return 企業情報リスト
      */
     public List<Company> findStarCompanies() {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         return companyDao.selectByStar().stream()
                 .filter(entity -> entity.getCode().isPresent())
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(entity,
+                        industrySpecification.convertFromIdToName(
+                                entity.industryId(), industries)))
                 .toList();
     }
 
@@ -133,16 +156,20 @@ public class CompanySpecification {
      * @param resultBeanList CSVリスト
      */
     public void upsert(final List<EdinetCsvResultBean> resultBeanList) {
+        final List<IndustryEntity> industries =
+                industrySpecification.inquiryIndustryList();
         resultBeanList.parallelStream().forEach(resultBean -> {
                     if (isPresent(resultBean.getEdinetCode())) {
                         companyDao.update(CompanyEntity.ofUpdate(
-                                industrySpecification.convertFromNameToId(resultBean.getIndustry()),
+                                industrySpecification.convertFromNameToId(
+                                        resultBean.getIndustry(), industries),
                                 resultBean,
                                 nowLocalDateTime()
                         ));
                     } else {
                         companyDao.insert(CompanyEntity.ofInsert(
-                                industrySpecification.convertFromNameToId(resultBean.getIndustry()),
+                                industrySpecification.convertFromNameToId(
+                                        resultBean.getIndustry(), industries),
                                 resultBean,
                                 nowLocalDateTime()
                         ));
