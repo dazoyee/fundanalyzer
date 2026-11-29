@@ -33,6 +33,7 @@
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
   [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
   [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
+  [data-status="ok"] .badge { background: var(--ok-bg); color: var(--ok-fg); }
   .gate .ask { font-size: 13px; margin: 0 0 8px; }
   .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
   ul.impact { margin: 0; padding-left: 18px; font-size: 13px; }
@@ -74,11 +75,11 @@
   <section class="card">
     <h2>Gate 判定</h2>
     <div class="gate-grid">
-      <div class="gate" data-status="requested">
-        <h3>Gate 1: 設計の承認 <span class="badge">依頼中</span></h3>
+      <div class="gate" data-status="ok">
+        <h3>Gate 1: 設計の承認 <span class="badge">合格</span></h3>
         <p class="ask"><b>判断してほしいこと:</b> 7 項目の修正設計・テスト設計・完了条件・スコープ外を承認してよいか。あわせて、下記 D1〜D9 を推奨つきの選択肢から選ぶ。</p>
-        <p class="meta">承認者: — ／ 依頼日: 2026-11-29 ／ 回答日: —</p>
-        <p class="meta"><b>結論: 未記入</b></p>
+        <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
+        <p class="meta"><b>結論: 合格</b></p>
       </div>
       <div class="gate" data-status="todo">
         <h3>Gate 2: 最終確認 <span class="badge">未実施</span></h3>
@@ -248,11 +249,11 @@
         <div class="tbl-scroll">
           <table>
             <tr><th>項目</th><th>内容</th></tr>
-            <tr><td>承認者</td><td></td></tr>
+            <tr><td>承認者</td><td>iori-oiso</td></tr>
             <tr><td>レビュー依頼日</td><td>2026-11-29</td></tr>
-            <tr><td>回答日</td><td></td></tr>
-            <tr><td>結論</td><td>（Markdown 側に記入）</td></tr>
-            <tr><td>コメント</td><td>（Markdown 側に記入）</td></tr>
+            <tr><td>回答日</td><td>2026-11-29</td></tr>
+            <tr><td>結論</td><td><b>合格</b></td></tr>
+            <tr><td>コメント</td><td>「決定事項 D1〜D9 はすべて推奨案」。D1=B、D2=A、D3=B、D4=A、D5=B、D6=A（実行は承認者の指示で行い、本タスクでは手順の文書化まで）、D7=A、D8=A、D9=A を主に B を必要な箇所にだけ併用</td></tr>
           </table>
         </div>
       </div>
