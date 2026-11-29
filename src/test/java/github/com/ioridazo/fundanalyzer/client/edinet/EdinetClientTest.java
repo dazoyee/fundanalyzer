@@ -495,6 +495,79 @@ class EdinetClientTest {
     }
 
     @Nested
+    class acquisitionFile {
+
+        private final AcquisitionRequestParameter parameter = new AcquisitionRequestParameter("docId", AcquisitionType.DEFAULT);
+
+        @DisplayName("acquisition : 本文の途中で切断されると、最終名の zip も一時ファイルも残さず例外にする")
+        @Test
+        void interruptedBody_leavesNoFile(@TempDir final Path tempDir) throws IOException {
+            var zip = zipBytes();
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip))
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip))
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+
+            assertThrows(FundanalyzerRestClientException.class, () -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertFalse(Files.exists(tempDir.resolve("docId.zip")), "欠けた zip が最終名で残らないこと");
+            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")), "一時ファイルが残らないこと");
+        }
+
+        @DisplayName("acquisition : 1 回目が途中で切断され、再試行で全量が届くと、完全な zip が最終名で存在する")
+        @Test
+        void retryAfterInterruption_completeFile(@TempDir final Path tempDir) throws IOException {
+            var zip = zipBytes();
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip))
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip)));
+
+            assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertArrayEquals(zip, Files.readAllBytes(tempDir.resolve("docId.zip")));
+            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+        }
+
+        @DisplayName("acquisition : 最終名の zip が既にあれば上書きせず成功とする")
+        @Test
+        void existingFile_notOverwritten(@TempDir final Path tempDir) throws IOException {
+            var existing = "existing".getBytes();
+            Files.write(tempDir.resolve("docId.zip"), existing);
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zipBytes())));
+
+            assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertArrayEquals(existing, Files.readAllBytes(tempDir.resolve("docId.zip")));
+            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+        }
+
+        @DisplayName("acquisition : 一時ファイルが残っていても上書きして取得し、最終名へ移す")
+        @Test
+        void leftoverPart_overwritten(@TempDir final Path tempDir) throws IOException {
+            Files.write(tempDir.resolve("docId.zip.part"), "partial".getBytes());
+            var zip = zipBytes();
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip)));
+
+            assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertArrayEquals(zip, Files.readAllBytes(tempDir.resolve("docId.zip")));
+            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+        }
+
+        private static byte[] zipBytes() throws IOException {
+            var out = new java.io.ByteArrayOutputStream();
+            try (var zos = new java.util.zip.ZipOutputStream(out)) {
+                zos.putNextEntry(new java.util.zip.ZipEntry("a.txt"));
+                var random = new byte[512 * 1024];
+                new java.util.Random(1).nextBytes(random);
+                zos.write(random);
+                zos.closeEntry();
+            }
+            return out.toByteArray();
+        }
+    }
+
+    @Nested
     class acquisition {
 
         @BeforeEach

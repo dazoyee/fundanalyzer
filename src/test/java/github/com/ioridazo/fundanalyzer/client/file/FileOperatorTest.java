@@ -244,6 +244,92 @@ class FileOperatorTest {
     }
 
     @Nested
+    @DisplayName("decodeZipFile メソッド（一時ディレクトリ）")
+    class DecodeZipFileAtomic {
+
+        @Test
+        @DisplayName("途中で切れた zip→IOException となり、最終名も一時ディレクトリも残らない")
+        void decodeZipFile_壊れたzip_何も残らない(@TempDir final Path tempDir) throws IOException {
+            final byte[] random = new byte[256 * 1024];
+            new java.util.Random(1).nextBytes(random);
+            createZip(tempDir.resolve("broken.zip"), List.of(
+                    new ZipEntryData("first.txt", "1".getBytes(StandardCharsets.UTF_8)),
+                    new ZipEntryData("big.bin", random)));
+            final byte[] whole = Files.readAllBytes(tempDir.resolve("broken.zip"));
+            Files.write(tempDir.resolve("broken.zip"), java.util.Arrays.copyOf(whole, whole.length / 2));
+            final Path outputDir = tempDir.resolve("broken-output");
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("broken").toFile(), outputDir.toFile()));
+
+            assertFalse(Files.exists(outputDir), "部分展開が最終名で残らないこと");
+            assertFalse(Files.exists(tempDir.resolve("broken-output.tmp")), "一時ディレクトリが残らないこと");
+        }
+
+        @Test
+        @DisplayName("完全な zip→最終名に展開され、一時ディレクトリは残らない")
+        void decodeZipFile_完全なzip_一時ディレクトリが残らない(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("ok.zip"), List.of(new ZipEntryData("a.txt", "A".getBytes(StandardCharsets.UTF_8))));
+            final Path outputDir = tempDir.resolve("ok-output");
+
+            fileOperator.decodeZipFile(tempDir.resolve("ok").toFile(), outputDir.toFile());
+
+            assertEquals("A", Files.readString(outputDir.resolve("a.txt"), StandardCharsets.UTF_8));
+            assertFalse(Files.exists(tempDir.resolve("ok-output.tmp")));
+        }
+
+        @Test
+        @DisplayName("部分展開の最終名ディレクトリや古い一時ディレクトリが残っていても、完全な内容に置き換わる")
+        void decodeZipFile_残骸がある_置き換わる(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("re.zip"), List.of(new ZipEntryData("new.txt", "N".getBytes(StandardCharsets.UTF_8))));
+            final Path outputDir = tempDir.resolve("re-output");
+            Files.createDirectories(outputDir);
+            Files.writeString(outputDir.resolve("stale.txt"), "stale");
+            Files.createDirectories(tempDir.resolve("re-output.tmp"));
+            Files.writeString(tempDir.resolve("re-output.tmp").resolve("junk.txt"), "junk");
+
+            fileOperator.decodeZipFile(tempDir.resolve("re").toFile(), outputDir.toFile());
+
+            assertTrue(Files.exists(outputDir.resolve("new.txt")));
+            assertFalse(Files.exists(outputDir.resolve("stale.txt")));
+            assertFalse(Files.exists(outputDir.resolve("junk.txt")));
+            assertFalse(Files.exists(tempDir.resolve("re-output.tmp")));
+        }
+    }
+
+    @Nested
+    @DisplayName("removeTemporaryFiles メソッド")
+    class RemoveTemporaryFiles {
+
+        @Test
+        @DisplayName("*.zip.part と *.tmp ディレクトリだけを削除し、最終名のファイル・ディレクトリは残す")
+        void removeTemporaryFiles_一時物だけ削除(@TempDir final Path tempDir) throws IOException {
+            final Path edinet = tempDir.resolve("edinet/2026/NOVEMBER/2026-11-27");
+            final Path decode = tempDir.resolve("decode/2026/NOVEMBER/2026-11-27");
+            Files.createDirectories(edinet);
+            Files.createDirectories(decode.resolve("S100AAAA.tmp"));
+            Files.writeString(decode.resolve("S100AAAA.tmp").resolve("x.xbrl"), "x");
+            Files.createDirectories(decode.resolve("S100BBBB"));
+            Files.writeString(decode.resolve("S100BBBB").resolve("y.xbrl"), "y");
+            Files.writeString(edinet.resolve("S100AAAA.zip.part"), "partial");
+            Files.writeString(edinet.resolve("S100BBBB.zip"), "complete");
+
+            FileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
+
+            assertFalse(Files.exists(edinet.resolve("S100AAAA.zip.part")));
+            assertFalse(Files.exists(decode.resolve("S100AAAA.tmp")));
+            assertTrue(Files.exists(edinet.resolve("S100BBBB.zip")));
+            assertTrue(Files.exists(decode.resolve("S100BBBB").resolve("y.xbrl")));
+        }
+
+        @Test
+        @DisplayName("対象のディレクトリが存在しない→例外なく終了する")
+        void removeTemporaryFiles_ディレクトリ不在(@TempDir final Path tempDir) {
+            assertDoesNotThrow(() -> FileOperator.removeTemporaryFiles(tempDir.resolve("none1"), tempDir.resolve("none2")));
+        }
+    }
+
+    @Nested
     @DisplayName("findDecodedFile メソッド")
     class FindDecodedFile {
 

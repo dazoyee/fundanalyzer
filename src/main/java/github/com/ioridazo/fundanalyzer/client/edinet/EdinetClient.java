@@ -19,6 +19,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.retry.support.RetryTemplate;
@@ -32,6 +33,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -46,6 +48,7 @@ public class EdinetClient {
     private static final Logger log = LogManager.getLogger(EdinetClient.class);
 
     private static final String EDINET = "edinet";
+    private static final String PART_SUFFIX = ".part";
 
     private final RestClient restClient;
     private final RetryTemplate retryTemplate;
@@ -390,6 +393,10 @@ public class EdinetClient {
     /**
      * ダウンロードしたファイルが zip であることを確かめて保存する
      *
+     * <p>一時ファイル（{@code <保存先>.part}）へ全量を書き、本文の長さが応答の Content-Length と一致することを
+     * 確かめてから、最終名へアトミックに移す。失敗時は一時ファイルを削除する。
+     * 最終名のファイルが存在するときは、完全に保存済みとして {@link FileAlreadyExistsException} を投げる。
+     *
      * @param response HTTP レスポンス
      * @param path     保存先
      * @return null
@@ -398,14 +405,30 @@ public class EdinetClient {
     @SuppressWarnings("SameReturnValue")
     Object copyFile(final ClientHttpResponse response, final Path path) throws IOException {
         final InputStream file = EdinetZipResponse.requireZip(response, Category.DOCUMENT);
-        try {
-            Files.copy(file, path);
-        } catch (final FileAlreadyExistsException e) {
+        if (Files.exists(path)) {
             log.error(FundanalyzerLogClient.toClientLogObject(
-                    MessageFormat.format("重複ファイル：\"{0}\"", e.getFile()),
+                    MessageFormat.format("重複ファイル：\"{0}\"", path),
                     Category.DOCUMENT,
                     Process.DOWNLOAD
             ));
+            throw new FileAlreadyExistsException(path.toString());
+        }
+
+        final Path part = path.resolveSibling(path.getFileName() + PART_SUFFIX);
+        try {
+            final long copied = Files.copy(file, part, StandardCopyOption.REPLACE_EXISTING);
+            final long expected = response.getHeaders().getContentLength();
+            if (expected >= 0 && !response.getHeaders().containsHeader(HttpHeaders.CONTENT_ENCODING) && copied != expected) {
+                throw new IOException(MessageFormat.format(
+                        "ダウンロードしたファイルの大きさが応答の Content-Length と一致しません。\t期待:{0}\t実際:{1}", expected, copied));
+            }
+            Files.move(part, path, StandardCopyOption.ATOMIC_MOVE);
+        } catch (final IOException | RuntimeException e) {
+            try {
+                Files.deleteIfExists(part);
+            } catch (final IOException deleteFailure) {
+                e.addSuppressed(deleteFailure);
+            }
             throw e;
         }
         return null;

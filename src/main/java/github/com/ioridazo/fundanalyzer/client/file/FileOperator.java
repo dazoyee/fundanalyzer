@@ -7,6 +7,8 @@ import io.micrometer.observation.annotation.Observed;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedInputStream;
@@ -20,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -40,10 +43,14 @@ public class FileOperator {
     String pathCompany;
     @Value("${app.settings.file.path.company.zip}")
     String pathCompanyZip;
+    @Value("${app.settings.file.path.edinet}")
+    String pathEdinet;
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
     private static final Pattern DRIVE_PREFIX = Pattern.compile("^[A-Za-z]:");
+    static final String TEMP_DIR_SUFFIX = ".tmp";
+    private static final int TEMP_SCAN_DEPTH = 5;
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
 
     FileOperator() {
@@ -53,7 +60,8 @@ public class FileOperator {
      * ZIPファイルをデコードする
      *
      * <p>展開先の外へ出るエントリ（親ディレクトリへの遡り、絶対パス、ドライブ文字つきの名前）を含む場合は、
-     * 解凍を中止して例外とする。この呼び出しで作成した展開先は、失敗時に削除する。
+     * 解凍を中止して例外とする。展開は一時ディレクトリ（{@code <展開先>.tmp}）へ行い、全エントリの展開に成功してから
+     * 展開先へアトミックに移す。失敗時は一時ディレクトリを削除し、展開先は作られない。
      *
      * @param fileInputPath  入力ファイルパス
      * @param fileOutputPath 出力ファイルパス
@@ -67,12 +75,19 @@ public class FileOperator {
                 Process.DECODE
         ));
 
-        final boolean outputCreated = !fileOutputPath.exists();
+        final Path output = fileOutputPath.toPath().toAbsolutePath().normalize();
+        final Path temp = output.resolveSibling(output.getFileName() + TEMP_DIR_SUFFIX);
         try {
-            extract(new File(fileInputPath + ".zip"), fileOutputPath.toPath());
+            deleteRecursively(temp);
+            extract(new File(fileInputPath + ".zip"), temp);
+            // 最終名のディレクトリは、完全に展開できたことの印になる。部分展開の残りは置き換える。
+            deleteRecursively(output);
+            Files.move(temp, output, StandardCopyOption.ATOMIC_MOVE);
         } catch (final IOException | RuntimeException e) {
-            if (outputCreated) {
-                deleteRecursively(fileOutputPath.toPath());
+            try {
+                deleteRecursively(temp);
+            } catch (final IOException deleteFailure) {
+                e.addSuppressed(deleteFailure);
             }
             throw e;
         }
@@ -152,6 +167,52 @@ public class FileOperator {
         try (Stream<Path> walk = Files.walk(dir)) {
             for (final Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
                 Files.deleteIfExists(p);
+            }
+        }
+    }
+
+    /**
+     * 取得済みの zip ファイルが存在するかを返す
+     *
+     * @param fileInputPath 入力ファイルパス（拡張子を除く）
+     * @return 存在するとき true
+     */
+    public boolean zipExists(final File fileInputPath) {
+        return new File(fileInputPath + ".zip").isFile();
+    }
+
+    /**
+     * 起動時に、ダウンロード・解凍の途中で残った一時物（{@code *.zip.part}、{@code *.tmp} ディレクトリ）を削除する。
+     * 最終名のファイル・ディレクトリは対象にしない。失敗しても起動は止めない。
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void removeTemporaryFiles() {
+        try {
+            removeTemporaryFiles(Path.of(pathEdinet), Path.of(pathDecode));
+        } catch (final IOException | RuntimeException e) {
+            log.warn(FundanalyzerLogClient.toClientLogObject(
+                    MessageFormat.format("一時ファイルの削除に失敗しました。\t{0}", e.getMessage()),
+                    Category.DOCUMENT,
+                    Process.DECODE
+            ));
+        }
+    }
+
+    static void removeTemporaryFiles(final Path edinetRoot, final Path decodeRoot) throws IOException {
+        if (Files.isDirectory(edinetRoot, LinkOption.NOFOLLOW_LINKS)) {
+            try (Stream<Path> walk = Files.walk(edinetRoot, TEMP_SCAN_DEPTH)) {
+                for (final Path p : walk.filter(f -> Files.isRegularFile(f, LinkOption.NOFOLLOW_LINKS)
+                                                     && f.getFileName().toString().endsWith(".zip.part")).toList()) {
+                    Files.deleteIfExists(p);
+                }
+            }
+        }
+        if (Files.isDirectory(decodeRoot, LinkOption.NOFOLLOW_LINKS)) {
+            try (Stream<Path> walk = Files.walk(decodeRoot, TEMP_SCAN_DEPTH)) {
+                for (final Path p : walk.filter(f -> Files.isDirectory(f, LinkOption.NOFOLLOW_LINKS)
+                                                     && f.getFileName().toString().endsWith(TEMP_DIR_SUFFIX)).toList()) {
+                    deleteRecursively(p);
+                }
             }
         }
     }

@@ -128,6 +128,51 @@ class ScrapingInteractorTest {
     }
 
     @Nested
+    class decode {
+
+        Document document = defaultDocument(DocumentTypeCode.DTC_120);
+
+        @DisplayName("decode : 取得済みの zip があれば、ダウンロードせずに再解凍する")
+        @Test
+        void zipExists() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(edinetClient, times(0)).acquisition(any(), any());
+            verify(documentSpecification, times(0)).updateDownloadToNotYet(document);
+            verify(fileOperator, times(1)).decodeZipFile(any(), any());
+            verify(documentSpecification, times(1)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 再解凍に失敗したときは解凍を ERROR にする")
+        @Test
+        void zipExists_iOException() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new IOException()).when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
+        @DisplayName("decode : zip が無ければ、ダウンロードを未処理に戻して取得からやり直す")
+        @Test
+        void zipAbsent() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(false);
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToNotYet(document);
+            verify(edinetClient, times(1)).acquisition(any(), any());
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(fileOperator, times(1)).decodeZipFile(any(), any());
+            verify(documentSpecification, times(1)).updateDecodeToDone(document);
+        }
+    }
+
+    @Nested
     class bs {
 
         Document document = defaultDocument(DocumentTypeCode.DTC_120);

@@ -96,6 +96,14 @@ public record DocumentEntity(
                 .build();
     }
 
+    public static DocumentEntity ofUpdateDownloadToNotYet(final Document document, final LocalDateTime updatedAt) {
+        return DocumentEntity.builder()
+                .documentId(document.documentId())
+                .downloaded(DocumentStatus.NOT_YET.toValue())
+                .updatedAt(updatedAt)
+                .build();
+    }
+
     public static DocumentEntity ofUpdateDownloadToHalfWay(final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
                 .documentId(document.documentId())

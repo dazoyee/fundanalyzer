@@ -317,6 +317,95 @@ class DocumentInteractorTest {
                 verify(scraping, times(0)).download(document);
             }
 
+            @DisplayName("scrape : ダウンロード済みで解凍が未完了のとき、解凍済みフォルダが無ければ再解凍する")
+            @Test
+            void downloaded_decodeNotYet_decodeAgain() {
+                var document = new Document(
+                        "notYet",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        DocumentStatus.DONE,
+                        DocumentStatus.NOT_YET,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        false
+                );
+
+                when(fileOperator.findDecodedFile(any())).thenReturn(Optional.of(List.of()));
+
+                assertDoesNotThrow(() -> documentInteractor.scrape(document));
+                verify(scraping, times(1)).decode(document);
+                verify(scraping, times(0)).download(document);
+                verify(documentSpecification, times(0)).updateStoreToDone(document);
+            }
+
+            @DisplayName("scrape : ダウンロード済みで解凍が未完了のとき、解凍済みフォルダがあればステータスだけ更新する")
+            @Test
+            void downloaded_decodeNotYet_folderPresent() {
+                var document = new Document(
+                        "notYet",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        DocumentStatus.DONE,
+                        DocumentStatus.NOT_YET,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        false
+                );
+
+                when(fileOperator.findDecodedFile(any())).thenReturn(Optional.of(List.of("notYet")));
+
+                assertDoesNotThrow(() -> documentInteractor.scrape(document));
+                verify(documentSpecification, times(1)).updateStoreToDone(document);
+                verify(scraping, times(0)).decode(document);
+            }
+
+            @DisplayName("scrape : 解凍が ERROR の書類は自動で再試行しない")
+            @Test
+            void downloaded_decodeError_notRetried() {
+                var document = new Document(
+                        "notYet",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        DocumentStatus.DONE,
+                        DocumentStatus.ERROR,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        DocumentStatus.NOT_YET,
+                        null,
+                        false
+                );
+
+                assertDoesNotThrow(() -> documentInteractor.scrape(document));
+                verify(scraping, times(0)).decode(document);
+                verify(scraping, times(0)).download(document);
+            }
+
             @DisplayName("scrape : ダウンロード未済であればファイル取得する")
             @Test
             void notYet_download_isEmpty() {
