@@ -1,6 +1,6 @@
 /*
  * Tailwind 3 の見た目を保つためのテーマ値。
- * 色は 3 系の sRGB 値（4 系の既定は oklch）、shadow-sm / shadow / rounded / rounded-full / 行の高さは 3 系の値を指す。
+ * 色は 3 系の sRGB 値（4 系の既定は oklch）、shadow-sm / shadow / rounded / rounded-full は 3 系の値を指す。
  * テンプレートのクラス名は 3 系のまま使う。
  */
 @theme {
@@ -251,14 +251,4 @@
   --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --radius: 0.25rem;
   --radius-full: 9999px;
-
-  /* 行の高さは 3 系と同じ固定長（4 系は倍率で、子要素の font-size 変更時に高さが変わる） */
-  --text-xs--line-height: 1rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg--line-height: 1.75rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl--line-height: 2.25rem;
-  --text-4xl--line-height: 2.5rem;
 }
