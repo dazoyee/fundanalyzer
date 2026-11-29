@@ -261,6 +261,26 @@
   </section>
 
   <section class="card">
+    <h2>実装実績（ステップ 4）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>項目</th><th>コミット</th><th>結果</th></tr>
+        <tr><td>0 Gate 1 の記録</td><td><code>2bbc517d</code></td><td>済</td></tr>
+        <tr><td>1 CONTRIBUTING の体系</td><td><code>b5127c00</code></td><td>済（5 ステップ・Gate 1 / 2）</td></tr>
+        <tr><td>2 release の checkout</td><td><code>fff85468</code></td><td>済（v7。実行はリリース時のみ確認可）</td></tr>
+        <tr><td>3 seed と Playwright</td><td><code>d30aa367</code></td><td>済（Playwright 36 件成功、基準画像の変更なし）</td></tr>
+        <tr><td>5 Zip Slip</td><td><code>964cd24b</code></td><td>済（新規 7 件中 6 件が修正前に失敗）</td></tr>
+        <tr><td>4 書類の取得・解凍</td><td><code>4cc4bf27</code></td><td>済（D2=A の再解凍経路。Content-Length の照合を追加）</td></tr>
+        <tr><td>6 画面応答時間</td><td><code>709492a8</code></td><td>済（新規 6 件が修正前に全て失敗。本番の秒数は未計測）</td></tr>
+        <tr><td>7 Dependabot</td><td><code>74147777</code></td><td>済（有効化後の挙動は未確認）</td></tr>
+        <tr><td>Checkstyle・null 処理の補正</td><td><code>2457de39</code>、<code>b5640aeb</code></td><td>Checkstyle 4143 から 4133</td></tr>
+      </table>
+    </div>
+    <p><b>テスト:</b> <code>Tests run: 1122, Failures: 0, Errors: 0, Skipped: 0</code>（Playwright 除外）、Playwright <code>Tests run: 36, Failures: 0</code>。</p>
+    <p><b>設計から外れた点:</b> <code>industryIdByCode4</code> と <code>targetCode4Set</code> の対象企業の取得はメソッドごとに 1 回（計 2 回、社数に依存しない）。項目 4 に Content-Length の照合を追加。SpotBugs は 177 から 178（<code>EI_EXPOSE_REP2</code> が 3 増、<code>RV_RETURN_VALUE_IGNORED_BAD_PRACTICE</code> が 2 減）。</p>
+  </section>
+
+  <section class="card">
     <h2>AI 作業ログ</h2>
     <details>
       <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>

@@ -574,11 +574,55 @@ T-DEP（項目 7）
 ### ステップ 4: 実行サイクル
 実装順序は 3.1 のとおり（①〜⑦）。各項目の最初に、失敗するテストまたは特性化テストを書く（TDD。項目 1・2・7 はテストコードを伴わない）。既存テストの変更は、項目 3a（Playwright 3 テストの設定）と項目 4（`EdinetClientTest`・`FileOperatorTest` に一時ファイル方式の期待値を追加する際）に限り、変更前と同じ断言が保たれていることを計画担当が確認する。実装は Gate 1 合格後に開始する。
 
+#### 実績（2026-11-29、実装担当）
+| 項目 | 実施内容 | 失敗の確認（TDD） | 結果 |
+|---|---|---|---|
+| 0 | Gate 1 の合格と D1〜D9 の決定を本記録（.md・.html）へ記録 | - | 済 |
+| 1 | `CONTRIBUTING.md` を 5 ステップ・Gate 1 / 2 に変更。`grep "Gate"` は Gate 1・Gate 2 のみ | - | 済 |
+| 2 | release ジョブの checkout を v7 へ。`action.yml`（v7）で `fetch-depth`・`persist-credentials` の既定が従来と同じ意味であることを確認し、`persist-credentials: true` を明示。actionlint の指摘はラベル `fundanalyzer` が未知という 1 件のみ | - | 済（release ジョブの実行はリリース時のみ確認可） |
+| 3 | Playwright 3 テストに `view_filter_setting.corporate_size` の更新（`@BeforeEach`）と復元（`@AfterEach`）を追加し、効いていない `app.config.view.corporate.size` の指定と yml 設定を削除。D1=B として `application-dev.yml` の `edinet-list.size`・`ranking-exclude-days` を 100000 に拡大し、`db/dataset/V1.0.5__dev_widen_corporate_size.sql` を追加 | 更新値を 1 にして `MobileScreenshotRegressionTest` を実行し、20 件中 4 件が失敗（更新が効く） | 済。Playwright 36 件成功、基準画像の変更なし |
+| 5 | `FileOperator.decodeZipFile` で展開先の外へ出る名前（`../`、絶対パス、ドライブ文字、バックスラッシュ区切りの遡り）を拒否。ディレクトリエントリはディレクトリとして作成する | 新規 7 件中 6 件が失敗 | 済 |
+| 4 | zip を `.part` へ書き、Content-Length と一致を確かめてから最終名へアトミックに移す。解凍は `.tmp` へ展開してから移す。起動時（`ApplicationReadyEvent`）に `*.zip.part` と `*.tmp` を削除。D2=A として `downloaded=DONE` かつ `decoded=NOT_YET` の書類を `ScrapingUseCase.decode` で再解凍し、zip が無ければ `downloaded` を `NOT_YET` に戻して再取得 | `EdinetClientTest` の新規 4 件中 3 件が失敗。途中切断が例外にならず、欠けた zip が成功扱いになる（P1 の再現）。このため Content-Length の照合を追加した。`FileOperator`・`ScrapingInteractor`・`DocumentInteractor` の新規テストは実装の後に書いた（修正前の失敗は未確認） | 済 |
+| 6 | `findAllTargetCompanies` が業種一覧を 1 回だけ取得し、取得済みの一覧を `IndustrySpecification` の新しいオーバーロードへ渡す。`isTarget`・`isNetAssetModel` は 1 回の呼び出しで 1 回だけ取得。`industryIdByCode4`・`targetCode4Set`・`findGrahamIndustryZScore`・`SubjectSpecification` の科目別取得に `@Cacheable` を付与 | 新規 6 件（`TargetCompanyQueryCountTest`・`GrahamZScoreCacheTest`）が修正前に 6 件とも失敗 | 済。Playwright 36 件成功 |
+| 7 | `.github/dependabot.yml` を追加（設計書の設定案どおり）、`CONTRIBUTING.md` に運用と既存ブランチの整理手順を記載。`CLAUDE.md` に `@Cacheable` の自己呼び出しの注意を追記 | - | 済（スキーマの完全な検証は未実施。SchemaStore のスキーマに対象キーが存在することと YAML の構文のみ確認） |
+
+**既存テストの変更と理由**
+- `CompanySpecificationTest` の `onlyLivedAndTarget`（2 件）: `findAllTargetCompanies` が業種一覧を取得済みの一覧として `convertFromIdToName(id, 一覧)`・`isTarget(id, 一覧)` へ渡す形に変わったため、モックのスタブを同オーバーロードへ変更した。断言（存続中かつ対象業種の企業のみが返る）は変えていない。
+- Playwright 3 テスト: 項目 3a のとおり設定上書きを DB の更新へ置き換えた。断言と基準画像は変えていない。
+
+**設計から外れた点**
+- T-PERF 2: `industryIdByCode4` と `targetCode4Set` は内部で `inquiryAllTargetCompanies` を同一クラス内から呼ぶため、2 メソッドを続けて呼ぶと対象企業の取得は 1 回ではなくメソッドごとに 1 回（計 2 回）になる。社数には依存しない。1 回にするには別 Bean への分離か自己参照が要り、D9 の「必要な箇所にだけ B」の範囲を超えるため採らなかった。
+- 項目 4: 設計に無い Content-Length の照合を加えた。MockWebServer で本文を途中切断すると、JDK 側が例外にせず短い本文で EOF になり、欠けた zip が成功扱いになったため。
+- 項目 4 の起動時の掃除は `FileOperator` に置いた（新しい Bean は作っていない）。
+
+#### 検証結果
+- `./mvnw -B clean test -DexcludedGroups=playwright`: `Tests run: 1122, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`
+- `./mvnw -B test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=`: `Tests run: 36, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（項目 3 の後と項目 6 の後の 2 回）
+- `./mvnw -B clean package -DskipTests`: `BUILD SUCCESS`
+- `./mvnw checkstyle:check`: 着手前 4143、最終 4133（追加したコードの指摘は別コミットで解消）
+- SpotBugs: 着手前 177、最終 178。増えたのは `CompanyInteractor`・`DocumentInteractor`・`ScrapingInteractor` の `EI_EXPOSE_REP2`（コンストラクタ引数の保持。既存の同種指摘 150 件超と同じ種類）が 3、減ったのは `FileOperator` の `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` が 2。
+- 実施していない確認: 実際の接続断（本番 EDINET）、`release` ジョブ、Dependabot の有効化後の挙動、本番での応答時間（D3 の基準）、項目 6 の SELECT 回数の本番での確認。
+
 ### ステップ 5: 多軸検証
 5 観点（コード品質 / テスト構造品質 / 機能完全性 / セキュリティ / ドキュメント整合性）で、実装後に確認する。
 
 ### コミット・検証履歴
-Gate 1 合格後に記入する。
+ブランチ `feature/post-modernize-followups`（基点 `7217a731`）。push は未実施。
+
+| ハッシュ | 内容 |
+|---|---|
+| `2bbc517d` | docs(notes): Gate 1 の合格と決定事項 D1〜D9 を記録する（項目 0） |
+| `b5127c00` | docs: CONTRIBUTING の開発フローを 5 ステップ・Gate 1 / 2 に改める（項目 1） |
+| `fff85468` | ci: release ジョブの actions/checkout を CI ジョブと同じ v7 にそろえる（項目 2） |
+| `d30aa367` | test: Playwright テストの表示期間を view_filter_setting の更新で広げ、dev の表示期間を拡大する（項目 3） |
+| `964cd24b` | fix: zip 展開で展開先の外へ出るエントリを拒否する（項目 5） |
+| `4cc4bf27` | fix: 書類のダウンロードと解凍を一時ファイル経由にし、解凍が止まった書類を再解凍する（項目 4） |
+| `709492a8` | perf: 全社ループで業種テーブルを繰り返し読まないようにし、対象企業・科目・zスコアを使い回す（項目 6） |
+| `74147777` | ci: Dependabot の設定を追加し、運用手順を CONTRIBUTING に記す（項目 7） |
+| `2457de39` | style: 追加したコードの Checkstyle 指摘を解消する |
+| `b5640aeb` | fix: FileOperator のパス操作で null になりうる戻り値を扱う |
+
+検証結果は「ステップ 4: 実行サイクル」の「検証結果」を参照。
 
 </details>
 
@@ -594,3 +638,4 @@ Gate 1 合格後に記入する。
 | 日付 | 概要 |
 |---|---|
 | 2026-11-29 | 初版（Gate 1 依頼）。7 項目の設計、判断してほしい事項 D1〜D9、テスト設計、完了条件、スコープ外 |
+| 2026-11-29 | Gate 1 合格を記録。ステップ 4 の実績とコミット・検証履歴を記入 |
