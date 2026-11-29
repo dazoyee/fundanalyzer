@@ -145,6 +145,7 @@ exception/   … 業務例外
 - **Doma 3**: アノテーションプロセッサ（`doma-processor`）は `maven-compiler-plugin` の `annotationProcessorPaths` で lombok の次に指定している。IDE で注釈処理を有効化していないと DAO 実装クラスが生成されずビルドが通らない。
 - **ログレベル**: `logging.level.org.apache.hc` を DEBUG 以下にしないこと。EDINET の API キーを含む URL がログに出る。
 - **スクリーンショット回帰テスト**: `MobileScreenshotRegressionTest` の基準画像は、撮影した macOS の Chromium でのみ一致する。別 OS では撮り直す（手順はテストクラスの Javadoc）。
+- **Tailwind 4**: 3 系の見た目を保つ互換設定は置かず、既定値（パレット・`shadow-xs` / `shadow-sm`・`rounded-sm`・`space-y`）に従う。枠線の既定色は `currentcolor` のため、`border` / `divide` には色クラスを併記する。ダークモードは html の `.dark`（`@custom-variant dark`）で切り替え、OS 設定には追従しない。フォーム部品の focus 枠線はクラス（`focus:border-blue-600` など）で指定する。
 - **`release/start.bat`**: CP932 + CRLF。編集するときは UTF-8 へ変換して直し、CP932 + CRLF へ戻す。
 - **Checkstyle**: `sun_checks.xml` をプロジェクト直下に置いて使用。新規クラス追加時は通すこと。
 - **`develop/document/*.drawio`**: ER 図・フローチャート・アプリ構成図。アーキテクチャ変更時は更新する。
