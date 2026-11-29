@@ -16,7 +16,7 @@ Tailwind 3 系の見た目を保つために置いた互換設定（`main.css` �
 - インフラ影響: 該当は I（ビルド・リリース）と J（依存・互換）の 2 カテゴリ。それ以外は該当なし（詳細は 3.6）
 
 ## 関連
-- 着手日: Gate 1 通過後 / 完了日: - / 担当: AI エージェント（計画）、実装は Claude サブエージェント
+- 着手日: 2026-11-29 / 完了日: - / 担当: AI エージェント（計画）、実装は Claude サブエージェント
 - ブランチ: `feature/tailwind4-defaults`（`develop` から派生し、`develop` へマージする）
 - リリース: 他の修正と合わせて v2.6.1（pom は `2.6.1-SNAPSHOT`）。本番リリースは本タスクの対象外で、別途承認を得る
 - 親タスク: [T20261127-modernize-stack](T20261127-modernize-stack.md)（段階 ⑧ で Tailwind 3 → 4 を「見た目を変えない」方針で移行し、互換設定を入れた。経緯は [stage8.md](T20261127-modernize-stack-attachments/stage8.md) と [stage8-baseline.md](T20261127-modernize-stack-attachments/stage8-baseline.md)）
@@ -64,8 +64,16 @@ Tailwind 3 系の見た目を保つために置いた互換設定（`main.css` �
 
 ### レビュアー向けサマリ
 - **判断してほしいこと**: 互換設定を外した後の画面を、前後比較の画像と合否基準の判定結果で見て、受け入れてよいか。
-- **重要な変更ポイント**: Gate 1 通過後、実装と検証の結果に基づいて記入する。
-- **確認してほしい観点**: Gate 1 通過後、実装と検証の結果に基づいて記入する。
+- **重要な変更ポイント**:
+  1. 互換設定を設計の順序（S1〜S7）で外し、`theme-v3.css` を削除した。クラス名は 27 / 12 / 79 件を 4 系の名前へ置換した。ダークモード切替・cursor・フォーム部品の focus 枠線は機能として残し、focus はクラス指定へ移した。
+  2. 基準画像 20 枚を撮り直した（撮り直し前の旧基準との比較は全 20 枚）。位置ずれのない 12 枚は色の変化だけ、8 枚は了承済みの V4・V5 による縦のずれ。
+  3. `ComputedStyleRegressionTest` は不変条件と色差の比較へ書き換え、3 件を追加した（9 件）。
+  4. 基準を超えた項目が 2 件ある: 画素の ΔE（紫文字の輪郭、最大 5.29）と、ダークの `-4.00%` のコントラスト低下 0.328（比は 5.1）。
+  5. ドキュメント: ADR-002 に注記、`CLAUDE.md` に Tailwind 4 の方針を 1 行追記（3.6 で「実装時に判断」とした項目）、`main.css` のコメントを書き換えた。
+- **確認してほしい観点**:
+  1. 上記の 2 件を受け入れるか、色の指定を変えるか。
+  2. corporate の desktop で下端が累計 +72px 伸びた点（V5 の機構どおり）を受け入れるか。
+  3. 前後比較の画像（[comparison.html](T20261129-tailwind4-defaults-attachments/comparison.html)）と判定表（[judgement.md](T20261129-tailwind4-defaults-attachments/judgement.md)）に、了承していない変化がないか。
 
 ### 重点観点
 - 差分レビュー（段階ごとのコミットと 3.4 の段階表の一致）
@@ -455,13 +463,54 @@ D1〜D5 の回答を Gate 1 の記入欄のコメントに書いてほしい。�
 - 検証エージェントによる Gate 1 の確認（依頼時点では未実施）。
 
 ### ステップ 4: 実行サイクル
-実装順序は 3.4.1 の S0〜S9 のとおり。各段階の最初に、その段階で変える期待値（画像・計算済みスタイル）を確認し、変更後に 3.4.1 の共通の検証を行う。TDD は、テストを書き換える S8 と、D5 で B を選んだ場合の T-FO に適用する（失敗する断言を先に書き、設定の変更で通ることを確認する）。既存テストの変更は `ComputedStyleRegressionTest` に限る。変更時は、書き換え前の目的（機能・可読性・操作性）が保たれていることを計画担当が確認する。
+実装順序は 3.4.1 の S0〜S9 のとおり。各段階の記録（コミット、`app.css` のサイズ、Playwright の失敗内訳）は [stages.md](T20261129-tailwind4-defaults-attachments/stages.md)。
+
+**実績**
+- S0: 変更前の状態で通常テスト 1,094 件成功（基準件数）、Playwright 36 件成功、画像 20 枚すべて 0.0000%、`app.css` 55,371 B。旧基準 20 枚と `app.css` をリポジトリ外へ退避した。
+- S1〜S7: 設計の順序どおり互換設定を外した。各段階の画像の失敗は想定どおり（S2 は analysis の 4 枚、S4 は edinet-list-detail-mobile・corporate-mobile の 4 枚が加わる。S3・S5・S6 は画素が変わらない。S7 で 20 枚すべて）。
+- S3 のクラス名の置換件数は 27 / 12 / 79 で、見込みと一致した（19 ファイル）。置換は公式ツールの再実行ではなく、一回限りの機械置換で行った。
+- S5 のフォーム部品は可視 14 個。設計書の「33 個」は `type="hidden"` の 19 個を含む数だった。
+- S8: `ComputedStyleRegressionTest` を 6 件から 9 件にした（D5 の B。`darkModeToggleOverridesOsColorScheme`、`formControlFocusLight`、`formControlFocusDark` を追加）。色の許容差は OKLab ×100 の ΔE ≤ 2.0。
+- S9: 基準画像 20 枚を撮り直した。撮り直し前に、旧基準との差を全 20 枚について計測した（[judgement.md](T20261129-tailwind4-defaults-attachments/judgement.md)）。
+
+**設計との差**
+- `app.css` は小さくならず、55,371 B → 55,956 B（+585 B）になった（E の見込みと逆。oklch の変数が 3 系の hex より長い）。
+- 通常テストの基準件数は、設計書の記載（1,090）ではなく 1,094 件（変更前後で同数）。
+- 新基準の再現性は、`index-desktop` が 2 回とも 0.0004%（4 画素）で、「全 20 枚が 0.0000%」にならなかった。許容 0.1% は大きく下回る。変更前の基準でも同じ画面が 1 回 0.0006% になった。
+- corporate の desktop で、`space-y` の末尾の非表示の子により、下端が累計 +72px 伸びた（V5 の機構どおりだが「数 px」より大きい）。
+- Litepicker はテンプレートから使われておらず（`app.js` が `window.Litepicker` に載せるだけ）、操作の確認をしていない。
+
+**基準を超えた項目（承認者の判断を仰ぐ）**: ① 画素の ΔE（corporate-desktop の light 5.29、dark 5.09。紫文字の輪郭の 79 画素。要素の色差は最大 3.52）、② ダークの `-4.00%` のコントラスト比の低下 0.328（基準 0.3。比は 5.1）。詳細は [judgement.md](T20261129-tailwind4-defaults-attachments/judgement.md)。
 
 ### ステップ 5: 多軸検証
-検証の観点は次の 5 つ。コード品質（不要になった設定が残っていない、コメントが互換の記述のままでない）、テスト構造品質（書き換えた断言が目的を保っている）、機能完全性（完了条件の機能要件を満たす）、セキュリティ（3.6 の G と、画像・添付に秘密情報がない）、ドキュメント整合性（3.6 の更新対象と記述の一致）。
+| 観点 | 結果 |
+|---|---|
+| コード品質 | `theme-v3.css` を削除し、`main.css` に残るのは機能（`@plugin`・`@source`・`@custom-variant dark`・cursor・`canvas`・`[x-cloak]`）だけ。コメントは互換の記述から方針の記述へ書き換えた |
+| テスト構造品質 | 書き換えた断言は、3 系の rgb の完全一致から、機能・可読性・操作性の不変条件（色差、コントラスト比、cursor、角丸、外側の影、OS に勝つ切替、focus）へ。`@custom-variant dark` の削除で `darkModeToggleOverridesOsColorScheme` が失敗することを確かめた |
+| 機能完全性 | 完了条件の機能要件 1〜4 を満たす（基準画像は撮り直し済み。新基準で 39 件成功を 2 回）。D1〜D5 は推奨案を反映した |
+| セキュリティ | CSP・CSRF・セキュリティヘッダーに触れていない。インラインのスタイル・外部読み込みを足していない。新規依存なし。コンソールの CSP 違反は 0 件。画像・添付に秘密情報は写っていない（seed のテストデータのみ） |
+| ドキュメント整合性 | ADR-002 に注記を追記、`CLAUDE.md` に 1 行追記、`main.css` のコメントを書き換えた。`CHANGELOG.md` はリリース時に追記する（本タスクの対象外） |
 
 ### コミット・検証履歴
-記載項目: 段階ごとのコミットハッシュ、検証環境（OS、Java、Node、Tailwind の版）、通常テストの件数、Playwright の結果、基準画像の撮り直しのコマンドと結果、前後比較の資料の場所。
+検証環境: macOS（Darwin 25.6.0）、Java 25、Tailwind CSS 4.3.5、`@tailwindcss/forms` 0.5.11。
+
+| 段階 | コミット |
+|---|---|
+| Gate 1 の記録 | `1b79798d` |
+| S1 | `ac5ff818` |
+| S2 | `a02ec8d7` |
+| S3 | `1dbb0d26` |
+| S4 | `0779bb47` |
+| S5 | `91db8f3a` |
+| S6 | `6be3bad4` |
+| S7 | `42ddc89e` |
+| S8 | `1754e289` |
+| S9（基準画像） | `26e8b3df` |
+
+- 通常テスト: `./mvnw -B clean test -DexcludedGroups=playwright` が 1,094 件成功（失敗 0）。変更前も 1,094 件。
+- Playwright: `./mvnw -B test -Dgroups=playwright -DexcludedGroups=` を撮り直し後に 2 回実行し、2 回とも 39 件成功（回帰 20、Phase 8 が 10、計算済みスタイル 9）。
+- 基準画像の撮り直し: `./mvnw test -Dtest=MobileScreenshotRegressionTest -DupdateBaselines=true -DexcludedGroups=`（20 件成功）。
+- 前後比較の資料: [T20261129-tailwind4-defaults-attachments/](T20261129-tailwind4-defaults-attachments/)（[comparison.html](T20261129-tailwind4-defaults-attachments/comparison.html)、[judgement.md](T20261129-tailwind4-defaults-attachments/judgement.md)、[stages.md](T20261129-tailwind4-defaults-attachments/stages.md)）。
 
 </details>
 
@@ -478,6 +527,7 @@ D1〜D5 の回答を Gate 1 の記入欄のコメントに書いてほしい。�
 | 日付 | 概要 |
 |---|---|
 | 2026-11-29 | 初版（Gate 1 依頼）。互換設定の撤去に関する事前調査（実測は確認用ページと手元ビルドによる）に基づき、互換設定の一覧、変化の見込み、承認者に決めてもらう事項 D1〜D5、検証方法、完了条件を記載 |
+| 2026-11-29 | Gate 1 合格（D1〜D5 はすべて推奨案）を記録。S0〜S9 を実装し、ステップ 4・5・コミット履歴、Gate 2 のサマリ、前後比較の資料（添付）を追記 |
 
 
 </details>

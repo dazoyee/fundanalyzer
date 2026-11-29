@@ -324,6 +324,7 @@
     <details>
       <summary>Gate 2（未実施）</summary>
       <div class="body">
+        <p><b>実装・検証の結果:</b> 互換設定を S1〜S7 の順に外し、基準画像 20 枚を撮り直した。通常テスト 1,094 件、Playwright 39 件が成功。<b>基準を超えた項目が 2 件</b>（画素の ΔE 最大 5.29、ダークの <code>-4.00%</code> のコントラスト低下 0.328。比は 5.1）。資料: <a href="T20261129-tailwind4-defaults-attachments/comparison.html">前後比較</a>、<a href="T20261129-tailwind4-defaults-attachments/judgement.md">判定表</a>、<a href="T20261129-tailwind4-defaults-attachments/stages.md">段階の記録</a>。</p>
         <p><b>重点観点:</b> 差分レビュー／動作確認結果（前後比較の画像、合否基準の判定、手動確認）／副次影響（見た目の変化の一覧との照合、コントラスト比、フォーカスの視認性）／ドキュメント整合性。</p>
         <div class="tbl-scroll">
           <table>
@@ -344,6 +345,7 @@
     <details>
       <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>
       <div class="body muted-block">
+        <p>ステップ 4（実績と設計との差）・ステップ 5（多軸検証）・コミット履歴は、一次情報源の Markdown に記載している。</p>
         <p>調査の方法と記号、確認済みの事実、変化の見込みの全表、影響範囲分析とインフラ影響チェックの詳細、テスト設計（T-CS・T-FO）は、一次情報源の Markdown <code>&lt;details&gt;</code> 配下を参照してください。</p>
       </div>
     </details>
