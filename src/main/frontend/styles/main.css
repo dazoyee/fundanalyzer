@@ -19,19 +19,6 @@
   }
 }
 
-/*
- * 半透明色を 3 系と同じ rgb() 表記で出力する。
- * 4 系は color-mix(in oklab) で出力し、計算済みスタイルが oklab() 表記になるため。
- * 色の値は変わらない。レイヤー外に置いて utilities より優先させる。
- */
-.dark .dark\:border-amber-500\/40 {
-  border-color: rgb(245 158 11 / 0.4);
-}
-
-.dark .dark\:bg-amber-500\/10 {
-  background-color: rgb(245 158 11 / 0.1);
-}
-
 @layer base {
   /*
    * Chart.js は canvas に inline style="width: 420px; height: 192px" を設定するため、
