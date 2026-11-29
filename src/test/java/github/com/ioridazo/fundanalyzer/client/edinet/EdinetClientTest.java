@@ -514,6 +514,49 @@ class EdinetClientTest {
             assertFalse(Files.exists(tempDir.resolve("docId.zip.part")), "一時ファイルが残らないこと");
         }
 
+        @DisplayName("acquisition : 本文の途中切断は再試行できる失敗（isRetry）として扱う")
+        @Test
+        void interruptedBody_isRetryable(@TempDir final Path tempDir) throws IOException {
+            var zip = zipBytes();
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip))
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zip))
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+
+            var actual = assertThrows(FundanalyzerRestClientException.class,
+                    () -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertTrue(actual.isRetry());
+        }
+
+        @DisplayName("acquisition : 一時ファイルの書き込み失敗は再試行できる失敗（isRetry）として扱う")
+        @Test
+        void writeFailure_isRetryable(@TempDir final Path tempDir) throws IOException {
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zipBytes())));
+            server.enqueue(new MockResponse().setBody(new okio.Buffer().write(zipBytes())));
+            // 保存先がディレクトリを作れない（ファイルと衝突）状態にして書き込みを失敗させる
+            var blocked = tempDir.resolve("blocked");
+            Files.writeString(blocked, "file");
+            Mockito.doNothing().when(client).makeDirectory(any());
+
+            var actual = assertThrows(FundanalyzerRestClientException.class,
+                    () -> client.acquisition(blocked.toFile(), parameter));
+
+            assertTrue(actual.isRetry());
+        }
+
+        @DisplayName("acquisition : HTTP 404 は恒久的な失敗（isRetry ではない）のまま")
+        @Test
+        void notFound_isNotRetryable(@TempDir final Path tempDir) {
+            server.enqueue(new MockResponse().setResponseCode(404));
+            server.enqueue(new MockResponse().setResponseCode(404));
+
+            var actual = assertThrows(FundanalyzerRestClientException.class,
+                    () -> client.acquisition(tempDir.toFile(), parameter));
+
+            assertFalse(actual.isRetry());
+        }
+
         @DisplayName("acquisition : 1 回目が途中で切断され、再試行で全量が届くと、完全な zip が最終名で存在する")
         @Test
         void retryAfterInterruption_completeFile(@TempDir final Path tempDir) throws IOException {

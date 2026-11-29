@@ -355,8 +355,15 @@ public class EdinetClient {
         } catch (final CallNotPermittedException e) {
             throw new FundanalyzerRestClientException(EDINET + "との通信でサーキットブレーカーがオープンしました。", true);
         } catch (final Exception e) {
-            throw new FundanalyzerRestClientException(e.getMessage(), e.getCause());
+            // 通信の途中切断や書き込みの失敗（IO 起因）は一時的な失敗として再試行できる状態にする
+            throw new FundanalyzerRestClientException(
+                    e.getMessage(), e.getCause(), isTransientIoFailure(e));
         }
+    }
+
+    private static boolean isTransientIoFailure(final Exception e) {
+        return e instanceof FundanalyzerCircuitBreakerRecordException
+               && e.getCause() instanceof ResourceAccessException;
     }
 
     /**
