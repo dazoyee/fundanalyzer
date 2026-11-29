@@ -511,7 +511,7 @@ class EdinetClientTest {
             assertThrows(FundanalyzerRestClientException.class, () -> client.acquisition(tempDir.toFile(), parameter));
 
             assertFalse(Files.exists(tempDir.resolve("docId.zip")), "欠けた zip が最終名で残らないこと");
-            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")), "一時ファイルが残らないこと");
+            assertNoPart(tempDir);
         }
 
         @DisplayName("acquisition : 本文の途中切断は再試行できる失敗（isRetry）として扱う")
@@ -568,7 +568,7 @@ class EdinetClientTest {
             assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
 
             assertArrayEquals(zip, Files.readAllBytes(tempDir.resolve("docId.zip")));
-            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+            assertNoPart(tempDir);
         }
 
         @DisplayName("acquisition : 最終名の zip が既にあれば上書きせず成功とする")
@@ -581,10 +581,10 @@ class EdinetClientTest {
             assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
 
             assertArrayEquals(existing, Files.readAllBytes(tempDir.resolve("docId.zip")));
-            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+            assertNoPart(tempDir);
         }
 
-        @DisplayName("acquisition : 一時ファイルが残っていても上書きして取得し、最終名へ移す")
+        @DisplayName("acquisition : 固定名の古い一時ファイルには触れず（一時名は一意）、取得して最終名へ移す")
         @Test
         void leftoverPart_overwritten(@TempDir final Path tempDir) throws IOException {
             Files.write(tempDir.resolve("docId.zip.part"), "partial".getBytes());
@@ -594,7 +594,15 @@ class EdinetClientTest {
             assertDoesNotThrow(() -> client.acquisition(tempDir.toFile(), parameter));
 
             assertArrayEquals(zip, Files.readAllBytes(tempDir.resolve("docId.zip")));
-            assertFalse(Files.exists(tempDir.resolve("docId.zip.part")));
+            assertTrue(Files.exists(tempDir.resolve("docId.zip.part")), "固定名の既存ファイルには触れないこと");
+            assertNoPart(tempDir);
+        }
+
+        private static void assertNoPart(final Path dir) throws IOException {
+            try (var stream = Files.list(dir)) {
+                assertEquals(java.util.List.of(), stream.map(p -> p.getFileName().toString())
+                        .filter(n -> n.matches(".+\\.zip\\.\\d+\\.part")).toList(), "一時ファイルが残らないこと");
+            }
         }
 
         private static byte[] zipBytes() throws IOException {

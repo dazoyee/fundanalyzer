@@ -18,11 +18,13 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.SecureRandom;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -48,6 +50,10 @@ public class FileOperator {
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
+    /** 一時名に使う乱数. */
+    private static final SecureRandom RANDOM = new SecureRandom();
+    /** 一時ディレクトリの作成を試みる回数. */
+    private static final int TEMP_CREATE_ATTEMPTS = 10;
     /** ドライブ文字で始まるエントリ名を判定する正規表現. */
     private static final Pattern DRIVE_PREFIX = Pattern.compile("^[A-Za-z]:");
     /** 解凍の途中のディレクトリ名に付ける接尾辞. */
@@ -57,8 +63,12 @@ public class FileOperator {
     /** 提出日のディレクトリ名を判定する正規表現. */
     private static final Pattern DATE_NAME =
             Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
-    /** ダウンロード中の zip に付く接尾辞. */
-    private static final String PART_SUFFIX = ".zip.part";
+    /** ダウンロード中の zip の名前（一意の数字を含む）. */
+    private static final Pattern PART_NAME =
+            Pattern.compile("^.+\\.zip\\.\\d+\\.part$");
+    /** 解凍中のディレクトリの名前（一意の数字を含む）. */
+    private static final Pattern TEMP_NAME =
+            Pattern.compile("^.+\\.\\d+\\.tmp$");
     /** 拒否したエントリ名をログに出すときの最大文字数. */
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
     /** 展開時に読み書きするバッファの大きさ. */
@@ -93,10 +103,8 @@ public class FileOperator {
 
         final Path output =
                 fileOutputPath.toPath().toAbsolutePath().normalize();
-        final Path temp = output.resolveSibling(
-                nameOf(output) + TEMP_DIR_SUFFIX);
+        final Path temp = createTempDirectory(output);
         try {
-            deleteRecursively(temp);
             extract(new File(fileInputPath + ".zip"), temp);
             // 既存の展開先は削除せず、展開した内容だけを移す
             promote(temp, output);
@@ -263,6 +271,26 @@ public class FileOperator {
         return day != null && DATE_NAME.matcher(nameOf(day)).matches();
     }
 
+    // 展開先と同じ親に「名前.一意の数字.tmp」を作る。同時実行でも衝突しない。
+    private static Path createTempDirectory(final Path output)
+            throws IOException {
+        final Path parent = output.getParent();
+        if (parent == null) {
+            throw new IOException("展開先の親ディレクトリがありません。");
+        }
+        Files.createDirectories(parent);
+        for (int i = 0; i < TEMP_CREATE_ATTEMPTS; i++) {
+            final Path candidate = parent.resolve(nameOf(output) + "."
+                    + Long.toUnsignedString(RANDOM.nextLong()) + TEMP_DIR_SUFFIX);
+            try {
+                return Files.createDirectory(candidate);
+            } catch (final FileAlreadyExistsException e) {
+                // 重複したときは作り直す
+            }
+        }
+        throw new IOException("一時ディレクトリを作成できませんでした。");
+    }
+
     /**
      * 展開した一時ディレクトリの内容を展開先へ移す.
      *
@@ -364,17 +392,13 @@ public class FileOperator {
     }
 
     private static boolean isPartFile(final Path path) {
-        final String name = nameOf(path);
         return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-               && name.length() > PART_SUFFIX.length()
-               && name.endsWith(PART_SUFFIX);
+               && PART_NAME.matcher(nameOf(path)).matches();
     }
 
     private static boolean isTempDir(final Path path) {
-        final String name = nameOf(path);
         return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
-               && name.length() > TEMP_DIR_SUFFIX.length()
-               && name.endsWith(TEMP_DIR_SUFFIX);
+               && TEMP_NAME.matcher(nameOf(path)).matches();
     }
 
     /**

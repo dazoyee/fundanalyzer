@@ -263,7 +263,7 @@ class FileOperatorTest {
                     () -> fileOperator.decodeZipFile(tempDir.resolve("broken").toFile(), outputDir.toFile()));
 
             assertFalse(Files.exists(outputDir), "部分展開が最終名で残らないこと");
-            assertFalse(Files.exists(tempDir.resolve("broken-output.tmp")), "一時ディレクトリが残らないこと");
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -275,7 +275,7 @@ class FileOperatorTest {
             fileOperator.decodeZipFile(tempDir.resolve("ok").toFile(), outputDir.toFile());
 
             assertEquals("A", Files.readString(outputDir.resolve("a.txt"), StandardCharsets.UTF_8));
-            assertFalse(Files.exists(tempDir.resolve("ok-output.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -285,6 +285,7 @@ class FileOperatorTest {
             final Path outputDir = tempDir.resolve("re-output");
             Files.createDirectories(outputDir);
             Files.writeString(outputDir.resolve("stale.txt"), "stale");
+            // 固定名の古い一時ディレクトリ（この処理は同名を使わない）
             Files.createDirectories(tempDir.resolve("re-output.tmp"));
             Files.writeString(tempDir.resolve("re-output.tmp").resolve("junk.txt"), "junk");
 
@@ -293,7 +294,8 @@ class FileOperatorTest {
             assertTrue(Files.exists(outputDir.resolve("new.txt")));
             assertTrue(Files.exists(outputDir.resolve("stale.txt")), "zip に含まれない既存のファイルは残ること");
             assertFalse(Files.exists(outputDir.resolve("junk.txt")));
-            assertFalse(Files.exists(tempDir.resolve("re-output.tmp")));
+            assertTrue(Files.exists(tempDir.resolve("re-output.tmp/junk.txt")), "同名の既存ディレクトリには触れないこと");
+            assertNoTemp(tempDir);
         }
     }
 
@@ -317,7 +319,7 @@ class FileOperatorTest {
             assertTrue(Files.exists(zipDir.resolve("EdinetcodeDlInfo.zip")), "入力の zip が残ること");
             assertEquals("keep", Files.readString(zipDir.resolve("other.txt")));
             assertEquals("csv", Files.readString(company.resolve("EdinetcodeDlInfo.csv")), "同名は新しい内容に置き換わること");
-            assertFalse(Files.exists(tempDir.resolve("company.tmp")), "一時ディレクトリが残らないこと");
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -356,7 +358,7 @@ class FileOperatorTest {
 
             assertEquals("old", Files.readString(out.resolve("same.txt")));
             assertEquals("keep", Files.readString(out.resolve("zip/in.zip.keep")));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -378,6 +380,8 @@ class FileOperatorTest {
 
             assertEquals(1, seen.size());
             assertFalse(seen.get(0).startsWith(out), "一時ディレクトリが展開先の配下にないこと");
+            assertTrue(seen.get(0).getFileName().toString().matches("out\\.\\d+\\.tmp"),
+                    "一時ディレクトリの名前が一意であること: " + seen.get(0).getFileName());
         }
     }
 
@@ -437,7 +441,7 @@ class FileOperatorTest {
             failing(true, false, false, false).decodeZipFile(in.toFile(), out.toFile());
 
             assertEquals("a", Files.readString(out.resolve("a.txt")));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -449,7 +453,7 @@ class FileOperatorTest {
             failing(true, true, false, false).decodeZipFile(in.toFile(), out.toFile());
 
             assertEquals("a", Files.readString(out.resolve("a.txt")));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -462,7 +466,7 @@ class FileOperatorTest {
                     () -> failing(true, true, true, true).decodeZipFile(in.toFile(), out.toFile()));
 
             assertFalse(Files.exists(out));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -477,7 +481,7 @@ class FileOperatorTest {
 
             assertEquals("keep", Files.readString(out.resolve("keep.txt")));
             assertEquals("a", Files.readString(out.resolve("a.txt")));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
 
         @Test
@@ -492,7 +496,7 @@ class FileOperatorTest {
                     () -> failing(false, false, true, true).decodeZipFile(in.toFile(), out.toFile()));
 
             assertEquals("keep", Files.readString(out.resolve("keep.txt")));
-            assertFalse(Files.exists(tempDir.resolve("out.tmp")));
+            assertNoTemp(tempDir);
         }
     }
 
@@ -506,17 +510,21 @@ class FileOperatorTest {
             final Path edinet = tempDir.resolve("edinet/2026/NOVEMBER/2026-11-27");
             final Path decode = tempDir.resolve("decode/2026/NOVEMBER/2026-11-27");
             Files.createDirectories(edinet);
-            Files.createDirectories(decode.resolve("S100AAAA.tmp"));
-            Files.writeString(decode.resolve("S100AAAA.tmp").resolve("x.xbrl"), "x");
+            Files.createDirectories(decode.resolve("S100AAAA.123456.tmp"));
+            Files.writeString(decode.resolve("S100AAAA.123456.tmp").resolve("x.xbrl"), "x");
             Files.createDirectories(decode.resolve("S100BBBB"));
             Files.writeString(decode.resolve("S100BBBB").resolve("y.xbrl"), "y");
-            Files.writeString(edinet.resolve("S100AAAA.zip.part"), "partial");
+            Files.writeString(edinet.resolve("S100AAAA.zip.123456.part"), "partial");
+            Files.createDirectories(decode.resolve("S100CCCC.tmp"));
+            Files.writeString(edinet.resolve("S100CCCC.zip.part"), "u");
             Files.writeString(edinet.resolve("S100BBBB.zip"), "complete");
 
             FileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
 
-            assertFalse(Files.exists(edinet.resolve("S100AAAA.zip.part")));
-            assertFalse(Files.exists(decode.resolve("S100AAAA.tmp")));
+            assertFalse(Files.exists(edinet.resolve("S100AAAA.zip.123456.part")));
+            assertFalse(Files.exists(decode.resolve("S100AAAA.123456.tmp")));
+            assertTrue(Files.exists(decode.resolve("S100CCCC.tmp")), "固定名は対象外");
+            assertTrue(Files.exists(edinet.resolve("S100CCCC.zip.part")), "固定名は対象外");
             assertTrue(Files.exists(edinet.resolve("S100BBBB.zip")));
             assertTrue(Files.exists(decode.resolve("S100BBBB").resolve("y.xbrl")));
         }
@@ -631,6 +639,13 @@ class FileOperatorTest {
 
             assertTrue(result.isPresent());
             assertEquals(List.of("only.txt"), result.get());
+        }
+    }
+
+    private static void assertNoTemp(final Path dir) throws IOException {
+        try (java.util.stream.Stream<Path> stream = Files.list(dir)) {
+            assertEquals(List.of(), stream.map(p -> p.getFileName().toString())
+                    .filter(n -> n.matches(".+\\.\\d+\\.tmp")).toList(), "一時ディレクトリが残らないこと");
         }
     }
 

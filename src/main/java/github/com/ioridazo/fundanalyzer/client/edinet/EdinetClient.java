@@ -424,7 +424,10 @@ public class EdinetClient {
             throw new FileAlreadyExistsException(path.toString());
         }
 
-        final Path part = path.resolveSibling(path.getFileName() + PART_SUFFIX);
+        // 同じ書類を同時に処理しても一時ファイルが衝突しないよう、名前を一意にする
+        final Path dir = path.toAbsolutePath().getParent();
+        final Path part = Files.createTempFile(
+                dir, path.getFileName() + ".", PART_SUFFIX);
         try {
             final long copied = Files.copy(
                     file, part, StandardCopyOption.REPLACE_EXISTING);
