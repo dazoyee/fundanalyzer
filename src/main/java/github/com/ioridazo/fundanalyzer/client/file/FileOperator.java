@@ -89,7 +89,7 @@ public class FileOperator {
         final Path output =
                 fileOutputPath.toPath().toAbsolutePath().normalize();
         final Path temp = output.resolveSibling(
-                output.getFileName() + TEMP_DIR_SUFFIX);
+                nameOf(output) + TEMP_DIR_SUFFIX);
         try {
             deleteRecursively(temp);
             extract(new File(fileInputPath + ".zip"), temp);
@@ -132,7 +132,10 @@ public class FileOperator {
                 if (zipEntry.isDirectory()) {
                     Files.createDirectories(target);
                 } else {
-                    Files.createDirectories(target.getParent());
+                    final Path parent = target.getParent();
+                    if (parent != null) {
+                        Files.createDirectories(parent);
+                    }
                     try (OutputStream out = new BufferedOutputStream(
                             Files.newOutputStream(target))) {
                         int len;
@@ -244,14 +247,19 @@ public class FileOperator {
         }
     }
 
+    private static String nameOf(final Path path) {
+        final Path name = path.getFileName();
+        return name == null ? "" : name.toString();
+    }
+
     private static boolean isPartFile(final Path path) {
         return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-               && path.getFileName().toString().endsWith(".zip.part");
+               && nameOf(path).endsWith(".zip.part");
     }
 
     private static boolean isTempDir(final Path path) {
         return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
-               && path.getFileName().toString().endsWith(TEMP_DIR_SUFFIX);
+               && nameOf(path).endsWith(TEMP_DIR_SUFFIX);
     }
 
     /**
