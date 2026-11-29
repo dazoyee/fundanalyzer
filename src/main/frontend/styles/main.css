@@ -30,64 +30,6 @@
 }
 
 /*
- * space-y-* を 3 系の挙動に合わせる。
- * 3 系は「[hidden] 属性でない直前の兄弟がある要素」の上に余白を付ける。
- * 4 系は「最後の子でない要素」の下に余白を付けるため、display:none の兄弟
- * （hidden クラスなど）があると余白の位置が変わる。
- */
-@layer utilities {
-  .space-y-1 {
-    :where(& > :not(:last-child)) {
-      margin-block: 0;
-    }
-
-    & > :not([hidden]) ~ :not([hidden]) {
-      margin-top: calc(var(--spacing) * 1);
-    }
-  }
-
-  .space-y-2 {
-    :where(& > :not(:last-child)) {
-      margin-block: 0;
-    }
-
-    & > :not([hidden]) ~ :not([hidden]) {
-      margin-top: calc(var(--spacing) * 2);
-    }
-  }
-
-  .space-y-3 {
-    :where(& > :not(:last-child)) {
-      margin-block: 0;
-    }
-
-    & > :not([hidden]) ~ :not([hidden]) {
-      margin-top: calc(var(--spacing) * 3);
-    }
-  }
-
-  .space-y-4 {
-    :where(& > :not(:last-child)) {
-      margin-block: 0;
-    }
-
-    & > :not([hidden]) ~ :not([hidden]) {
-      margin-top: calc(var(--spacing) * 4);
-    }
-  }
-
-  .space-y-6 {
-    :where(& > :not(:last-child)) {
-      margin-block: 0;
-    }
-
-    & > :not([hidden]) ~ :not([hidden]) {
-      margin-top: calc(var(--spacing) * 6);
-    }
-  }
-}
-
-/*
  * フォーム部品の focus 時の枠線色（blue-600）を 3 系と同じ優先順位にする。
  * 3 系は @tailwindcss/forms の規則が詳細度で border-* ユーティリティに勝つが、
  * 4 系はユーティリティがレイヤーで優先されるため、色指定のあるフォーム部品で枠線色が変わらなくなる。
