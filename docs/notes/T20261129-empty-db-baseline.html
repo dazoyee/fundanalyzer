@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  T20261129 レビュー提示層（HTML）。一次情報源は docs/notes/T20261129-empty-db-baseline.md。
+  Markdown から再生成する使い捨て。git 管理対象外。Gate 判定の結論・承認者・コメントは Markdown 側に記載する。
+  外部依存なしの単一自己完結ファイル。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T20261129 — 空の MariaDB への Flyway 適用失敗の対処 ｜ タスク記録</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --accent: #1f6feb;
+    --todo-bg: #eaeef2; --todo-fg: #57606a; --req-bg: #fff4d6; --req-fg: #8a6d00;
+    --ok-bg: #dcfce7; --ok-fg: #15803d; --ng-bg: #fee2e2; --ng-fg: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 64px;
+    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.65; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .note { font-size: 12px; color: var(--muted); background: #eef2f6; border: 1px dashed var(--line);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 20px; }
+  header.task h1 { font-size: 22px; margin: 0 0 6px; }
+  header.task .summary { font-size: 15px; color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 16px; margin: 0 0 12px; }
+  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .gate-grid { grid-template-columns: 1fr; } }
+  .gate { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fcfcfd; }
+  .gate h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  [data-status="todo"] .badge { background: var(--todo-bg); color: var(--todo-fg); }
+  [data-status="requested"] .badge { background: var(--req-bg); color: var(--req-fg); }
+  .gate .ask { font-size: 13px; margin: 0 0 8px; }
+  .gate .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+  ul.impact { margin: 0; padding-left: 18px; font-size: 13px; }
+  .hit { color: var(--ng-fg); font-weight: 600; }
+  .miss { color: var(--muted); }
+  details { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+  details > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); list-style: none; padding: 6px 0; }
+  details > summary::before { content: "▸ "; }
+  details[open] > summary::before { content: "▾ "; }
+  details .body { padding: 6px 2px 10px; font-size: 14px; }
+  .tbl-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f8; font-weight: 600; white-space: nowrap; }
+  code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fcfcfd; }
+  .stage h4 { margin: 0 0 6px; font-size: 14px; }
+  .stage p { margin: 4px 0; font-size: 13px; }
+  .stage .stop { color: var(--ng-fg); }
+  .stage .ok { color: var(--ok-fg); }
+  .muted-block { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="note">
+    この HTML は<b>人間の閲覧窓口（提示層）</b>です。一次情報源は Markdown
+    （<code>docs/notes/T20261129-empty-db-baseline.md</code>）。Gate 判定の結論・承認者・コメントは必ず Markdown 側に記載してください。
+    本ファイルは Markdown から再生成可能な使い捨てです。
+  </p>
+
+  <header class="task">
+    <h1>T20261129 — 空の MariaDB への Flyway 適用失敗の対処（B 接頭辞の baseline migration）</h1>
+    <p class="summary"><code>V0.1.0__init_create.sql</code> の外部キーの型不一致で空の MariaDB に Flyway が通らない問題を、Flyway の baseline migration（B 接頭辞）を本番用の <code>locations</code> にだけ追加して解消する（既存の V ファイルは編集しない。本番の履歴・チェックサムは変えない）。</p>
+  </header>
+
+  <section class="card">
+    <h2>Gate 判定</h2>
+    <div class="gate-grid">
+      <div class="gate" data-status="requested">
+        <h3>Gate 1: 設計の承認 <span class="badge">依頼中</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 下の「承認者が選ぶ 5 点」を、推奨つきの選択肢から選ぶ。</p>
+        <p class="meta">承認者: — ／ 依頼日: 2026-11-29 ／ 回答日: —</p>
+        <p class="meta"><b>結論: 未記入</b></p>
+      </div>
+      <div class="gate" data-status="todo">
+        <h3>Gate 2: 最終確認 <span class="badge">未実施</span></h3>
+        <p class="ask"><b>判断してほしいこと:</b> 実装と検証が終わった後に記入する。</p>
+        <p class="meta">承認者: — ／ 依頼日: — ／ 回答日: —</p>
+        <p class="meta"><b>結論: 未記入</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>承認者が選ぶ 5 点（推奨は太字）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>#</th><th>判断事項</th><th>選択肢</th></tr>
+        <tr><td>1</td><td>方針</td><td><b>(a) B 接頭辞の baseline migration を本番用の <code>locations</code> にだけ追加する（推奨）</b> ／ (b) 文書化だけ（案 A と D） ／ (c) <code>beforeMigrate</code> コールバック</td></tr>
+        <tr><td>2</td><td>本番スキーマの読み取り取得と比較</td><td><b>(a) 読み取りのみで取得し、B の内容と照合してから B を確定する（推奨）</b> ／ (b) 取得せず、V0.1.0 の型だけ直したスキーマとの一致だけを根拠に確定する。取得するのは表定義・<code>flyway_schema_history</code>・本番サーバ上の <code>release/config/application-prod.yml</code> の Flyway 設定のみ（本番への操作にあたるため承認が要る）</td></tr>
+        <tr><td>3</td><td>自動テストへの組み込み（Testcontainers の依存追加）</td><td><b>(a) 追加しない。手元の Docker の検証手順を文書に残す（推奨）</b> ／ (b) test スコープで Testcontainers（MariaDB）を追加 ／ (c) 後続タスク</td></tr>
+        <tr><td>4</td><td>B の版の運用</td><td><b>(a) B は作成時の最新の V の版（B0.4.8）で固定し、以降の V は従来どおり追加。作り直しは古い V を畳みたいときだけ（推奨）</b> ／ (b) リリースごとに作り直す</td></tr>
+        <tr><td>5</td><td>空 DB からの構築手順の置き場</td><td><b>(a) <code>CONTRIBUTING.md</code> に新しい節を追加し、<code>CLAUDE.md</code> の永続化の項からリンク（推奨）</b> ／ (b) <code>README.md</code> ／ (c) <code>docs/</code> に専用ファイルを新設</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>重要な変更ポイントと確認してほしい観点（Gate 1）</h2>
+    <p><b>重要な変更ポイント</b></p>
+    <ol>
+      <li>原因は <code>V0.1.0</code> の <code>company.industry_id</code>（<code>INT(10)</code>）と <code>industry.id</code>（<code>BIGINT UNSIGNED</code>）を結ぶ外部キーの型不一致。空の MariaDB 10.7.3 で Error 1005（errno 150）になることを再現した。</li>
+      <li>新規に <code>src/main/resources/db/baseline/B0.4.8__baseline.sql</code>（全表のスキーマと、V が投入する初期データ 4 表）を追加し、<code>application-prod.yml</code> の <code>spring.flyway.locations</code> に足す。dev の <code>locations</code> は変えない（H2 の経路は変わらない。設定の読みによる）。</li>
+      <li>試作（MariaDB 10.7.3、Flyway 12.4.0 無償版）で、空 DB では B だけが適用され以降の V だけが続くこと、履歴がある DB では B が無視され何も適用されないこと、B 経由と V 経由のスキーマが一致することを確かめた。</li>
+      <li>既存の V ファイルは編集しない。本番の履歴表とチェックサムは変わらない（試作で確認）。</li>
+      <li>B は「V0.1.0 の型だけ直して baseline 0.1.0 から全 V を適用した DB」のダンプから作る。ただし本番の実スキーマが V0.1.0 と一致する保証はなく、確かめるには上記判断 2 の読み取りが要る。</li>
+    </ol>
+    <p><b>確認してほしい観点</b></p>
+    <ol>
+      <li>本番スキーマを読み取る承認（判断 2）。取得するものと、取得しないもの（データ行・資格情報）の範囲が妥当か。</li>
+      <li>本番の実スキーマが V0.1.0 と食い違っていた場合、B を本番に合わせる前提でよいか（本番を直す変更は本タスクに含めない）。</li>
+      <li>アプリ（Spring Boot）の実起動での確認は未実施で、Flyway API を直接呼んだ試作で代えている。これを許容してよいか。</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>影響範囲 早見</h2>
+    <ul class="impact">
+      <li>参照層: <span class="miss">該当なし</span>（Java のシンボル・SQL の列名は変えない。追加は SQL ファイル 1 本と設定値 1 つ）</li>
+      <li>状態層: <span class="miss">該当なし</span>（ステータス値・遷移ルールは変えない）</li>
+      <li>データ層: <span class="hit">該当</span>（既存の本番データは変えない。B の中身が本番の実スキーマと一致する必要がある）</li>
+      <li>インフラ影響: <span class="hit">C・I・J が該当</span>、他は該当なし（Markdown 3.4）</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>原因と試作の結果（MariaDB 10.7.3、Flyway 12.4.0）</h2>
+    <p>凡例: 試作で確認 = 手元の Docker で実行して確かめた。推測・未確認は明記する。</p>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>確かめたこと</th><th>結果</th></tr>
+        <tr><td>失敗の再現（B なし、空 schema）</td><td>V0.1.0 が Error 1005（errno 150）で失敗。Connector/J 9.7.0・26.10.0 とも同じ</td></tr>
+        <tr><td>a: 空 DB に B 入りの <code>locations</code></td><td>B0.4.8 だけが適用（1 件）。V0.1.0〜V0.4.7 は BELOW_BASELINE、V0.4.8 は BASELINE_IGNORED。履歴表は 1 行（SQL_BASELINE）。試験用 V0.4.9 を足すと V0.4.9 だけが適用</td></tr>
+        <tr><td>b: 履歴がある DB（V0.1.0 の型を直して baseline 0.1.0 から全 V 適用）に B 入りの <code>locations</code></td><td>validate 成功、migrate 0 件。履歴表（checksum を含む全行）とスキーマ dump が前後で一致。B は IGNORED。V0.4.9 を足すと V0.4.9 だけが適用</td></tr>
+        <tr><td>b': 履歴が V0.4.3 までの DB に B 入りの <code>locations</code></td><td>V0.4.4〜V0.4.8 の 5 本が通常どおり適用され、B は無視。最終スキーマは B 経由と一致</td></tr>
+        <tr><td>c: B 経由と V 経由のスキーマ</td><td><code>mariadb-dump --no-data</code>（履歴表除外、AUTO_INCREMENT 除去）の差分なし。初期データ 4 表の全行・AUTO_INCREMENT の現在値も一致</td></tr>
+        <tr><td>JAR 内の classpath 走査</td><td>空 DB は B だけ適用、履歴あり DB は validate 成功・migrate 0 件</td></tr>
+        <tr><td>d: dev・test（H2）への影響</td><td><b>実行していない。</b>設定の読みで影響なしと判断（<code>application-dev.yml</code> の <code>locations</code> は <code>db/migration</code> と <code>db/dataset</code> を明示し、B の場所を含まない）</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li>V が投入する初期データ（<code>bs_subject</code> 3、<code>pl_subject</code> 16、<code>scraping_keyword</code> 16、<code>view_filter_setting</code> 1）は B に含める必要がある。スキーマだけでは空になる。</li>
+      <li>単独の <code>validate</code> は、未適用の V があると B の有無に関わらず失敗する（対照実験で確認）。アプリは <code>migrate()</code> を呼ぶので影響しない。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>対処案の比較</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>案</th><th>空 DB から自動再現</th><th>本番の履歴・チェックサム</th><th>dev・test</th><th>保守</th></tr>
+        <tr><td>A 文書化のみ</td><td>できない（手作業）</td><td>影響なし</td><td>影響なし</td><td>小。手順が人に依存</td></tr>
+        <tr><td><b>B B 接頭辞の baseline migration（推奨）</b></td><td>できる（試作 a）</td><td>影響なし（試作 b・b'）</td><td>影響なし見込み（<code>locations</code> を分ける）</td><td>中。DDL の二重管理。本番との照合が要る</td></tr>
+        <tr><td>C beforeMigrate コールバック</td><td>できる見込み（試作していない）</td><td>毎回走り、本番でも表を作る経路が増える</td><td>分離に工夫が要る</td><td>中〜大。V0.1.0 の無効化という回避策</td></tr>
+        <tr><td>D 手順書と DDL の別置き</td><td>手順どおりなら可</td><td>影響なし</td><td>影響なし</td><td>小〜中。CI で検証されず陳腐化しやすい</td></tr>
+      </table>
+    </div>
+    <p>推奨は案 B。空 DB から <code>migrate</code> 一発で再現でき、既存の V を触らず、本番の履歴・チェックサムは変わらず、H2 の経路を分けられる。デファクト優先ルールの優先順位 2（利用中のツールの公式機能）にあたる。空 DB を作る予定がないなら、案 A と D で足りる。</p>
+  </section>
+
+  <section class="card">
+    <h2>本番への影響（チェックサム・validate・履歴表）</h2>
+    <ul>
+      <li>チェックサム: 既存の V ファイルは変更しないので、履歴表のチェックサムと一致し続ける（試作 b）。</li>
+      <li>validate: B を足しても validate・migrate は成功し、追加の設定（<code>ignoreMigrationPatterns</code> 等）は不要だった。B は info 上 IGNORED と表示され、警告・エラーにはならない。</li>
+      <li>履歴表: 既存の本番では B の行は追加されない。V0.4.9 以降は従来どおり適用される。</li>
+      <li>B が使われるのは、履歴表が無い空の schema への初回適用だけで、本番の通常運用では起きない。</li>
+      <li>未確認: 本番サーバ上の <code>release/config/application-prod.yml</code> が <code>spring.flyway.locations</code> を上書きしていれば、そこにも B の場所を足す必要がある。本番の <code>flyway_schema_history</code> の実内容も依頼文の前提による。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>B の中身の作り方（概要。手順の全文は Markdown 3.6.1）</h2>
+    <ol>
+      <li>使い捨ての <code>mariadb:10.7.3</code> を起動する（ポートは 3306 を避け、資格情報はその場の乱数でファイルに残さない）。</li>
+      <li>空の schema に、V0.1.0 の <code>industry_id</code> だけ <code>BIGINT UNSIGNED</code> に直した DDL（一時ファイル）を流す。mariadb CLI には <code>--default-character-set=utf8mb4</code> を付ける。</li>
+      <li>本番と同じ設定（baseline-on-migrate、baseline-version 0.1.0、<code>db/migration</code> のみ）で V0.1.1 以降を適用する（「V 経由の DB」）。</li>
+      <li><code>mariadb-dump --no-data --skip-comments --compact --skip-triggers --ignore-table=&lt;schema&gt;.flyway_schema_history</code> でスキーマを出し、<code>AUTO_INCREMENT=n</code> と <code>/*!40101 SET ...*/</code> の行を除く。</li>
+      <li>行のある表だけ <code>--no-create-info --skip-extended-insert --complete-insert</code> で INSERT を出す。初期データは本番ではなく、この未編集の DB から作る。</li>
+      <li>先頭に <code>SET FOREIGN_KEY_CHECKS = 0;</code>、末尾に <code>= 1;</code> を付け、<code>B&lt;最新の V の版&gt;__baseline.sql</code> とする。</li>
+      <li>検証: 空 schema で B だけが適用される／V 経由の DB とスキーマ・初期データが一致する／履歴がある DB で validate・migrate が何も適用しない／（判断 2 を承認した場合）本番のスキーマ定義との差分。</li>
+    </ol>
+    <p>空 DB からの構築手順の置き場は <code>CONTRIBUTING.md</code> の新しい節（判断 5 の推奨）。<code>CLAUDE.md</code> の永続化の項からリンクする。</p>
+  </section>
+
+  <section class="card">
+    <h2>確かめられなかった点</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>未確認の事項</th><th>備考</th></tr>
+        <tr><td>本番の <code>industry_id</code> / <code>id</code> の型、本番スキーマ全体と B の一致</td><td>本番へ接続していない。判断 2</td></tr>
+        <tr><td>本番サーバ上の <code>release/config/application-prod.yml</code> の Flyway 設定、本番の履歴表の実内容</td><td>判断 2 の読み取り対象</td></tr>
+        <tr><td>アプリ（Spring Boot）の実起動経由の Flyway の挙動</td><td>Flyway API の直接呼び出しで代用</td></tr>
+        <tr><td>dev・test（H2）の実行確認</td><td>設定の読みで判断</td></tr>
+        <tr><td>案 C（コールバック）の実機の動作</td><td>試作していない</td></tr>
+        <tr><td>MySQL 8 での挙動、型不一致が失敗する版の範囲</td><td>MariaDB 10.7.3 のみ確認。MySQL 8 は MariaDB 専用構文で別に落ちる見込み（推測）</td></tr>
+        <tr><td>Flyway の B 接頭辞の公式ページの直接取得</td><td>無償版での動作は実機で確認。仕様の記述は二次情報</td></tr>
+        <tr><td>CI（<code>windows-latest</code>）での Docker の Linux コンテナ、Spring Boot 4.1 向けの Testcontainers の依存名</td><td>判断 3 の材料。使えない見込みは推測</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>スコープ外</h2>
+    <ul>
+      <li>V0.1.0 の編集、本番スキーマの変更、本番の型の修正。</li>
+      <li>MySQL 8 への対応（MariaDB 専用の構文を含むため別問題）。</li>
+      <li><code>db/dataset</code> の変更（dataset は prod の <code>locations</code> に含めない）。</li>
+      <li>Testcontainers の導入（判断 3 で承認された場合を除く）。</li>
+      <li>本番リリースと本番での動作確認（別途承認）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>完了条件（概要）</h2>
+    <ul>
+      <li>機能: <code>db/baseline/B&lt;版&gt;__baseline.sql</code> の追加、<code>application-prod.yml</code> の <code>locations</code> への追記。dev の <code>locations</code> は変えない。</li>
+      <li>テスト: 手元の Docker での空 DB・履歴あり DB・途中までの DB・JAR 内走査の検証、スキーマ・初期データの一致、H2 のテスト一式が同じ件数で通ること、アプリ実起動での Flyway ログ確認。判断 2 を承認した場合は本番スキーマとの差分。</li>
+      <li>ドキュメント: 空 DB の構築手順と B の作り方（<code>CONTRIBUTING.md</code>）、<code>CLAUDE.md</code> の追記。</li>
+      <li>ブランチ <code>feature/empty-db-baseline</code>。リリースは他の修正と合わせて v2.6.1（直前に別途承認）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>レビュー詳細</h2>
+    <details>
+      <summary>重点観点</summary>
+      <div class="body">
+        <ul>
+          <li>影響範囲分析の網羅（Markdown 3.4）／三本柱の確認（3.5・3.6）／スコープ確定（3.7・3.10）／依存追加判断（本案は依存を追加しない。Testcontainers は判断 3）／完了条件（3.7）。</li>
+          <li>事実と推測の区別: 試作で確かめたこと（ステップ 2）と、確かめられなかったこと（3.9）を分けて記載した。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>更新履歴</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>日付</th><th>概要</th></tr>
+        <tr><td>2026-11-29</td><td>初版（Gate 1 依頼）。原因の再現、対処案 4 案の比較、試作結果、推奨、承認者が決める 5 点を記載</td></tr>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
