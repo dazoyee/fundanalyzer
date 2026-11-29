@@ -55,10 +55,10 @@ public class FileOperator {
 
     /** 展開後の総サイズの上限(バイト). */
     @Value("${app.config.scraping.decode-limit.max-total-bytes}")
-    long maxTotalBytes = Long.MAX_VALUE;
+    private long maxTotalBytes = Long.MAX_VALUE;
     /** 展開するエントリ数の上限（ディレクトリも数える）. */
     @Value("${app.config.scraping.decode-limit.max-entries}")
-    int maxEntries = Integer.MAX_VALUE;
+    private int maxEntries = Integer.MAX_VALUE;
 
     /** 移動の再試行の既定の待ち時間(ミリ秒). */
     private static final int MOVE_RETRY_INTERVAL_MILLIS = 200;
@@ -92,6 +92,17 @@ public class FileOperator {
     int moveRetryIntervalMillis = MOVE_RETRY_INTERVAL_MILLIS;
 
     FileOperator() {
+    }
+
+    /**
+     * 展開の上限を差し替える（Spring を通さずに生成するテスト用）.
+     *
+     * @param totalBytes 展開後の総サイズの上限(バイト)
+     * @param entries    エントリ数の上限
+     */
+    final void limitTo(final long totalBytes, final int entries) {
+        this.maxTotalBytes = totalBytes;
+        this.maxEntries = entries;
     }
 
     /**
@@ -188,7 +199,7 @@ public class FileOperator {
                             totalBytes += len;
                             if (totalBytes > maxTotalBytes) {
                                 throw limitExceeded(
-                                        "展開後の総サイズ(バイト)", maxTotalBytes, zipFile);
+                                    "総サイズ(バイト)", maxTotalBytes, zipFile);
                             }
                             out.write(buffer, 0, len);
                         }

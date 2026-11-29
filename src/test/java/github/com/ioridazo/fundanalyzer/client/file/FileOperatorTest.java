@@ -149,8 +149,7 @@ class FileOperatorTest {
 
         @BeforeEach
         void limits() {
-            fileOperator.maxTotalBytes = LIMIT_BYTES;
-            fileOperator.maxEntries = LIMIT_ENTRIES;
+            fileOperator.limitTo(LIMIT_BYTES, LIMIT_ENTRIES);
         }
 
         @Test
@@ -277,7 +276,7 @@ class FileOperatorTest {
         @DisplayName("設定値を変えると上限が変わる")
         void 設定値を変える(@TempDir final Path tempDir) throws IOException {
             createZip(tempDir.resolve("z.zip"), List.of(new ZipEntryData("a.bin", new byte[101])));
-            fileOperator.maxTotalBytes = 101;
+            fileOperator.limitTo(101, LIMIT_ENTRIES);
 
             fileOperator.decodeZipFile(tempDir.resolve("z").toFile(), tempDir.resolve("out").toFile());
 
@@ -319,15 +318,19 @@ class FileOperatorTest {
 
         @Test
         @DisplayName("prod でも既定値が効き、FileOperator に注入される")
-        void prodでも効く() {
+        void prodでも効く() throws ReflectiveOperationException {
             final ConfigurableEnvironment env = environment("application.yml", "application-prod.yml");
             try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
                 context.setEnvironment(env);
                 context.register(FileOperator.class);
                 context.refresh();
                 final FileOperator bean = context.getBean(FileOperator.class);
-                assertEquals(524_288_000L, bean.maxTotalBytes);
-                assertEquals(10_000, bean.maxEntries);
+                final var field = FileOperator.class.getDeclaredField("maxTotalBytes");
+                field.setAccessible(true);
+                assertEquals(524_288_000L, field.get(bean));
+                final var entries = FileOperator.class.getDeclaredField("maxEntries");
+                entries.setAccessible(true);
+                assertEquals(10_000, entries.get(bean));
             }
         }
     }

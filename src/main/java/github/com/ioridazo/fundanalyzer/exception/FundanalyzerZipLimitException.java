@@ -9,6 +9,11 @@ import java.io.IOException;
  */
 public class FundanalyzerZipLimitException extends IOException {
 
+    /**
+     * コンストラクタ.
+     *
+     * @param message メッセージ
+     */
     public FundanalyzerZipLimitException(final String message) {
         super(message);
     }
