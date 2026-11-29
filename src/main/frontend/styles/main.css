@@ -11,18 +11,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Tailwind 3 から見た目を変えないための互換スタイル。
- * 既定値が変わった項目（枠線色・ボタンのカーソル・プレースホルダ色）を 3 系の値へ戻す。
+ * Tailwind 4 の button は cursor が default になるため、押せることが伝わるよう pointer にする。
+ * 公式のアップグレードガイドが示す書き方と同じ。
  */
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
