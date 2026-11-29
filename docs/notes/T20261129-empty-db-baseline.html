@@ -80,11 +80,11 @@
         <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
         <p class="meta"><b>結論: 合格</b>（決定事項 1〜5 はすべて推奨案）</p>
       </div>
-      <div class="gate" data-status="todo">
-        <h3>Gate 2: 最終確認 <span class="badge">未実施</span></h3>
-        <p class="ask"><b>判断してほしいこと:</b> 実装と検証が終わった後に記入する。</p>
-        <p class="meta">承認者: — ／ 依頼日: — ／ 回答日: —</p>
-        <p class="meta"><b>結論: 未記入</b></p>
+      <div class="gate" data-status="passed">
+        <h3>Gate 2: 最終確認 <span class="badge">合格</span></h3>
+        <p class="ask"><b>コメント:</b> 保留だった初期データは、本番のマスタも初期スキーマに含める。</p>
+        <p class="meta">承認者: iori-oiso ／ 依頼日: 2026-11-29 ／ 回答日: 2026-11-29</p>
+        <p class="meta"><b>結論: 合格</b></p>
       </div>
     </div>
   </section>
@@ -236,8 +236,31 @@
     </ul>
     <p><b>保留（承認者の判断）</b></p>
     <ul>
-      <li>V が投入する初期データは 4 表の 36 行だけで、<code>db/dataset/V1.0.0__init_insert.sql</code>（dev 専用）が投入する業種・科目・キーワードは B に含まれない。空 DB から構築したアプリには別途の投入が要る可能性がある。</li>
+      <li>（解消。下の「Gate 2 後の追加作業」）V が投入する初期データだけでは、業種・科目・キーワードが不足していた。</li>
       <li>本番 DB の既定文字コードは読み取っていない（表は明示するため影響しない。履歴表のみ DB 既定に従う）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Gate 2 後の追加作業: 本番のマスタを初期スキーマに含める（Markdown 4.5）</h2>
+    <p>Gate 2 は合格。コメントは「保留だった初期データは、本番のマスタも初期スキーマに含める」。本番から読み取りで受け取ったマスタの行（<code>industry</code> 40、<code>bs_subject</code> 28、<code>pl_subject</code> 49、<code>scraping_keyword</code> 31、<code>view_filter_setting</code> 1）で B の初期データを差し替えた。</p>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>表</th><th>V 由来の行と本番の照合</th></tr>
+        <tr><td><code>bs_subject</code> 3 行</td><td>内容は本番に含まれる。<code>id</code> が違う（本番 27〜29）</td></tr>
+        <tr><td><code>pl_subject</code> 16 行</td><td>内容は本番に含まれる。<code>id</code> が違う（本番 34〜49）</td></tr>
+        <tr><td><code>scraping_keyword</code> 16 行</td><td>内容は本番に含まれる。<code>id</code> が違う（本番 18〜33）</td></tr>
+        <tr><td><code>industry</code></td><td>V 由来は 0 行。本番は 40 行</td></tr>
+        <tr><td><code>view_filter_setting</code></td><td>値は V 由来の既定値と一致（本番に利用者の変更の形跡なし）。B には V 由来の既定値を入れる</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li>内容の食い違いは無し。149 行に個人情報・資格情報・URL・環境固有のパスは無かった。マスタ 4 表（148 行）は本番の行を <code>id</code>・<code>created_at</code> ごと採用。</li>
+      <li>空 DB に適用後、マスタ 4 表は <code>prod-master.sql</code> と全列で一致。<code>AUTO_INCREMENT</code> の次の値は 41・30・50・34（最大 <code>id</code> は 40・29・49・33）で、各表に 1 行 <code>INSERT</code> して衝突なし。</li>
+      <li>本番を模した DB: <code>validate</code> 成功、<code>migrate</code> 0 件。履歴・スキーマ・マスタが前後で一致。</li>
+      <li>実アプリ（prod プロファイル、外部通信なし）を空 DB に対して起動: B だけ適用、health <code>UP</code>、スキーマとマスタは本番と一致。</li>
+      <li><code>./mvnw -B clean test -DexcludedGroups=playwright</code>: 1094 件、失敗 0。</li>
+      <li>文書: <code>CONTRIBUTING.md</code> の構築後の状態（行があるのは 5 表、企業一覧などは EDINET からの取り込みが要る）と B の作り直し手順（マスタの取得）を更新。</li>
     </ul>
   </section>
 
@@ -282,6 +305,7 @@
         <tr><th>日付</th><th>概要</th></tr>
         <tr><td>2026-11-29</td><td>初版（Gate 1 依頼）。原因の再現、対処案 4 案の比較、試作結果、推奨、承認者が決める 5 点を記載</td></tr>
         <tr><td>2026-11-29</td><td>Gate 1 合格を記録。本番スキーマとの差の一覧、B0.4.8 の実装、Docker と実起動での検証、文書の更新を記載</td></tr>
+        <tr><td>2026-11-29</td><td>Gate 2 合格を記録。本番のマスタを B に含める追加作業（照合・差し替え・検証・文書）を記載</td></tr>
       </table>
     </div>
   </section>

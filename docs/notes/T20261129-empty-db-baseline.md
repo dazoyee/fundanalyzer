@@ -7,7 +7,7 @@
 | Gate | 状態 | 承認者 | 回答日 |
 |---|---|---|---|
 | Gate 1: 設計の承認 | 合格 | iori-oiso | 2026-11-29 |
-| Gate 2: 最終確認   | 未実施 |  |  |
+| Gate 2: 最終確認   | 合格 | iori-oiso | 2026-11-29 |
 
 ## 影響範囲タイプ 早見
 - 参照層: 該当なし（Java のシンボル・SQL の列名は変えない。追加するのは SQL ファイル 1 本と `application-prod.yml` の `locations` の値のみ）
@@ -80,11 +80,11 @@
 ### レビュアー記入欄
 | 項目 | 内容 |
 |---|---|
-| 承認者 |  |
-| レビュー依頼日 |  |
-| 回答日 |  |
-| **結論** |  |
-| **コメント** |  |
+| 承認者 | iori-oiso |
+| レビュー依頼日 | 2026-11-29 |
+| 回答日 | 2026-11-29 |
+| **結論** | **合格** |
+| **コメント** | 「保留だった初期データは、本番のマスタも初期スキーマに含める」。ステップ 4 の 4.5 で対応 |
 
 ---
 
@@ -318,7 +318,7 @@ B の設計:
 
 #### 4.2 B の作成
 - `src/main/resources/db/baseline/B0.4.8__baseline.sql`（372 行、`CREATE TABLE` 18、`INSERT` 36）。スキーマ部分は本番の表定義を空 DB に流し、`mariadb-dump --no-data --skip-comments --compact --skip-triggers`（`flyway_schema_history` 除外、`AUTO_INCREMENT=n` 除去、`/*!40101 SET ...*/` 行除去）で出力した。表の文字コードは本番どおり `utf8mb3` を明示するため、DB の既定文字コードに依存しない。
-- 初期データは V 由来の DB（V0.1.0 の型だけ直して V0.1.1〜V0.4.8 を適用）から、行のある 4 表（`bs_subject` 3、`pl_subject` 16、`scraping_keyword` 16、`view_filter_setting` 1）を `INSERT` で出力した。`created_at`・`updated_at` は生成時刻を埋め込まないよう除き、既定値に任せる。この 36 行が本番の表定義（`int(11)` の `id`、`utf8mb3`）に入り、V 由来の DB と一致することを確認した（4.3 a）。
+- （Gate 2 後に、マスタ 4 表は本番の行へ差し替えた。4.5。以下は差し替え前の記録）初期データは V 由来の DB（V0.1.0 の型だけ直して V0.1.1〜V0.4.8 を適用）から、行のある 4 表（`bs_subject` 3、`pl_subject` 16、`scraping_keyword` 16、`view_filter_setting` 1）を `INSERT` で出力した。`created_at`・`updated_at` は生成時刻を埋め込まないよう除き、既定値に任せる。この 36 行が本番の表定義（`int(11)` の `id`、`utf8mb3`）に入り、V 由来の DB と一致することを確認した（4.3 a）。
 - `application-prod.yml` の `spring.flyway.locations` を `classpath:db/migration,classpath:db/baseline` にした。`application-dev.yml`・既存の V ファイル・`db/dataset` は変更していない（`git diff` で 0 件）。
 - 3.6.1 の手順（V 由来の DB のダンプから B を作る）は、本番との差が見つかったため上記のスキーマの取り方に置き換わった。手順の正本は `CONTRIBUTING.md` の「空の DB からの構築と検証」。
 
@@ -339,9 +339,36 @@ B の設計:
 
 #### 4.4 設計との差と保留
 - 試作の B が本番と一致しなかった（4.1）。設計の方針どおり本番に合わせて B を作り直した。
-- 保留（設計の外。判断は承認者）: V が投入する初期データは 4 表の 36 行だけで、`db/dataset/V1.0.0__init_insert.sql`（dev 専用）が投入する業種・科目・キーワードは B に含まれない。本番の `bs_subject` の `AUTO_INCREMENT` は 30 で、V 由来の 3 行より多くの科目を持つと見られる（行は取得していない）。空の DB から構築したアプリは、この不足分を別途投入しないと決算の取り込みに必要な科目・キーワードが足りない可能性がある。3.2 の「スキーマだけの B ではアプリが動かなくなるため初期データも含める」は、V 由来の行だけでは十分でない。
+- 保留（Gate 2 で解消。4.5 参照）: V が投入する初期データは 4 表の 36 行だけで、`db/dataset/V1.0.0__init_insert.sql`（dev 専用）が投入する業種・科目・キーワードは B に含まれない。本番の `bs_subject` の `AUTO_INCREMENT` は 30 で、V 由来の 3 行より多くの科目を持つと見られる（行は取得していない）。空の DB から構築したアプリは、この不足分を別途投入しないと決算の取り込みに必要な科目・キーワードが足りない可能性がある。3.2 の「スキーマだけの B ではアプリが動かなくなるため初期データも含める」は、V 由来の行だけでは十分でない。
 - 保留: 本番 DB の既定文字コード（`CREATE DATABASE` 時の指定）は読み取っていない。B は表ごとに文字コードを明示するので表には影響しないが、空の DB 構築時の `flyway_schema_history` の文字コードは DB の既定に従う。
 - 保留: 本番にだけ存在する `index_submit_date` などは B に取り込んだ（本番と一致させる方針）。V のマイグレーションが前提とするインデックス名（例: `uk_*`）が本番に存在しないため、将来 V でインデックス名を指定して変更・削除する場合は、本番の実名を使う必要がある。
+
+#### 4.5 Gate 2 後の追加作業: 本番のマスタを初期スキーマに含める
+Gate 2 の結論は合格で、コメントは「保留だった初期データは、本番のマスタも初期スキーマに含める」。本番から読み取りでマスタの行（`mariadb-dump --no-create-info --complete-insert --skip-extended-insert`、utf8mb4。`industry` 40、`bs_subject` 28、`pl_subject` 49、`scraping_keyword` 31、`view_filter_setting` 1、計 149 行）を受け取り、B の初期データを差し替えた。本番へは接続していない。
+
+**照合（差し替え前）**: V 由来の 35 行（`bs_subject` 3、`pl_subject` 16、`scraping_keyword` 16）と、`view_filter_setting` 1 行を、本番の行と内容で突き合わせた。
+| 表 | V 由来 | 本番に内容が含まれるか | 差 |
+|---|---|---|---|
+| `bs_subject` | 3 行（`id` 1〜3） | 3 行とも含まれる | `id` が違う（本番は 27〜29） |
+| `pl_subject` | 16 行（`id` 1〜16） | 16 行とも含まれる | `id` が違う（本番は 34〜49） |
+| `scraping_keyword` | 16 行（`id` 1〜16） | 16 行とも含まれる | `id` が違う（本番は 18〜33） |
+| `industry` | 0 行 | - | 本番は 40 行 |
+| `view_filter_setting` | 1 行 | 値が一致（120.00 / 10000.00 / 0.500 / 100.00 / 300） | 差なし。本番の `updated_at` は `V0.4.5` の適用時刻（2026-07-18 10:16:31）で、利用者による変更の形跡は無い |
+- 内容に食い違い（同じ `keyword` で `remarks` や `priority` が違う、など）は無かった。本番にだけある行は `bs_subject` 25、`pl_subject` 33、`scraping_keyword` 15。`id` は本番では欠番がある（`bs_subject` の 26、`scraping_keyword` の 13・15）。
+- 結論: V 由来の行は、`id` を除き本番の行に含まれる。本番の行を `id` ごと採用しても、V 由来の行の内容は失われない。以降の `V` が既存の行を参照する場合は、本番と V 由来で `id` が異なる点に注意する。
+
+**目で確かめた結果**: 149 行すべてに、個人情報・資格情報・URL・環境固有のパス（ドライブ名やユーザーのパス）は無かった。内容は、業種名と係数（`operating_profit_weight`・`current_liabilities_ratio`・`cost_of_equity`）、XBRL の科目の ID と名称、スクレイピングのキーワード（`jpcrp_cor:...` 等）と備考。`password`・`secret`・`token`・`@`・`http` の文字列検索も 0 件。
+
+**B の差し替え**: マスタ 4 表（148 行）は本番の `INSERT` 行をそのまま（`id` と `created_at` は本番の値）、`view_filter_setting` 1 行は V 由来の既定値（`updated_at` は除き既定値に任せる）。スキーマ部分は変更なし。B は 486 行（`CREATE TABLE` 18、`INSERT` 149）。生成は、本番の表定義を流した DB と取得した行、V 由来の DB から行った。
+
+**検証（やり直し）**:
+| # | 確かめたこと | 結果 |
+|---|---|---|
+| a | 空 DB に Flyway | `migrationsExecuted=1`、履歴は `0.4.8 baseline SQL_BASELINE`（チェックサム -866361968）の 1 行。スキーマは本番の表定義と差分なし。マスタ 4 表の 148 行は `prod-master.sql` と全列（`id`・`created_at` を含む）で一致。`view_filter_setting` は V 由来の既定値 |
+| 2 | `AUTO_INCREMENT` の次の値 | `industry` 41（最大 40）、`bs_subject` 30（最大 29）、`pl_subject` 50（最大 49）、`scraping_keyword` 34（最大 33）。各表に 1 行 `INSERT` すると新しい `id` は 41・30・50・34 で、衝突しない |
+| b | 本番を模した DB（表定義、履歴 28 行、マスタ 149 行） | `Successfully validated 30 migrations`、`No migration necessary`、`migrationsExecuted=0`。履歴・スキーマ・マスタ（`AUTO_INCREMENT` を含む全出力、514 行）が前後で一致 |
+| c | prod プロファイルの実アプリを空 DB に対して起動（前回と同じ設定: 接続先とポートの上書き、`rest-client` の 6 つの `base-uri` を `http://127.0.0.1:9` に、起動確認後すぐ停止） | B だけ適用（`Successfully applied 1 migration`）。`Started FundanalyzerApplication in 6.382 seconds`、health は `UP`、画面は HTTP 200。DB 以外への確立済み接続 0、`WARN`・`ERROR`・`ConnectException` 0 件。起動後のスキーマとマスタ 4 表は本番と一致 |
+| d | `./mvnw -B clean test -DexcludedGroups=playwright` | 1094 件、失敗 0、エラー 0、スキップ 0、`BUILD SUCCESS` |
 
 ### ステップ 5: 多軸検証
 | 観点 | 結果 |
@@ -358,7 +385,8 @@ B の設計:
 | `1f2d077f` | Gate 1 の合格と決定事項 1〜5 を記録 |
 | `99df66da` | B0.4.8 の追加と `application-prod.yml` の `locations` |
 | `95cea294` | `CONTRIBUTING.md`・`CLAUDE.md` の追記 |
-| 本ファイルを含むコミット | ステップ 4・5、本番スキーマとの差の一覧、検証出力の添付 |
+| `1eae69b0` | 本番スキーマとの差、実装と検証の結果の記録 |
+| 以降（Gate 2 後） | B のマスタ差し替え、`CONTRIBUTING.md` の更新、本ファイルへの記録（4.5） |
 
 </details>
 
@@ -375,3 +403,4 @@ B の設計:
 |---|---|
 | 2026-11-29 | 初版（Gate 1 依頼）。原因の再現、対処案 4 案の比較、B 接頭辞の baseline migration の試作結果、推奨、承認者が決める 5 点を記載 |
 | 2026-11-29 | Gate 1 合格を記録。本番スキーマとの差の一覧、B0.4.8 の実装、Docker と実起動での検証、文書の更新を記載 |
+| 2026-11-29 | Gate 2 合格を記録。本番のマスタを B に含める追加作業（照合・差し替え・検証・文書）を 4.5 に記載 |
