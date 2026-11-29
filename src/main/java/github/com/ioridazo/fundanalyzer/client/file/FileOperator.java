@@ -52,6 +52,13 @@ public class FileOperator {
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
+    /** 展開後の総サイズの上限(バイト). */
+    @Value("${app.config.scraping.decode-limit.max-total-bytes}")
+    long maxTotalBytes = Long.MAX_VALUE;
+    /** 展開するエントリ数の上限（ディレクトリも数える）. */
+    @Value("${app.config.scraping.decode-limit.max-entries}")
+    int maxEntries = Integer.MAX_VALUE;
+
     /** 移動の再試行の既定の待ち時間(ミリ秒). */
     private static final int MOVE_RETRY_INTERVAL_MILLIS = 200;
     /** 移動を試みる回数. */

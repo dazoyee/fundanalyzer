@@ -200,6 +200,31 @@ class ScrapingInteractorTest {
             verify(documentSpecification, times(1)).updateDecodeToError(document);
         }
 
+        @DisplayName("download : 展開の上限超過は decoded=ERROR にし、downloaded は DONE のまま残す")
+        @Test
+        void download_zipLimit() throws IOException {
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException("limit"))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.download(document));
+
+            verify(documentSpecification, times(1)).updateDownloadToDone(document);
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+            verify(documentSpecification, times(0)).updateDecodeToDone(document);
+        }
+
+        @DisplayName("decode : 展開の上限超過は decoded=ERROR にする")
+        @Test
+        void decode_zipLimit() throws IOException {
+            when(fileOperator.zipExists(any())).thenReturn(true);
+            doThrow(new github.com.ioridazo.fundanalyzer.exception.FundanalyzerZipLimitException("limit"))
+                    .when(fileOperator).decodeZipFile(any(), any());
+
+            assertDoesNotThrow(() -> scrapingInteractor.decode(document));
+
+            verify(documentSpecification, times(1)).updateDecodeToError(document);
+        }
+
         @DisplayName("decode : 解凍の一時的な失敗は ERROR にしない")
         @Test
         void decode_transient() throws IOException {
