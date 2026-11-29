@@ -134,6 +134,116 @@ class FileOperatorTest {
     }
 
     @Nested
+    @DisplayName("decodeZipFile メソッド（展開先の外へ出るエントリ）")
+    class DecodeZipFileEntryNames {
+
+        @Test
+        @DisplayName("日本語名・サブディレクトリを含むZIP→従来どおり展開される")
+        void decodeZipFile_日本語名とサブディレクトリ_展開される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("jp.zip"), List.of(
+                    new ZipEntryData("XBRL/PublicDoc/報告書.xbrl", "本文".getBytes(StandardCharsets.UTF_8)),
+                    new ZipEntryData("XBRL/AuditDoc/監査.xbrl", "監査".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("jp-output");
+
+            fileOperator.decodeZipFile(tempDir.resolve("jp").toFile(), outputDir.toFile());
+
+            assertEquals("本文", Files.readString(outputDir.resolve("XBRL/PublicDoc/報告書.xbrl"), StandardCharsets.UTF_8));
+            assertEquals("監査", Files.readString(outputDir.resolve("XBRL/AuditDoc/監査.xbrl"), StandardCharsets.UTF_8));
+        }
+
+        @Test
+        @DisplayName("展開先の外へ出る相対パスのエントリ→IOException となり、外にファイルが作られず、展開先も残らない")
+        void decodeZipFile_親ディレクトリへ出るエントリ_拒否される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("slip.zip"), List.of(
+                    new ZipEntryData("ok.txt", "ok".getBytes(StandardCharsets.UTF_8)),
+                    new ZipEntryData("../evil.txt", "evil".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("work").resolve("slip-output");
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("slip").toFile(), outputDir.toFile()));
+
+            assertFalse(Files.exists(outputDir.getParent().resolve("evil.txt")), "展開先の外に書き出されないこと");
+            assertFalse(Files.exists(tempDir.resolve("evil.txt")));
+            assertFalse(Files.exists(outputDir), "拒否した場合に展開先ディレクトリが残らないこと");
+        }
+
+        @Test
+        @DisplayName("絶対パスのエントリ→IOException となり、指すパスに書き出されない")
+        void decodeZipFile_絶対パスのエントリ_拒否される(@TempDir final Path tempDir) throws IOException {
+            final Path absoluteTarget = tempDir.resolve("absolute-target.txt");
+            createZip(tempDir.resolve("abs.zip"), List.of(
+                    new ZipEntryData(absoluteTarget.toString(), "evil".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("abs-output");
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("abs").toFile(), outputDir.toFile()));
+
+            assertFalse(Files.exists(absoluteTarget));
+            assertFalse(Files.exists(outputDir));
+        }
+
+        @Test
+        @DisplayName("ドライブ文字つきのエントリ→IOException となる")
+        void decodeZipFile_ドライブ文字のエントリ_拒否される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("drive.zip"), List.of(
+                    new ZipEntryData("C:\\evil\\x.txt", "evil".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("drive-output");
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("drive").toFile(), outputDir.toFile()));
+
+            assertFalse(Files.exists(outputDir));
+        }
+
+        @Test
+        @DisplayName("バックスラッシュ区切りで展開先の外へ出るエントリ→IOException となる")
+        void decodeZipFile_バックスラッシュで親へ出るエントリ_拒否される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("bs.zip"), List.of(
+                    new ZipEntryData("..\\evil.txt", "evil".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("work").resolve("bs-output");
+
+            assertThrows(IOException.class,
+                    () -> fileOperator.decodeZipFile(tempDir.resolve("bs").toFile(), outputDir.toFile()));
+
+            assertFalse(Files.exists(outputDir.getParent().resolve("evil.txt")));
+            assertFalse(Files.exists(outputDir));
+        }
+
+        @Test
+        @DisplayName("正規化すると展開先の配下に収まるエントリ（a/../b.txt）→展開される")
+        void decodeZipFile_正規化すると配下に収まるエントリ_展開される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("inside.zip"), List.of(
+                    new ZipEntryData("a/../b.txt", "B".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("inside-output");
+
+            fileOperator.decodeZipFile(tempDir.resolve("inside").toFile(), outputDir.toFile());
+
+            assertEquals("B", Files.readString(outputDir.resolve("b.txt"), StandardCharsets.UTF_8));
+        }
+
+        @Test
+        @DisplayName("ディレクトリエントリを含むZIP→ディレクトリとして作成され、配下のファイルも展開される")
+        void decodeZipFile_ディレクトリエントリ_展開される(@TempDir final Path tempDir) throws IOException {
+            createZip(tempDir.resolve("dir.zip"), List.of(
+                    new ZipEntryData("sub/", new byte[0]),
+                    new ZipEntryData("sub/c.txt", "C".getBytes(StandardCharsets.UTF_8))
+            ));
+            final Path outputDir = tempDir.resolve("dir-output");
+
+            fileOperator.decodeZipFile(tempDir.resolve("dir").toFile(), outputDir.toFile());
+
+            assertTrue(Files.isDirectory(outputDir.resolve("sub")));
+            assertEquals("C", Files.readString(outputDir.resolve("sub/c.txt"), StandardCharsets.UTF_8));
+        }
+    }
+
+    @Nested
     @DisplayName("findDecodedFile メソッド")
     class FindDecodedFile {
 
