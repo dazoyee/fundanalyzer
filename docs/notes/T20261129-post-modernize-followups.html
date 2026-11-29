@@ -281,6 +281,31 @@
   </section>
 
   <section class="card">
+    <h2>追加の修正と既知の制約（ステップ 4）</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>件</th><th>内容</th><th>コミット</th></tr>
+        <tr><td>解凍の上書き</td><td>展開先を丸ごと削除していたため、企業一覧の取り込みで配下の zip が消える不具合。展開先を削除せず内容だけを上書きで移す。移動の失敗は通常の移動、ファイル単位へ切り替える</td><td><code>f6eaaa93</code></td></tr>
+        <tr><td>A</td><td>ダウンロードの IO 起因の失敗を再試行できる状態（HALF_WAY）に残す</td><td><code>0a114fdf</code></td></tr>
+        <tr><td>C</td><td>一時名を一意にし、起動時の掃除をその名前に限る</td><td><code>5ad6c676</code></td></tr>
+        <tr><td>B</td><td>移動の AccessDenied を再試行し、続けて失敗したときは解凍を未完了のまま残す。解凍の RuntimeException はその書類だけ ERROR</td><td><code>6fe32a0b</code></td></tr>
+        <tr><td>D</td><td>起動時の掃除は 1 件ずつ失敗を記録して続ける</td><td><code>e9da8ba1</code></td></tr>
+        <tr><td>E</td><td>ループから業種を引く箇所で取得済みの業種一覧を使う。クエリ回数のテストは Spring のプロキシ越し</td><td><code>1a8fc01d</code></td></tr>
+      </table>
+    </div>
+    <p><b>テスト:</b> <code>Tests run: 1149, Failures: 0, Errors: 0, Skipped: 0</code>（Playwright 除外）、Playwright <code>Tests run: 36, Failures: 0</code>。Checkstyle 4143 から 4138、SpotBugs 177 から 178。</p>
+    <p><b>既知の制約・後続課題:</b></p>
+    <ul>
+      <li>再計算や <code>updateView</code> の後、<code>grahamIndustryZScore</code> などのキャッシュが本番で最長 5 分古い値を返す（<code>allValuationView</code> と同じ性質）。</li>
+      <li>zip の展開に総サイズ・件数の上限が無い。</li>
+      <li>Windows の予約名（<code>NUL</code> など）のエントリ、ルート自身を指すエントリは対象にしていない。</li>
+      <li>旧版の途中切れの zip や部分展開のディレクトリが最終名で残っている場合の移行用の整合チェックは無い。</li>
+      <li>chunked 応答の途中切れの検出はストリーム側の例外に依存する。</li>
+      <li>通信タイムアウトなどの失敗も再試行（HALF_WAY）になり、継続して失敗する書類は実行のたびに再試行される。</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>AI 作業ログ</h2>
     <details>
       <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>

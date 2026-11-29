@@ -595,12 +595,38 @@ T-DEP（項目 7）
 - 項目 4: 設計に無い Content-Length の照合を加えた。MockWebServer で本文を途中切断すると、JDK 側が例外にせず短い本文で EOF になり、欠けた zip が成功扱いになったため。
 - 項目 4 の起動時の掃除は `FileOperator` に置いた（新しい Bean は作っていない）。
 
+#### 追加の修正（独立レビューの指摘への対応）
+| 件 | 原因 | 直した内容 | 失敗の確認（TDD） | コミット |
+|---|---|---|---|---|
+| 解凍の上書き | 企業一覧の取り込み（`CompanyInteractor`）は展開先に企業一覧のディレクトリを指定し、その配下に入力の zip（`company/zip`）がある。項目 4 の実装が展開先を丸ごと削除してから一時ディレクトリを移していたため、取り込みのたびに配下が消えた | 展開先は削除しない。展開先が無ければ一時ディレクトリをそのまま移し、あれば内容だけを上書きで移す（zip に含まれないものには触れない）。一時ディレクトリは展開先の外（同じ親）に作る。アトミックな移動に失敗したときは通常の移動、ファイル単位の移動の順に切り替え、失敗時は一時物を残さない。起動時の掃除は「年/月/提出日」の直下の一時物に限る | 新規 10 件中 6 件が失敗 | `f6eaaa93` |
+| A | `copyFile` の IO 起因の失敗が最終的に `isRetry=false` の例外になり、`downloaded=ERROR` で固定された | `ResourceAccessException` 起因（途中切断、書き込み・移動の失敗、通信タイムアウトを含む）は `isRetry=true`（`HALF_WAY`）にする。HTTP 4xx など恒久的な失敗と、サーキットブレーカーに記録する例外の種類は変えない | 新規 3 件中 2 件が失敗 | `0a114fdf` |
+| C | `.zip.part` と `.tmp` が書類ごとの固定名で、同じ書類の同時処理が互いの一時物を消しうる | 一時名を一意にする（`<名前>.<数字>.tmp`、`<書類>.zip.<数字>.part`）。起動時の掃除はこの名前に厳密に限る | 変更・新規のうち 4 件が失敗 | `5ad6c676` |
+| B | (1) 移動が Windows でほかのプロセスに掴まれると失敗しうる (2) `ScrapingInteractor` が `IOException` しか捕まえず、`RuntimeException` で状態が変わらないまま伝播し、同じ提出日の残りが止まる | (1) `AccessDeniedException` を 200 ミリ秒間隔で 3 回までやり直し、続けて失敗したときは `FundanalyzerTransientFileException` を投げ、`decoded` を `NOT_YET` のまま残す（D2 の再解凍経路で再試行）。壊れた zip は従来どおり `ERROR` (2) `RuntimeException` も捕まえ、その書類だけ `ERROR` にして続行 | 新規 7 件中 6 件が失敗（残り 1 件はテストの zip を修正） | `6fe32a0b` |
+| D | 起動時の掃除が 1 件の削除失敗でループ全体を止めた | 1 件ずつ失敗を記録して続ける | 新規 1 件が失敗 | `e9da8ba1` |
+| E | `IndustrySpecification` の単発版が同一クラスの `inquiryIndustryList()` を呼ぶため `@Cacheable` が効かず、ループの中の呼び出しで繰り返し SELECT していた | `DocumentSpecification.findTargetList`・`removeTargetList`、`CompanySpecification` の `findFavoriteCompanies`・`findStarCompanies`・`upsert`、`DistributionInteractor`、`AnalyzeInteractor.recalculate` が、業種一覧を 1 回取得して取得済み一覧を受け取るオーバーロードを使う（戻り値は変えない）。クエリ回数のテストは Spring のプロキシ（キャッシュ有効）越しで、件数 1 と 300 で比べる | 新規 6 件中 4 件が失敗 | `1a8fc01d` |
+
+追加で `ae32ef91`（一時ファイルの作成先パスの null を扱う。SpotBugs 対応）がある。
+
+**既存テストの変更と理由（追加分）**
+- `FileOperatorTest`: 一時名が一意になったため、固定名（`out.tmp`、`docId.zip.part`）の不在を確かめていた断言を、一時名の不在を確かめる形に変更した。展開先の既存ファイルを消さない仕様に合わせ、「残骸がある」ケースの断言を「zip に含まれない既存のファイルは残る」に変更した。
+- `EdinetClientTest`: 固定名の `.part` を上書きして使う前提のケースを、固定名の既存ファイルには触れない前提に変更した。
+- `CompanySpecificationTest`・`AnalyzeInteractorTest`・`DistributionInteractorTest`: 業種一覧を受け取るオーバーロードに合わせ、モックのスタブを変更した。断言は変えていない。
+
+#### 既知の制約・後続課題
+- 再計算や `updateView` の後、`grahamIndustryZScore` などのキャッシュが本番で最長 5 分、古い値を返す（既存の `allValuationView` と同じ性質）。
+- zip の展開に総サイズ・件数の上限が無い。
+- Windows の予約名（`NUL` など）のエントリと、ルート自身を指すエントリの扱いは、設計・テストの対象にしていない。
+- 旧版（本修正より前）の途中切れの zip や、部分展開のディレクトリが最終名で残っている場合の移行用の整合チェックは無い。残っていれば「取得済み」「解凍済み」と扱われる。
+- chunked 応答の途中切れの検出は、ストリーム側の例外に依存する（Content-Length の照合は長さの分かる応答のみ）。
+- 通信タイムアウトなど `ResourceAccessException` 起因の失敗も `HALF_WAY`（再試行）になる。継続して失敗する書類は、実行のたびに再試行される。
+- `industryIdByCode4` と `targetCode4Set` は、続けて呼ぶと対象企業の取得がメソッドごとに 1 回ずつ走る（社数には依存しない）。
+
 #### 検証結果
-- `./mvnw -B clean test -DexcludedGroups=playwright`: `Tests run: 1122, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`
+- `./mvnw -B clean test -DexcludedGroups=playwright`: `Tests run: 1149, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（追加の修正の後。それ以前は 1122）
 - `./mvnw -B test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=`: `Tests run: 36, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（項目 3 の後と項目 6 の後の 2 回）
 - `./mvnw -B clean package -DskipTests`: `BUILD SUCCESS`
-- `./mvnw checkstyle:check`: 着手前 4143、最終 4133（追加したコードの指摘は別コミットで解消）
-- SpotBugs: 着手前 177、最終 178。増えたのは `CompanyInteractor`・`DocumentInteractor`・`ScrapingInteractor` の `EI_EXPOSE_REP2`（コンストラクタ引数の保持。既存の同種指摘 150 件超と同じ種類）が 3、減ったのは `FileOperator` の `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` が 2。
+- `./mvnw checkstyle:check`: 着手前 4143、最終 4138（追加したコードの指摘は別コミットで解消）
+- SpotBugs（`./mvnw -B test spotbugs:spotbugs -DexcludedGroups=playwright` の後の `<BugInstance` の数）: 着手前 177、最終 178。増えたのは `CompanyInteractor`・`DocumentInteractor`・`ScrapingInteractor` の `EI_EXPOSE_REP2`（コンストラクタ引数の保持。既存の同種指摘 150 件超と同じ種類）が 3、減ったのは `FileOperator` の `RV_RETURN_VALUE_IGNORED_BAD_PRACTICE` が 2。
 - 実施していない確認: 実際の接続断（本番 EDINET）、`release` ジョブ、Dependabot の有効化後の挙動、本番での応答時間（D3 の基準）、項目 6 の SELECT 回数の本番での確認。
 
 ### ステップ 5: 多軸検証
@@ -621,6 +647,13 @@ T-DEP（項目 7）
 | `74147777` | ci: Dependabot の設定を追加し、運用手順を CONTRIBUTING に記す（項目 7） |
 | `2457de39` | style: 追加したコードの Checkstyle 指摘を解消する |
 | `b5640aeb` | fix: FileOperator のパス操作で null になりうる戻り値を扱う |
+| `f6eaaa93` | fix: 解凍で既存の展開先を削除せず、展開した内容だけを移す |
+| `0a114fdf` | fix: ダウンロードの一時的な IO 失敗を再試行できる状態に残す（A） |
+| `5ad6c676` | fix: 一時ファイル・一時ディレクトリの名前を一意にし、起動時の掃除をその名前に限る（C） |
+| `6fe32a0b` | fix: 解凍後の移動の一時的な失敗を再試行し、解凍の RuntimeException は書類単位の ERROR にする（B） |
+| `e9da8ba1` | fix: 起動時の掃除で 1 件の削除失敗を記録して続ける（D） |
+| `1a8fc01d` | perf: ループから業種を引く箇所で取得済みの業種一覧を使う（E） |
+| `ae32ef91` | fix: 一時ファイルの作成先パスの null を扱う |
 
 検証結果は「ステップ 4: 実行サイクル」の「検証結果」を参照。
 
@@ -639,3 +672,4 @@ T-DEP（項目 7）
 |---|---|
 | 2026-11-29 | 初版（Gate 1 依頼）。7 項目の設計、判断してほしい事項 D1〜D9、テスト設計、完了条件、スコープ外 |
 | 2026-11-29 | Gate 1 合格を記録。ステップ 4 の実績とコミット・検証履歴を記入 |
+| 2026-11-29 | 解凍の上書き不具合と独立レビュー指摘 A〜E の修正、既知の制約・後続課題を記入 |
