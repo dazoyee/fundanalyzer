@@ -30,22 +30,6 @@
 }
 
 /*
- * フォーム部品の focus 時の枠線色（blue-600）を 3 系と同じ優先順位にする。
- * 3 系は @tailwindcss/forms の規則が詳細度で border-* ユーティリティに勝つが、
- * 4 系はユーティリティがレイヤーで優先されるため、色指定のあるフォーム部品で枠線色が変わらなくなる。
- * ダークモードは dark:border-* ユーティリティが勝つ（3 系と同じ）ため対象外にする。
- */
-html:not(.dark) :is(
-  input:where([type="text"], :not([type]), [type="email"], [type="url"], [type="password"], [type="number"],
-    [type="date"], [type="datetime-local"], [type="month"], [type="search"], [type="tel"], [type="time"],
-    [type="week"]),
-  select,
-  textarea
-):focus {
-  border-color: var(--color-blue-600);
-}
-
-/*
  * 半透明色を 3 系と同じ rgb() 表記で出力する。
  * 4 系は color-mix(in oklab) で出力し、計算済みスタイルが oklab() 表記になるため。
  * 色の値は変わらない。レイヤー外に置いて utilities より優先させる。

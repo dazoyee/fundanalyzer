@@ -77,7 +77,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="text" id="analysisFromToDate" name="fromToDate" placeholder="2024-01-01,2024-12-31"
                                    x-ref="firstField"
-                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"/>
+                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"/>
                             <button type="submit"
                                     class="rounded-sm bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                                 実行
@@ -90,7 +90,7 @@
                         <label for="documentId" class="mb-2 block text-sm font-bold">書類IDから取得と分析する</label>
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="text" id="documentId" name="documentId" placeholder="S100XXXX"
-                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm font-mono dark:border-slate-600 dark:bg-slate-900"/>
+                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm font-mono dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"/>
                             <button type="submit"
                                     class="rounded-sm bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                                 実行
@@ -103,7 +103,7 @@
                         <label for="stockFromToDate" class="mb-2 block text-sm font-bold">企業の株価を取得する（書類提出日を指定）</label>
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="text" id="stockFromToDate" name="fromToDate" placeholder="2024-01-01,2024-12-31"
-                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"/>
+                                   class="flex-1 min-w-0 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"/>
                             <button type="submit"
                                     class="rounded-sm bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
                                 実行
@@ -329,7 +329,7 @@
                th:value="${keyword}"
                aria-label="検索"
                placeholder="証券コード・会社名で検索"
-               class="w-full rounded-sm border border-slate-300 px-3 py-2 sm:w-64 dark:border-slate-600 dark:bg-slate-900"
+               class="w-full rounded-sm border border-slate-300 px-3 py-2 sm:w-64 dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"
                th:attr="hx-get=@{/v3/index/table(target=${target},sort=${sortParam},page=0)}"
                hx-target="#index-table"
                hx-trigger="keyup changed delay:300ms, search"
@@ -342,7 +342,7 @@
         <select id="index-sort-select"
                 name="sort"
                 aria-label="並び替え"
-                class="flex-1 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"
+                class="flex-1 rounded-sm border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"
                 th:attr="hx-get=@{/v3/index/table(target=${target},q=${keyword},page=0)}"
                 hx-target="#index-table"
                 hx-trigger="change"

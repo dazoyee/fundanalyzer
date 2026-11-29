@@ -14,7 +14,7 @@
             <select id="index-size-select"
                     name="size"
                     aria-label="表示件数"
-                    class="rounded-sm border border-slate-300 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900"
+                    class="rounded-sm border border-slate-300 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"
                     th:attr="hx-get=@{/v3/index/table(target=${target},sort=${sortParam},page=0)}"
                     hx-target="#index-table"
                     hx-trigger="change"
