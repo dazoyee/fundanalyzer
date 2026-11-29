@@ -14,7 +14,7 @@
             <select id="index-size-select"
                     name="size"
                     aria-label="表示件数"
-                    class="rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900"
+                    class="rounded-sm border border-slate-300 px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900 focus:border-blue-600 dark:focus:border-slate-600 dark:focus:ring-blue-400"
                     th:attr="hx-get=@{/v3/index/table(target=${target},sort=${sortParam},page=0)}"
                     hx-target="#index-table"
                     hx-trigger="change"
@@ -54,7 +54,7 @@
             <tr class="bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800">
                 <td class="px-3 py-2">
                     <button @click="open=!open"
-                            class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+                            class="flex h-6 w-6 items-center justify-center rounded-sm text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
                             :aria-label="open ? '詳細を閉じる' : '詳細を展開する'">
                         <i data-lucide="chevron-right" class="h-4 w-4 transition-transform duration-150" :class="open ? 'rotate-90' : ''" aria-hidden="true"></i>
                     </button>
@@ -180,7 +180,7 @@
         <li th:each="c : ${table.companies()}"
             x-data="{open:true}"
             data-mobile-card
-            class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-800">
             <div class="p-4">
                 <div class="flex items-start justify-between gap-2">
                     <a th:href="@{/v3/corporate(code=${c.code},target=${target ?: 'main'})}"
@@ -196,11 +196,11 @@
                         <button th:replace="~{fragments/index-table :: star-button (code=${c.code}, star=${c.star})}"></button>
                         <a th:href="'https://minkabu.jp/stock/' + ${c.code}" target="_blank" rel="noopener"
                            aria-label="みんかぶで開く"
-                           class="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-700 dark:hover:text-blue-400">
+                           class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-slate-700 dark:hover:text-blue-400">
                             <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
                         </a>
                         <button @click="open=!open"
-                                class="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
                                 :aria-label="open ? '詳細を閉じる' : '詳細を展開する'">
                             <i data-lucide="chevron-down" class="h-4 w-4 transition-transform duration-150" :class="open ? 'rotate-180' : ''" aria-hidden="true"></i>
                         </button>
@@ -307,7 +307,7 @@
            th:attr="hx-get=@{/v3/index/table(target=${target},q=${keyword},sort=${sortParam},size=${table.pageSize()},page=${table.pageNumber() - 1})}"
            hx-target="#index-table"
            hx-push-url="true"
-           class="inline-flex min-h-[40px] items-center gap-1 rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700">
+           class="inline-flex min-h-[40px] items-center gap-1 rounded-sm border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700">
             <i data-lucide="chevron-left" class="h-4 w-4" aria-hidden="true"></i>
             前へ
         </a>
@@ -316,7 +316,7 @@
            th:attr="hx-get=@{/v3/index/table(target=${target},q=${keyword},sort=${sortParam},size=${table.pageSize()},page=${table.pageNumber() + 1})}"
            hx-target="#index-table"
            hx-push-url="true"
-           class="inline-flex min-h-[40px] items-center gap-1 rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700">
+           class="inline-flex min-h-[40px] items-center gap-1 rounded-sm border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700">
             次へ
             <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
         </a>
@@ -331,7 +331,7 @@
         hx-swap="outerHTML"
         th:title="${favorite} ? 'お気に入りから外す' : 'お気に入りに登録'"
         th:aria-label="${favorite} ? 'お気に入りから外す' : 'お気に入りに登録'"
-        class="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-red-500 dark:hover:bg-slate-700 dark:hover:text-red-400">
+        class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 hover:bg-slate-100 hover:text-red-500 dark:hover:bg-slate-700 dark:hover:text-red-400">
     <i data-lucide="heart"
        th:class="${favorite} ? 'h-4 w-4 fill-current text-red-500' : 'h-4 w-4'"
        aria-hidden="true"></i>
@@ -344,7 +344,7 @@
         hx-swap="outerHTML"
         th:title="${star} ? '注目から外す' : '注目に登録'"
         th:aria-label="${star} ? '注目から外す' : '注目に登録'"
-        class="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-amber-500 dark:hover:bg-slate-700 dark:hover:text-amber-400">
+        class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 hover:bg-slate-100 hover:text-amber-500 dark:hover:bg-slate-700 dark:hover:text-amber-400">
     <i data-lucide="star"
        th:class="${star} ? 'h-4 w-4 fill-current text-amber-500' : 'h-4 w-4'"
        aria-hidden="true"></i>
