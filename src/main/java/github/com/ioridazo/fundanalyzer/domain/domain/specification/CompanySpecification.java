@@ -7,6 +7,7 @@ import github.com.ioridazo.fundanalyzer.client.log.FundanalyzerLogClient;
 import github.com.ioridazo.fundanalyzer.client.log.Process;
 import github.com.ioridazo.fundanalyzer.domain.domain.dao.master.CompanyDao;
 import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.CompanyEntity;
+import github.com.ioridazo.fundanalyzer.domain.domain.entity.master.IndustryEntity;
 import github.com.ioridazo.fundanalyzer.domain.value.Company;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -27,6 +28,8 @@ import java.util.stream.Collectors;
 public class CompanySpecification {
 
     private static final String CACHE_KEY_ALL_TARGET_COMPANIES = "allTargetCompanies";
+    private static final String CACHE_KEY_INDUSTRY_ID_BY_CODE4 = "industryIdByCode4";
+    private static final String CACHE_KEY_TARGET_CODE4_SET = "targetCode4Set";
 
     private static final Logger log = LogManager.getLogger(CompanySpecification.class);
 
@@ -203,11 +206,13 @@ public class CompanySpecification {
      *
      * @return 4桁コード→業種ID
      */
+    @Cacheable(CACHE_KEY_INDUSTRY_ID_BY_CODE4)
     public Map<String, Integer> industryIdByCode4() {
         return inquiryAllTargetCompanies().stream()
                 .collect(Collectors.toMap(Company::getCode4, Company::industryId, (existing, ignored) -> existing));
     }
 
+    @Cacheable(CACHE_KEY_TARGET_CODE4_SET)
     public Set<String> targetCode4Set() {
         return inquiryAllTargetCompanies().stream()
                 .map(Company::getCode4)
@@ -216,10 +221,12 @@ public class CompanySpecification {
 
     @CachePut(CACHE_KEY_ALL_TARGET_COMPANIES)
     public List<Company> findAllTargetCompanies() {
+        // 業種情報は全社の走査の前に 1 回だけ取得し、ループの中では取得済みの一覧を使う
+        final List<IndustryEntity> industries = industrySpecification.inquiryIndustryList();
         return companyDao.selectByCodeIsNotNull().stream()
-                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId())))
+                .map(entity -> Company.of(entity, industrySpecification.convertFromIdToName(entity.industryId(), industries)))
                 .filter(Company::lived)
-                .filter(company -> industrySpecification.isTarget(company.industryId()))
+                .filter(company -> industrySpecification.isTarget(company.industryId(), industries))
                 .toList();
     }
 

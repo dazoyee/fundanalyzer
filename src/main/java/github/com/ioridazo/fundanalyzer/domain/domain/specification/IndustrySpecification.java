@@ -63,7 +63,18 @@ public class IndustrySpecification {
      * @return 業種ID
      */
     public Integer convertFromNameToId(final String industryName) {
-        return inquiryIndustryList().stream()
+        return convertFromNameToId(industryName, inquiryIndustryList());
+    }
+
+    /**
+     * 業種名から業種IDに変換する（取得済みの業種情報を使う）
+     *
+     * @param industryName 業種名
+     * @param industries   業種情報
+     * @return 業種ID
+     */
+    public Integer convertFromNameToId(final String industryName, final List<IndustryEntity> industries) {
+        return industries.stream()
                 .filter(industry -> Objects.equals(industryName, industry.name()))
                 .map(IndustryEntity::id)
                 .findFirst()
@@ -77,7 +88,18 @@ public class IndustrySpecification {
      * @return 業種名
      */
     public String convertFromIdToName(final Integer id) {
-        return inquiryIndustryList().stream()
+        return convertFromIdToName(id, inquiryIndustryList());
+    }
+
+    /**
+     * 業種IDから業種名に変換する（取得済みの業種情報を使う）
+     *
+     * @param id         業種ID
+     * @param industries 業種情報
+     * @return 業種名
+     */
+    public String convertFromIdToName(final Integer id, final List<IndustryEntity> industries) {
+        return industries.stream()
                 .filter(industryEntity -> Objects.equals(id, industryEntity.id()))
                 .map(IndustryEntity::name)
                 .findFirst()
@@ -126,8 +148,19 @@ public class IndustrySpecification {
      * @return boolean
      */
     public boolean isTarget(final Integer id) {
+        return isTarget(id, inquiryIndustryList());
+    }
+
+    /**
+     * 処理対象かどうか（取得済みの業種情報を使う）
+     *
+     * @param id         業種ID
+     * @param industries 業種情報
+     * @return boolean
+     */
+    public boolean isTarget(final Integer id, final List<IndustryEntity> industries) {
         return noTargetList.stream()
-                .map(this::convertFromNameToId)
+                .map(name -> convertFromNameToId(name, industries))
                 .filter(Objects::nonNull)
                 .noneMatch(id::equals);
     }
@@ -139,8 +172,9 @@ public class IndustrySpecification {
      * @return boolean
      */
     public boolean isNetAssetModel(final Integer id) {
+        final List<IndustryEntity> industries = inquiryIndustryList();
         return netAssetModelIndustryList.stream()
-                .map(this::convertFromNameToId)
+                .map(name -> convertFromNameToId(name, industries))
                 .filter(Objects::nonNull)
                 .anyMatch(id::equals);
     }

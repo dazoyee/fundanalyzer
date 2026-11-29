@@ -143,6 +143,7 @@ exception/   … 業務例外
 ## コーディング上の留意点（このリポ固有）
 
 - **record 優先**: 値クラス・エンティティは `record` で書く。Lombok が残っているのは可変クラス・ログ出力などの一部のみで、新規の値クラスには使わない。グローバル規約の「Lombok 禁止」と混同しないこと。
+- **`@Cacheable` は同一クラス内の呼び出しでは効かない**: プロキシを通らないため、`this` 経由の呼び出しは毎回実行される（Specification から自クラスの `inquiryXxx()` を呼ぶ場合など）。全社ループの中では取得済みの一覧を引数で渡す。
 - **Doma 3**: アノテーションプロセッサ（`doma-processor`）は `maven-compiler-plugin` の `annotationProcessorPaths` で lombok の次に指定している。IDE で注釈処理を有効化していないと DAO 実装クラスが生成されずビルドが通らない。
 - **ログレベル**: `logging.level.org.apache.hc` を DEBUG 以下にしないこと。EDINET の API キーを含む URL がログに出る。
 - **スクリーンショット回帰テスト**: `MobileScreenshotRegressionTest` の基準画像は、撮影した macOS の Chromium でのみ一致する。別 OS では撮り直す（手順はテストクラスの Javadoc）。

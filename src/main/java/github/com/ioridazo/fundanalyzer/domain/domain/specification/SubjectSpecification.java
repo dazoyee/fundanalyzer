@@ -25,6 +25,8 @@ public class SubjectSpecification {
 
     private static final String CACHE_KEY_BS_SUBJECT_LIST = "bsSubjectList";
     private static final String CACHE_KEY_PL_SUBJECT_LIST = "plSubjectList";
+    private static final String CACHE_KEY_BS_SUBJECT_BY_ENUM = "bsSubjectByEnum";
+    private static final String CACHE_KEY_PL_SUBJECT_BY_ENUM = "plSubjectByEnum";
 
 
     private final BsSubjectDao bsSubjectDao;
@@ -109,6 +111,7 @@ public class SubjectSpecification {
      * @param bsEnum 貸借対照表の科目
      * @return 貸借対照表の科目情報リスト
      */
+    @Cacheable(cacheNames = CACHE_KEY_BS_SUBJECT_BY_ENUM, key = "#bsEnum")
     public List<Subject> findBsSubjectList(final BsSubject.BsEnum bsEnum) {
         return inquiryBsSubjectList().stream()
                 .filter(bsSubject -> Objects.equals(bsEnum.getOutlineSubjectId(), bsSubject.getOutlineSubjectId()))
@@ -124,6 +127,7 @@ public class SubjectSpecification {
      * @param plEnum 損益計算書の科目
      * @return 損益計算書の科目情報リスト
      */
+    @Cacheable(cacheNames = CACHE_KEY_PL_SUBJECT_BY_ENUM, key = "#plEnum")
     public List<Subject> findPlSubjectList(final PlSubject.PlEnum plEnum) {
         return inquiryPlSubjectList().stream()
                 .filter(plSubject -> Objects.equals(plEnum.getOutlineSubjectId(), plSubject.outlineSubjectId()))
