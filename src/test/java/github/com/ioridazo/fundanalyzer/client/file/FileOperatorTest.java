@@ -573,7 +573,7 @@ class FileOperatorTest {
             Files.writeString(edinet.resolve("S100CCCC.zip.part"), "u");
             Files.writeString(edinet.resolve("S100BBBB.zip"), "complete");
 
-            FileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
+            fileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
 
             assertFalse(Files.exists(edinet.resolve("S100AAAA.zip.123456.part")));
             assertFalse(Files.exists(decode.resolve("S100AAAA.123456.tmp")));
@@ -604,7 +604,7 @@ class FileOperatorTest {
             Files.writeString(edinetDay.resolve("memo.part"), "u");
             Files.writeString(edinetDay.resolve("memo.txt"), "u");
 
-            FileOperator.removeTemporaryFiles(edinet, decode);
+            fileOperator.removeTemporaryFiles(edinet, decode);
 
             assertTrue(Files.exists(decode.resolve("company.tmp/u.txt")));
             assertTrue(Files.exists(decode.resolve("2026/user.tmp")));
@@ -617,9 +617,39 @@ class FileOperatorTest {
         }
 
         @Test
+        @DisplayName("1 件の削除に失敗しても、残りの一時物は削除される")
+        void removeTemporaryFiles_1件の失敗で止まらない(@TempDir final Path tempDir) throws IOException {
+            final Path edinetDay = tempDir.resolve("edinet/2026/NOVEMBER/2026-11-27");
+            final Path decodeDay = tempDir.resolve("decode/2026/NOVEMBER/2026-11-27");
+            Files.createDirectories(edinetDay);
+            Files.createDirectories(decodeDay.resolve("S100AAAA.1.tmp"));
+            Files.createDirectories(decodeDay.resolve("S100BBBB.2.tmp"));
+            for (final String n : List.of("S100AAAA.zip.1.part", "S100BBBB.zip.2.part", "S100CCCC.zip.3.part")) {
+                Files.writeString(edinetDay.resolve(n), "x");
+            }
+            final FileOperator operator = new FileOperator() {
+                @Override
+                void deleteTemporary(final Path path) throws IOException {
+                    if (path.getFileName().toString().startsWith("S100AAAA")) {
+                        throw new java.nio.file.AccessDeniedException(path.toString());
+                    }
+                    super.deleteTemporary(path);
+                }
+            };
+
+            assertDoesNotThrow(() -> operator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode")));
+
+            assertTrue(Files.exists(edinetDay.resolve("S100AAAA.zip.1.part")), "失敗した 1 件は残る");
+            assertFalse(Files.exists(edinetDay.resolve("S100BBBB.zip.2.part")));
+            assertFalse(Files.exists(edinetDay.resolve("S100CCCC.zip.3.part")));
+            assertTrue(Files.exists(decodeDay.resolve("S100AAAA.1.tmp")));
+            assertFalse(Files.exists(decodeDay.resolve("S100BBBB.2.tmp")));
+        }
+
+        @Test
         @DisplayName("対象のディレクトリが存在しない→例外なく終了する")
         void removeTemporaryFiles_ディレクトリ不在(@TempDir final Path tempDir) {
-            assertDoesNotThrow(() -> FileOperator.removeTemporaryFiles(tempDir.resolve("none1"), tempDir.resolve("none2")));
+            assertDoesNotThrow(() -> fileOperator.removeTemporaryFiles(tempDir.resolve("none1"), tempDir.resolve("none2")));
         }
     }
 

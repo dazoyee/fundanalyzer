@@ -253,15 +253,15 @@ public class FileOperator {
         }
     }
 
-    static void removeTemporaryFiles(final Path edinetRoot,
-                                     final Path decodeRoot) throws IOException {
+    void removeTemporaryFiles(final Path edinetRoot,
+                              final Path decodeRoot) throws IOException {
         if (Files.isDirectory(edinetRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (Stream<Path> walk = Files.walk(edinetRoot, TEMP_SCAN_DEPTH)) {
                 final List<Path> parts = walk
                         .filter(p -> isOwnTemporary(edinetRoot, p))
                         .filter(FileOperator::isPartFile).toList();
                 for (final Path p : parts) {
-                    Files.deleteIfExists(p);
+                    deleteQuietly(p);
                 }
             }
         }
@@ -271,9 +271,32 @@ public class FileOperator {
                         .filter(p -> isOwnTemporary(decodeRoot, p))
                         .filter(FileOperator::isTempDir).toList();
                 for (final Path p : dirs) {
-                    deleteRecursively(p);
+                    deleteQuietly(p);
                 }
             }
+        }
+    }
+
+    // 1 件の失敗を記録して続ける
+    private void deleteQuietly(final Path path) {
+        try {
+            deleteTemporary(path);
+        } catch (final IOException | RuntimeException e) {
+            log.warn(FundanalyzerLogClient.toClientLogObject(
+                    MessageFormat.format(
+                            "一時ファイルの削除に失敗しました。\t{0}\t{1}",
+                            nameOf(path), e.getMessage()),
+                    Category.DOCUMENT,
+                    Process.DECODE
+            ));
+        }
+    }
+
+    void deleteTemporary(final Path path) throws IOException {
+        if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+            deleteRecursively(path);
+        } else {
+            Files.deleteIfExists(path);
         }
     }
 
