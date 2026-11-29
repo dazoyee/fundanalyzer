@@ -426,8 +426,11 @@ public class EdinetClient {
 
         // 同じ書類を同時に処理しても一時ファイルが衝突しないよう、名前を一意にする
         final Path dir = path.toAbsolutePath().getParent();
-        final Path part = Files.createTempFile(
-                dir, path.getFileName() + ".", PART_SUFFIX);
+        final Path fileName = path.getFileName();
+        if (dir == null || fileName == null) {
+            throw new IOException("保存先のパスが不正です。");
+        }
+        final Path part = Files.createTempFile(dir, fileName + ".", PART_SUFFIX);
         try {
             final long copied = Files.copy(
                     file, part, StandardCopyOption.REPLACE_EXISTING);
