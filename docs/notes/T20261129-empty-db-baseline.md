@@ -16,7 +16,7 @@
 - インフラ影響: C（データストア・スキーマ移行）、I（デプロイ・リリース）、J（互換性・依存関係）が該当。他は該当なし（3.4）
 
 ## 関連
-- 着手日: 2026-11-29 / 完了日: - / 担当: AI エージェント（計画・試作）。実装は Gate 1 通過後
+- 着手日: 2026-11-29 / 完了日: - / 担当: AI エージェント（計画・試作・実装・検証）
 - ブランチ: `feature/empty-db-baseline`（develop から派生）
 - リリース: 他の修正と合わせて v2.6.1（リリース直前に別途承認）
 - 試作の記録: スクラッチパッド `db-proto/result.md`（作業用。要点は本書 ステップ 2 に転記）
@@ -224,6 +224,7 @@ B の設計:
 - 文書の記述規約: 陳腐化する記載（時制表現・進捗・個別タスクへの言及）を書かない。
 
 ##### 3.6.1 B の中身の作り方（手順）
+なお、本番との差が見つかったため、スキーマ部分の取り方は 4.2 のとおり本番の表定義に置き換わった（正本は `CONTRIBUTING.md`）。以下は Gate 1 時点の手順。
 目的: V0.1.0 〜 最新の V を適用した後のスキーマと初期データを、再現可能な形で `B<最新の V の版>__baseline.sql` にする。
 
 1. 使い捨ての `mariadb:10.7.3` を起動する（例。ポートは 3306 を避ける。資格情報はその場の乱数で、ファイルに残さない）。
@@ -287,20 +288,84 @@ B の設計:
 - 本番リリースと本番での動作確認（別途承認）。
 
 ### ステップ 4: 実行サイクル
-未実施（Gate 1 通過後に開始する）。実装順序: (1) 判断 2 を承認された場合は本番の読み取りと B の照合、(2) B ファイルの生成と 3.6.1 の検証、(3) `application-prod.yml` の追記、(4) 文書の更新、(5) 3.7 のテストの実行と記録。
+
+凡例は冒頭のとおり。検証の環境は、`mariadb:10.7.3`（Docker、コンテナ名 `fa-dbimpl-1`、127.0.0.1 のみ公開、使い捨ての資格情報）、Flyway 12.4.0、Connector/J 26.10.0（Spring Boot 4.1.3 の管理版）、JDK 25。検証の出力の抜粋は `T20261129-empty-db-baseline-attachments/verification-output.txt`、差分の生出力は同 `schema-diff-raw.txt`。
+
+#### 4.1 本番スキーマの読み取りと B（試作）との差
+本番から読み取りで取得したもの（データ行・資格情報は含まない）は、表定義（`mariadb-dump --no-data`、18 表と `flyway_schema_history`）と `flyway_schema_history` の 28 行（BASELINE 0.1.0 から V0.4.8、チェックサムつき）。本番サーバ上の外部設定 `application-prod.yml` に `flyway`・`locations`・`baseline` の記述は無かった（jar 内の設定がそのまま効く）。本番への接続は本作業では行っていない。
+
+比較は、本番の表定義を空 DB に流した結果と、試作の B（V0.1.0 の型だけ直して V0.1.1〜V0.4.8 を適用した DB のダンプ）を同じ DB に流した結果を、`information_schema`（表・列・インデックス・外部キー・CHECK）と `mariadb-dump` の両方で突き合わせた。`flyway_schema_history` と `AUTO_INCREMENT` の値は比較から外した。
+
+| 観点 | 本番 | 試作の B（V 経由） | 該当 |
+|---|---|---|---|
+| 表の有無 | 18 表（と履歴表） | 同じ 18 表 | 差なし。ビュー・トリガ・ルーチンは両方に無い |
+| エンジン・行形式 | InnoDB / Dynamic | 同じ | 差なし |
+| 文字コード・照合順序 | 全表・全文字列列が `utf8mb3` / `utf8mb3_general_ci` | 作成時の DB 既定に従う（試作では `utf8mb4`） | 全 18 表 |
+| `id` 列の型 | `int(11)` | `bigint(20) unsigned` | `bs_subject`・`document`・`edinet_document`・`industry`・`minkabu`・`pl_subject`・`scraping_keyword` の 7 表 |
+| `company.industry_id` | `int(10)`（`V0.1.0` の原文と同じ。参照先の `industry.id` が `int(11)`） | `bigint(20) unsigned`（`V0.1.0` の型を直した） | 1 列 |
+| NULL 可否 | - | - | 差なし |
+| 既定値 | `created_at`・`updated_at` に既定値なし | `DEFAULT curtime()` | `company`（2 列）・`document`（2 列）・`edinet_document`（`created_at`）・`edinet_list_view`（2 列）・`industry`・`minkabu`・`stock_price`（各 `created_at`）の計 10 列 |
+| 既定値 | `scraping_keyword.created_at` は `current_timestamp()` | `curtime()` | 1 列 |
+| 列コメント | `edinet_list_view.cant_scraped_id` は「未分析コード」、`not_analyzed_id` は「処理確認コード」 | 「未分析ID」「処理確認ID」 | 2 列 |
+| 列の順序 | `valuation.submit_date` は 3 番目 | 13 番目（以降の列の位置も 1 つずつずれる） | `valuation` |
+| インデックスの有無 | `document.index_submit_date`（`submit_date`）、`edinet_document.index_submit_date_time`（`submit_date_time`）がある | 無い。代わりに `edinet_document.idx_doc_type_code`（`doc_type_code`）がある | 3 本 |
+| インデックス名（定義は同じ） | 自動名（`code`・`document_id`・`doc_id`・`outline_subject_id`・`keyword`・`name`・`submit_date`・`company_code`・`company_code_target_date_source_of`・`industry_id`・`edinet_code`）と `index_document_type_code` | `uk_*`・`fk_*`・`idx_document_type_code` | `bs_subject`・`company`（2）・`document`（3）・`edinet_document`・`edinet_list_view`・`industry`・`minkabu`・`pl_subject`・`scraping_keyword`・`stock_price` |
+| 外部キー | `company_ibfk_1`、`document_ibfk_1`（列・参照先・`RESTRICT` は同じ） | `fk_industry_id`、`fk_document_edinet_code` | 名前のみ 2 本 |
+| CHECK | `document.downloaded`・`decoded` は列定義内の `IN ('0','1','5','9')` のみ。`financial_statement.created_type` に CHECK なし | 列定義内 `IN ('0','1','9')` に加え、名前つきの `downloaded_check`・`decoded_check`（`'5'` を含む）が重複して存在。`created_type` に `IN ('0','1')` | `document`、`financial_statement` |
+
+- 他の表（`analysis_result`・`corporate_view`・`investment_indicator`・`system_event`・`valuation_view`・`view_filter_setting`）は、文字コード以外に差が無い。
+- 結論: 試作の B は本番と一致していなかった（設計の 3.2 が前提としていた「V0.1.0 の型だけ直した DDL から全 V」は本番の実スキーマと別物）。設計の方針（B を本番に合わせる）に従い、B のスキーマ部分は本番の表定義から作る。
+
+#### 4.2 B の作成
+- `src/main/resources/db/baseline/B0.4.8__baseline.sql`（372 行、`CREATE TABLE` 18、`INSERT` 36）。スキーマ部分は本番の表定義を空 DB に流し、`mariadb-dump --no-data --skip-comments --compact --skip-triggers`（`flyway_schema_history` 除外、`AUTO_INCREMENT=n` 除去、`/*!40101 SET ...*/` 行除去）で出力した。表の文字コードは本番どおり `utf8mb3` を明示するため、DB の既定文字コードに依存しない。
+- 初期データは V 由来の DB（V0.1.0 の型だけ直して V0.1.1〜V0.4.8 を適用）から、行のある 4 表（`bs_subject` 3、`pl_subject` 16、`scraping_keyword` 16、`view_filter_setting` 1）を `INSERT` で出力した。`created_at`・`updated_at` は生成時刻を埋め込まないよう除き、既定値に任せる。この 36 行が本番の表定義（`int(11)` の `id`、`utf8mb3`）に入り、V 由来の DB と一致することを確認した（4.3 a）。
+- `application-prod.yml` の `spring.flyway.locations` を `classpath:db/migration,classpath:db/baseline` にした。`application-dev.yml`・既存の V ファイル・`db/dataset` は変更していない（`git diff` で 0 件）。
+- 3.6.1 の手順（V 由来の DB のダンプから B を作る）は、本番との差が見つかったため上記のスキーマの取り方に置き換わった。手順の正本は `CONTRIBUTING.md` の「空の DB からの構築と検証」。
+
+#### 4.3 検証（3.7 のテストケースとの対応）
+| # | 確かめたこと | 結果 |
+|---|---|---|
+| a（2・6） | 空 DB に Flyway（`db/migration` と `db/baseline` の `locations`）を流す | `migrationsExecuted=1`。履歴表は `B0.4.8` の 1 行（`SQL_BASELINE`）。V0.1.0〜V0.4.7 は `BELOW_BASELINE`、V0.4.8 は `BASELINE_IGNORED`。できたスキーマは本番の表定義と `mariadb-dump --no-data` の差分なし（332 行）。初期データは V 由来の DB と差分なし |
+| b（4） | 本番を模した DB（本番の表定義 + `flyway_schema_history` を `prod-history.tsv` どおり 28 行で再現）に対する `validate` と `migrate` | `Successfully validated 30 migrations`（チェックサム検証が通り、リポジトリの V ファイルのチェックサムが本番の履歴と一致）。`Schema is up to date. No migration necessary.`、`migrationsExecuted=0`。B は `IGNORED`。履歴表（`installed_on` を含む全列）とスキーマは前後で一致 |
+| c1（実起動） | prod プロファイルで jar（`./mvnw -DskipTests package`）を空 DB に対して起動 | Flyway は a と同じ結果（B だけ適用）。`Started FundanalyzerApplication`、`/actuator/health` は `UP`、`/fundanalyzer/v3/index` は HTTP 200。履歴は 1 行、スキーマは本番の表定義と差分なし |
+| c2（実起動） | 同じ jar を b の DB に対して起動 | Flyway は b と同じ結果（30 migrations validated、No migration necessary）。起動し、health は `UP`、画面は HTTP 200。履歴とスキーマは前後で一致 |
+| d（8） | `./mvnw -B clean test -DexcludedGroups=playwright` | 1094 件、失敗 0、エラー 0、スキップ 0、`BUILD SUCCESS`。変更前の件数との比較は取っていない |
+
+実起動（c1・c2）の条件:
+- 接続先は環境変数 `SPRING_DATASOURCE_URL`・`SPRING_FLYWAY_URL`（`application-prod.yml` は `localhost:3306` を固定しているため）、資格情報は環境変数 `DB_USERNAME`・`DB_PASSWORD`（検証用コンテナの使い捨ての値）で渡した。ファイルには書いていない。
+- `app.config.rest-client.*.base-uri`（`edinet`・`edinet-codelist`・`nikkei`・`kabuoji3`・`minkabu`・`yahoo-finance` の 6 つ）を `http://127.0.0.1:9`（到達できない）に上書きした。このアプリに Slack などの通知先の設定は無い（`src/main` の設定・コードに無いことを確認）。ポートは `--server.port=18890`・`--management.server.port=18990`。
+- 起動を確かめて直ちに停止した。起動中の `lsof` で、DB（127.0.0.1 のポート）以外への確立済み・接続中の TCP は 0 件。ログに `ConnectException` や `127.0.0.1:9` の記録は無い。`WARN`・`ERROR` も 0 件。
+- 起動できない設定上の理由は無かった。
+
+#### 4.4 設計との差と保留
+- 試作の B が本番と一致しなかった（4.1）。設計の方針どおり本番に合わせて B を作り直した。
+- 保留（設計の外。判断は承認者）: V が投入する初期データは 4 表の 36 行だけで、`db/dataset/V1.0.0__init_insert.sql`（dev 専用）が投入する業種・科目・キーワードは B に含まれない。本番の `bs_subject` の `AUTO_INCREMENT` は 30 で、V 由来の 3 行より多くの科目を持つと見られる（行は取得していない）。空の DB から構築したアプリは、この不足分を別途投入しないと決算の取り込みに必要な科目・キーワードが足りない可能性がある。3.2 の「スキーマだけの B ではアプリが動かなくなるため初期データも含める」は、V 由来の行だけでは十分でない。
+- 保留: 本番 DB の既定文字コード（`CREATE DATABASE` 時の指定）は読み取っていない。B は表ごとに文字コードを明示するので表には影響しないが、空の DB 構築時の `flyway_schema_history` の文字コードは DB の既定に従う。
+- 保留: 本番にだけ存在する `index_submit_date` などは B に取り込んだ（本番と一致させる方針）。V のマイグレーションが前提とするインデックス名（例: `uk_*`）が本番に存在しないため、将来 V でインデックス名を指定して変更・削除する場合は、本番の実名を使う必要がある。
 
 ### ステップ 5: 多軸検証
-未実施（5 観点: コード品質 / テスト構造品質 / 機能完全性 / セキュリティ / ドキュメント整合性）。
+| 観点 | 結果 |
+|---|---|
+| コード品質 | B はスクリプトで本番の表定義と V 由来の初期データから生成し、手編集していない。生成時刻・資格情報を含まない。変更した設定は `application-prod.yml` の `locations` 1 行（説明コメントつき）。既存の V・dev の設定・dataset は未変更（`git diff` で確認） |
+| テスト構造品質 | 自動テストは追加していない（判断 3 の (a)）。H2 のテスト 1094 件が通る。B の正しさは、空 DB・本番相当の DB に対する Flyway 直接実行と、jar での実起動の両方で、履歴表・スキーマの前後比較により確認した。Testcontainers を入れていないため、B と本番の一致は手元の検証手順に依存する |
+| 機能完全性 | 3.7 の完了条件のうち、機能要件（B の追加、`locations` の追記、dev 未変更）、テスト要件（1・2・3・4・6・8 と 9 の本番スキーマとの差の一覧）、ドキュメント要件（`CONTRIBUTING.md`・`CLAUDE.md`）を実施した。5（履歴が途中までの DB）・7（JAR 内の走査の Flyway 直接実行）は、ステップ 2 の試作の結果のままで、B0.4.8（本番に合わせたもの）では再実行していない。1（B なしでの失敗の再現）も同様 |
+| セキュリティ | B は固定の DDL と `INSERT` で、資格情報・個人情報を含まない（`password` などの語を検索して 0 件）。本番へは接続せず、渡された読み取りの結果（表定義と履歴）だけを使った。検証は 127.0.0.1 のみ公開の使い捨てコンテナ、資格情報は環境変数のみ。実起動時に外部への通信は出していない（4.3） |
+| ドキュメント整合性 | `CONTRIBUTING.md` に節を追加し、`CLAUDE.md` の永続化の項からリンクした。3.6.1 は 4.2 のとおり置き換わった。README の技術構成は変わらない |
 
 ### コミット・検証履歴
-未実施。
+| コミット | 内容 |
+|---|---|
+| `1f2d077f` | Gate 1 の合格と決定事項 1〜5 を記録 |
+| `99df66da` | B0.4.8 の追加と `application-prod.yml` の `locations` |
+| `95cea294` | `CONTRIBUTING.md`・`CLAUDE.md` の追記 |
+| 本ファイルを含むコミット | ステップ 4・5、本番スキーマとの差の一覧、検証出力の添付 |
 
 </details>
 
 ---
 
 ## 添付ファイル参照（該当時のみ）
-実装時に `T20261129-empty-db-baseline-attachments/` を作成し、検証ログ（空 DB・履歴あり DB の migrate と info の出力、スキーマ差分）を置く。
+`T20261129-empty-db-baseline-attachments/` に、検証出力の抜粋（`verification-output.txt`）と、本番の表定義と試作の B の差分の生出力（`schema-diff-raw.txt`）を置いた。
 
 ## 差し戻し対応履歴（該当時のみ）
 なし
@@ -309,3 +374,4 @@ B の設計:
 | 日付 | 概要 |
 |---|---|
 | 2026-11-29 | 初版（Gate 1 依頼）。原因の再現、対処案 4 案の比較、B 接頭辞の baseline migration の試作結果、推奨、承認者が決める 5 点を記載 |
+| 2026-11-29 | Gate 1 合格を記録。本番スキーマとの差の一覧、B0.4.8 の実装、Docker と実起動での検証、文書の更新を記載 |

@@ -209,6 +209,39 @@
   </section>
 
   <section class="card">
+    <h2>実装結果（ステップ 4・5。詳細は Markdown のステップ 4・5）</h2>
+    <p><b>本番スキーマと試作の B（V 経由）の差。試作の B は本番と一致していなかった。</b>B のスキーマ部分は本番の表定義から作り直した（<code>flyway_schema_history</code> と <code>AUTO_INCREMENT</code> は比較対象外）。</p>
+    <div class="tbl-scroll">
+      <table>
+        <tr><th>観点</th><th>本番</th><th>試作の B（V 経由）</th><th>該当</th></tr>
+        <tr><td>表の有無・エンジン</td><td>18 表、InnoDB / Dynamic</td><td>同じ</td><td>差なし</td></tr>
+        <tr><td>文字コード・照合順序</td><td><code>utf8mb3</code> / <code>utf8mb3_general_ci</code></td><td>DB 既定に従う（試作は <code>utf8mb4</code>）</td><td>全 18 表</td></tr>
+        <tr><td><code>id</code> 列の型</td><td><code>int(11)</code></td><td><code>bigint(20) unsigned</code></td><td>7 表（<code>bs_subject</code>・<code>document</code>・<code>edinet_document</code>・<code>industry</code>・<code>minkabu</code>・<code>pl_subject</code>・<code>scraping_keyword</code>）</td></tr>
+        <tr><td><code>company.industry_id</code></td><td><code>int(10)</code>（<code>V0.1.0</code> 原文と同じ）</td><td><code>bigint(20) unsigned</code></td><td>1 列</td></tr>
+        <tr><td>NULL 可否</td><td>-</td><td>-</td><td>差なし</td></tr>
+        <tr><td>既定値</td><td><code>created_at</code>・<code>updated_at</code> は既定値なし（<code>scraping_keyword.created_at</code> は <code>current_timestamp()</code>）</td><td><code>DEFAULT curtime()</code></td><td>10 列 + 1 列</td></tr>
+        <tr><td>列コメント</td><td>「未分析コード」「処理確認コード」</td><td>「未分析ID」「処理確認ID」</td><td><code>edinet_list_view</code> の 2 列</td></tr>
+        <tr><td>列の順序</td><td><code>valuation.submit_date</code> は 3 番目</td><td>13 番目</td><td><code>valuation</code></td></tr>
+        <tr><td>インデックスの有無</td><td><code>document.index_submit_date</code>、<code>edinet_document.index_submit_date_time</code> がある</td><td>無い。代わりに <code>edinet_document.idx_doc_type_code</code></td><td>3 本</td></tr>
+        <tr><td>インデックス名・外部キー名</td><td>自動名（<code>code</code>・<code>doc_id</code>・<code>company_ibfk_1</code> など）</td><td><code>uk_*</code>・<code>fk_*</code>・<code>idx_*</code></td><td>定義は同じで名前のみ</td></tr>
+        <tr><td>CHECK</td><td><code>document.downloaded</code>・<code>decoded</code> は列定義内 <code>('0','1','5','9')</code> のみ。<code>financial_statement.created_type</code> に無し</td><td>列定義内 <code>('0','1','9')</code> と名前つきの重複。<code>created_type</code> に CHECK あり</td><td><code>document</code>、<code>financial_statement</code></td></tr>
+      </table>
+    </div>
+    <p><b>検証結果</b></p>
+    <ul>
+      <li>空 DB に Flyway: B だけ適用（1 件）。スキーマは本番の表定義と差分なし。初期データ 36 行は本番の定義に入り、V 由来の DB と一致。</li>
+      <li>本番相当の DB（履歴 28 行を再現）: <code>validate</code> 成功（30 migrations、チェックサム一致）、<code>migrate</code> は 0 件。履歴とスキーマは前後で一致。</li>
+      <li>実アプリ（prod プロファイル、接続先と <code>base-uri</code> を上書き）を空 DB と本番相当の DB の両方で起動: Flyway は上と同じ結果、起動し health は <code>UP</code>。外部への接続は 0 件。</li>
+      <li><code>./mvnw -B clean test -DexcludedGroups=playwright</code>: 1094 件、失敗 0。</li>
+    </ul>
+    <p><b>保留（承認者の判断）</b></p>
+    <ul>
+      <li>V が投入する初期データは 4 表の 36 行だけで、<code>db/dataset/V1.0.0__init_insert.sql</code>（dev 専用）が投入する業種・科目・キーワードは B に含まれない。空 DB から構築したアプリには別途の投入が要る可能性がある。</li>
+      <li>本番 DB の既定文字コードは読み取っていない（表は明示するため影響しない。履歴表のみ DB 既定に従う）。</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>スコープ外</h2>
     <ul>
       <li>V0.1.0 の編集、本番スキーマの変更、本番の型の修正。</li>
@@ -248,6 +281,7 @@
       <table>
         <tr><th>日付</th><th>概要</th></tr>
         <tr><td>2026-11-29</td><td>初版（Gate 1 依頼）。原因の再現、対処案 4 案の比較、試作結果、推奨、承認者が決める 5 点を記載</td></tr>
+        <tr><td>2026-11-29</td><td>Gate 1 合格を記録。本番スキーマとの差の一覧、B0.4.8 の実装、Docker と実起動での検証、文書の更新を記載</td></tr>
       </table>
     </div>
   </section>
