@@ -48,6 +48,7 @@ public class EdinetClient {
     private static final Logger log = LogManager.getLogger(EdinetClient.class);
 
     private static final String EDINET = "edinet";
+    /** ダウンロード中のファイルに付ける接尾辞. */
     private static final String PART_SUFFIX = ".part";
 
     private final RestClient restClient;
@@ -403,8 +404,10 @@ public class EdinetClient {
      * @throws IOException エラー発生時
      */
     @SuppressWarnings("SameReturnValue")
-    Object copyFile(final ClientHttpResponse response, final Path path) throws IOException {
-        final InputStream file = EdinetZipResponse.requireZip(response, Category.DOCUMENT);
+    Object copyFile(final ClientHttpResponse response, final Path path)
+            throws IOException {
+        final InputStream file =
+                EdinetZipResponse.requireZip(response, Category.DOCUMENT);
         if (Files.exists(path)) {
             log.error(FundanalyzerLogClient.toClientLogObject(
                     MessageFormat.format("重複ファイル：\"{0}\"", path),
@@ -416,11 +419,17 @@ public class EdinetClient {
 
         final Path part = path.resolveSibling(path.getFileName() + PART_SUFFIX);
         try {
-            final long copied = Files.copy(file, part, StandardCopyOption.REPLACE_EXISTING);
-            final long expected = response.getHeaders().getContentLength();
-            if (expected >= 0 && !response.getHeaders().containsHeader(HttpHeaders.CONTENT_ENCODING) && copied != expected) {
+            final long copied = Files.copy(
+                    file, part, StandardCopyOption.REPLACE_EXISTING);
+            final HttpHeaders headers = response.getHeaders();
+            final long expected = headers.getContentLength();
+            if (expected >= 0
+                && !headers.containsHeader(HttpHeaders.CONTENT_ENCODING)
+                && copied != expected) {
                 throw new IOException(MessageFormat.format(
-                        "ダウンロードしたファイルの大きさが応答の Content-Length と一致しません。\t期待:{0}\t実際:{1}", expected, copied));
+                        "ダウンロードしたファイルの大きさが応答の"
+                        + " Content-Length と一致しません。\t期待:{0}\t実際:{1}",
+                        expected, copied));
             }
             Files.move(part, path, StandardCopyOption.ATOMIC_MOVE);
         } catch (final IOException | RuntimeException e) {

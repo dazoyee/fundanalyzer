@@ -16,8 +16,9 @@ public interface ScrapingUseCase {
     void download(Document document);
 
     /**
-     * ダウンロード済みで解凍が未完了のドキュメントを再解凍する。
-     * 取得済みの zip が無いときは、ダウンロードを未処理に戻してファイル取得からやり直す。
+     * ダウンロード済みで解凍が未完了のドキュメントを再解凍する.
+     * 取得済みの zip が無いときは、ダウンロードを未処理に戻して
+     * ファイル取得からやり直す。
      *
      * @param document ドキュメント
      */

@@ -317,12 +317,14 @@ public class DocumentSpecification {
     }
 
     /**
-     * ダウンロード処理を未処理に戻す
+     * ダウンロード処理を未処理に戻す.
      *
      * @param document ドキュメント情報
      */
     public void updateDownloadToNotYet(final Document document) {
-        documentDao.update(DocumentEntity.ofUpdateDownloadToNotYet(document, nowLocalDateTime()));
+        documentDao.update(
+                DocumentEntity.ofUpdateDownloadToNotYet(
+                        document, nowLocalDateTime()));
     }
 
     /**

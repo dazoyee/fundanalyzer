@@ -96,7 +96,15 @@ public record DocumentEntity(
                 .build();
     }
 
-    public static DocumentEntity ofUpdateDownloadToNotYet(final Document document, final LocalDateTime updatedAt) {
+    /**
+     * ダウンロードを未処理に戻す更新用のエンティティ.
+     *
+     * @param document  ドキュメント
+     * @param updatedAt 更新日時
+     * @return 更新用エンティティ
+     */
+    public static DocumentEntity ofUpdateDownloadToNotYet(
+            final Document document, final LocalDateTime updatedAt) {
         return DocumentEntity.builder()
                 .documentId(document.documentId())
                 .downloaded(DocumentStatus.NOT_YET.toValue())

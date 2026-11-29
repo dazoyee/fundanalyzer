@@ -44,43 +44,56 @@ public class FileOperator {
     @Value("${app.settings.file.path.company.zip}")
     String pathCompanyZip;
     @Value("${app.settings.file.path.edinet}")
-    String pathEdinet;
+    private String pathEdinet;
     @Value("${app.settings.file.path.decode}")
     String pathDecode;
 
+    /** ドライブ文字で始まるエントリ名を判定する正規表現. */
     private static final Pattern DRIVE_PREFIX = Pattern.compile("^[A-Za-z]:");
+    /** 解凍の途中のディレクトリ名に付ける接尾辞. */
     static final String TEMP_DIR_SUFFIX = ".tmp";
+    /** 起動時の一時物の探索で辿る深さ. */
     private static final int TEMP_SCAN_DEPTH = 5;
+    /** 拒否したエントリ名をログに出すときの最大文字数. */
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
+    /** 展開時に読み書きするバッファの大きさ. */
+    private static final int BUFFER_SIZE = 8192;
 
     FileOperator() {
     }
 
     /**
-     * ZIPファイルをデコードする
+     * ZIPファイルをデコードする.
      *
-     * <p>展開先の外へ出るエントリ（親ディレクトリへの遡り、絶対パス、ドライブ文字つきの名前）を含む場合は、
-     * 解凍を中止して例外とする。展開は一時ディレクトリ（{@code <展開先>.tmp}）へ行い、全エントリの展開に成功してから
-     * 展開先へアトミックに移す。失敗時は一時ディレクトリを削除し、展開先は作られない。
+     * <p>展開先の外へ出るエントリ（親ディレクトリへの遡り、絶対パス、
+     * ドライブ文字つきの名前）を含む場合は、解凍を中止して例外とする。
+     * 展開は一時ディレクトリ（{@code <展開先>.tmp}）へ行い、全エントリの
+     * 展開に成功してから展開先へアトミックに移す。
+     * 失敗時は一時ディレクトリを削除し、展開先は作られない。
      *
      * @param fileInputPath  入力ファイルパス
      * @param fileOutputPath 出力ファイルパス
      * @throws IOException IOException
      */
     @Observed
-    public void decodeZipFile(final File fileInputPath, final File fileOutputPath) throws IOException {
+    public void decodeZipFile(final File fileInputPath,
+                              final File fileOutputPath) throws IOException {
         log.info(FundanalyzerLogClient.toClientLogObject(
-                MessageFormat.format("zipファイルの解凍処理を実行します。\tパス:{0}", fileInputPath.getPath()),
+                MessageFormat.format(
+                        "zipファイルの解凍処理を実行します。\tパス:{0}",
+                        fileInputPath.getPath()),
                 Category.DOCUMENT,
                 Process.DECODE
         ));
 
-        final Path output = fileOutputPath.toPath().toAbsolutePath().normalize();
-        final Path temp = output.resolveSibling(output.getFileName() + TEMP_DIR_SUFFIX);
+        final Path output =
+                fileOutputPath.toPath().toAbsolutePath().normalize();
+        final Path temp = output.resolveSibling(
+                output.getFileName() + TEMP_DIR_SUFFIX);
         try {
             deleteRecursively(temp);
             extract(new File(fileInputPath + ".zip"), temp);
-            // 最終名のディレクトリは、完全に展開できたことの印になる。部分展開の残りは置き換える。
+            // 最終名のディレクトリは完全に展開できた印になる。残骸は置き換える。
             deleteRecursively(output);
             Files.move(temp, output, StandardCopyOption.ATOMIC_MOVE);
         } catch (final IOException | RuntimeException e) {
@@ -93,18 +106,22 @@ public class FileOperator {
         }
 
         log.info(FundanalyzerLogClient.toClientLogObject(
-                MessageFormat.format("zipファイルの解凍処理が正常に実行されました。\tパス:{0}", fileOutputPath.getPath()),
+                MessageFormat.format(
+                        "zipファイルの解凍処理が正常に実行されました。\tパス:{0}",
+                        fileOutputPath.getPath()),
                 Category.DOCUMENT,
                 Process.DECODE
         ));
     }
 
-    private static void extract(final File zipFile, final Path outputDir) throws IOException {
+    private static void extract(final File zipFile, final Path outputDir)
+            throws IOException {
         final Path root = outputDir.toAbsolutePath().normalize();
-        final byte[] buffer = new byte[8192];
+        final byte[] buffer = new byte[BUFFER_SIZE];
 
         try (ZipInputStream zis = new ZipInputStream(
-                new BufferedInputStream(new FileInputStream(zipFile)), Charset.forName("MS932"))) {
+                new BufferedInputStream(new FileInputStream(zipFile)),
+                Charset.forName("MS932"))) {
 
             Files.createDirectories(root);
 
@@ -116,7 +133,8 @@ public class FileOperator {
                     Files.createDirectories(target);
                 } else {
                     Files.createDirectories(target.getParent());
-                    try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
+                    try (OutputStream out = new BufferedOutputStream(
+                            Files.newOutputStream(target))) {
                         int len;
                         while ((len = zis.read(buffer)) > 0) {
                             out.write(buffer, 0, len);
@@ -128,17 +146,13 @@ public class FileOperator {
         }
     }
 
-    /**
-     * エントリ名を展開先の配下のパスへ解決する。配下に収まらない名前は拒否する。
-     *
-     * @param root      展開先（絶対・正規化済み）
-     * @param entryName エントリ名
-     * @return 書き出し先
-     * @throws IOException 展開先の外へ出る名前のとき
-     */
-    static Path resolveEntry(final Path root, final String entryName) throws IOException {
+    // エントリ名を展開先の配下のパスへ解決する。配下に収まらない名前は拒否する。
+    static Path resolveEntry(final Path root, final String entryName)
+            throws IOException {
         final String name = entryName.replace('\\', '/');
-        if (name.startsWith("/") || DRIVE_PREFIX.matcher(name).find() || name.indexOf('\0') >= 0) {
+        if (name.startsWith("/")
+            || DRIVE_PREFIX.matcher(name).find()
+            || name.indexOf('\0') >= 0) {
             throw rejected(entryName);
         }
         final Path target;
@@ -156,8 +170,11 @@ public class FileOperator {
     private static IOException rejected(final String entryName) {
         final String printable = entryName.replaceAll("\\p{Cntrl}", "?");
         final String shortened = printable.length() > MAX_LOGGED_ENTRY_NAME
-                ? printable.substring(0, MAX_LOGGED_ENTRY_NAME) + "..." : printable;
-        return new IOException("展開先の外へ出るエントリを検出したため、解凍を中止しました。\tエントリ名:" + shortened);
+                ? printable.substring(0, MAX_LOGGED_ENTRY_NAME) + "..."
+                : printable;
+        return new IOException(
+                "展開先の外へ出るエントリを検出したため、解凍を中止しました。"
+                + "\tエントリ名:" + shortened);
     }
 
     private static void deleteRecursively(final Path dir) throws IOException {
@@ -165,14 +182,16 @@ public class FileOperator {
             return;
         }
         try (Stream<Path> walk = Files.walk(dir)) {
-            for (final Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
+            final List<Path> all =
+                    walk.sorted(Comparator.reverseOrder()).toList();
+            for (final Path p : all) {
                 Files.deleteIfExists(p);
             }
         }
     }
 
     /**
-     * 取得済みの zip ファイルが存在するかを返す
+     * 取得済みの zip ファイルが存在するかを返す.
      *
      * @param fileInputPath 入力ファイルパス（拡張子を除く）
      * @return 存在するとき true
@@ -182,8 +201,11 @@ public class FileOperator {
     }
 
     /**
-     * 起動時に、ダウンロード・解凍の途中で残った一時物（{@code *.zip.part}、{@code *.tmp} ディレクトリ）を削除する。
-     * 最終名のファイル・ディレクトリは対象にしない。失敗しても起動は止めない。
+     * 起動時に、途中で残った一時物を削除する.
+     *
+     * <p>対象は {@code *.zip.part} と {@code *.tmp} ディレクトリで、
+     * 最終名のファイル・ディレクトリは対象にしない。
+     * 失敗しても起動は止めない。
      */
     @EventListener(ApplicationReadyEvent.class)
     public void removeTemporaryFiles() {
@@ -191,30 +213,45 @@ public class FileOperator {
             removeTemporaryFiles(Path.of(pathEdinet), Path.of(pathDecode));
         } catch (final IOException | RuntimeException e) {
             log.warn(FundanalyzerLogClient.toClientLogObject(
-                    MessageFormat.format("一時ファイルの削除に失敗しました。\t{0}", e.getMessage()),
+                    MessageFormat.format(
+                            "一時ファイルの削除に失敗しました。\t{0}",
+                            e.getMessage()),
                     Category.DOCUMENT,
                     Process.DECODE
             ));
         }
     }
 
-    static void removeTemporaryFiles(final Path edinetRoot, final Path decodeRoot) throws IOException {
+    static void removeTemporaryFiles(final Path edinetRoot,
+                                     final Path decodeRoot) throws IOException {
         if (Files.isDirectory(edinetRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (Stream<Path> walk = Files.walk(edinetRoot, TEMP_SCAN_DEPTH)) {
-                for (final Path p : walk.filter(f -> Files.isRegularFile(f, LinkOption.NOFOLLOW_LINKS)
-                                                     && f.getFileName().toString().endsWith(".zip.part")).toList()) {
+                final List<Path> parts =
+                        walk.filter(FileOperator::isPartFile).toList();
+                for (final Path p : parts) {
                     Files.deleteIfExists(p);
                 }
             }
         }
         if (Files.isDirectory(decodeRoot, LinkOption.NOFOLLOW_LINKS)) {
             try (Stream<Path> walk = Files.walk(decodeRoot, TEMP_SCAN_DEPTH)) {
-                for (final Path p : walk.filter(f -> Files.isDirectory(f, LinkOption.NOFOLLOW_LINKS)
-                                                     && f.getFileName().toString().endsWith(TEMP_DIR_SUFFIX)).toList()) {
+                final List<Path> dirs =
+                        walk.filter(FileOperator::isTempDir).toList();
+                for (final Path p : dirs) {
                     deleteRecursively(p);
                 }
             }
         }
+    }
+
+    private static boolean isPartFile(final Path path) {
+        return Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
+               && path.getFileName().toString().endsWith(".zip.part");
+    }
+
+    private static boolean isTempDir(final Path path) {
+        return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
+               && path.getFileName().toString().endsWith(TEMP_DIR_SUFFIX);
     }
 
     /**

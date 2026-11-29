@@ -136,7 +136,8 @@ public class ScrapingInteractor implements ScrapingUseCase {
     }
 
     /**
-     * ダウンロード済みの zip を再解凍する。zip が無ければ、ダウンロードを未処理に戻して取得からやり直す。
+     * ダウンロード済みの zip を再解凍する.
+     * zip が無ければ、ダウンロードを未処理に戻して取得からやり直す。
      *
      * @param document ドキュメント
      */
@@ -144,28 +145,32 @@ public class ScrapingInteractor implements ScrapingUseCase {
     public void decode(final Document document) {
         final long startTime = System.currentTimeMillis();
 
-        if (!fileOperator.zipExists(makeTargetPath(pathEdinet, document.submitDate(), document.documentId()))) {
+        final File zipBase = makeTargetPath(
+                pathEdinet, document.submitDate(), document.documentId());
+        if (!fileOperator.zipExists(zipBase)) {
             documentSpecification.updateDownloadToNotYet(document);
             download(document);
             return;
         }
 
         try {
-            fileOperator.decodeZipFile(
-                    makeTargetPath(pathEdinet, document.submitDate(), document.documentId()),
-                    makeTargetPath(pathDecode, document.submitDate(), document.documentId())
-            );
+            fileOperator.decodeZipFile(zipBase, makeTargetPath(
+                    pathDecode, document.submitDate(), document.documentId()));
             documentSpecification.updateDecodeToDone(document);
         } catch (IOException e) {
             handleDecodeFailure(document, e, startTime);
         }
     }
 
-    private void handleDecodeFailure(final Document document, final IOException e, final long startTime) {
+    private void handleDecodeFailure(
+            final Document document,
+            final IOException e,
+            final long startTime) {
         log.error(FundanalyzerLogClient.toInteractorLogObject(
                 MessageFormat.format(
-                        "zipファイルの解凍処理に失敗しました。スタックトレースから原因を確認してください。" +
-                        "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
+                        "zipファイルの解凍処理に失敗しました。"
+                        + "スタックトレースから原因を確認してください。"
+                        + "\t処理対象日:{0}\t書類管理番号:{1}\n{2}",
                         document.submitDate(),
                         document.documentId(),
                         e.getMessage()
