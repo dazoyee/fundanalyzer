@@ -100,6 +100,7 @@ exception/   … 業務例外
 - 空の DB には `src/main/resources/db/baseline/B0.4.8__baseline.sql`（本番のスキーマ定義とマスタ行と同じ内容の baseline migration）が適用される。`prod` の `spring.flyway.locations` にだけ含め、dev・test は読まない。**B は固定（編集しない）で、以降のスキーマ変更は `V` を追加する**。`V0.1.0` は空の MariaDB に流すと外部キーの型不一致で失敗するため編集せず B で回避している。手順は [CONTRIBUTING.md](CONTRIBUTING.md) の「空の DB からの構築と検証」を参照。
 - DAO は `domain/domain/dao/{master|transaction|view}/` に配置。SQLは Doma 規約で `src/main/resources/META-INF/github/...` に対応する SQL ファイルを置く。
 - 設定で対象外とする企業/業種/書類タイプ等は `app.config.scraping.*` 等に集約。コード内ハードコードしない。
+- zip 展開の上限（1 つの zip あたり）は `app.config.scraping.decode-limit.max-total-bytes`（既定 500MB）と `max-entries`（既定 10,000）。超過は `FundanalyzerZipLimitException`（書類は `decoded=ERROR`）。根拠は [`docs/notes/T20261130-zip-extraction-limits.md`](docs/notes/T20261130-zip-extraction-limits.md)。
 - 企業価値算出の係数（営業利益倍率・流動負債比率・資本コスト）は `industry` マスタの列で管理。`IndustrySpecification.resolveCoefficient()` で解決する。
 - **係数を変更したら必ず一括再計算を実行する**: 分析結果・評価は「モデル検証」の意味論（全期間を常に現行係数で一貫させる）を採用しており、係数マイグレーション適用後に `POST /v1/admin/analysis/recalculate` で過去分の `analysis_result`（企業価値・RIM）と `valuation`（割引値・割引率）を再計算する。新旧係数の混在を許容しない（設計判断の経緯は `docs/notes/` の対応タスク md を参照）。
 - `/v3/index` の表示期間は DB の `view_filter_setting.corporate_size` が実効設定で、`app.config.view.corporate.size` という設定は存在しない。dev の seed は固定日付のため、`db/dataset` のマイグレーションと `application-dev.yml` で表示期間を広げている。

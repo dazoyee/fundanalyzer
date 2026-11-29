@@ -614,11 +614,11 @@ T-DEP（項目 7）
 
 #### 既知の制約・後続課題
 - 再計算や `updateView` の後、`grahamIndustryZScore` などのキャッシュが本番で最長 5 分、古い値を返す（既存の `allValuationView` と同じ性質）。
-- zip の展開に総サイズ・件数の上限が無い。
+- zip の展開に総サイズ・件数の上限が無い。→ 解消: [T20261130-zip-extraction-limits.md](T20261130-zip-extraction-limits.md)（総サイズ 500MB・エントリ数 10,000 の既定の上限）。
 - Windows の予約名（`NUL` など）のエントリと、ルート自身を指すエントリの扱いは、設計・テストの対象にしていない。
 - 旧版（本修正より前）の途中切れの zip や、部分展開のディレクトリが最終名で残っている場合の移行用の整合チェックは無い。残っていれば「取得済み」「解凍済み」と扱われる。
 - chunked 応答の途中切れの検出は、ストリーム側の例外に依存する（Content-Length の照合は長さの分かる応答のみ）。
-- 通信タイムアウトなど `ResourceAccessException` 起因の失敗も `HALF_WAY`（再試行）になる。継続して失敗する書類は、実行のたびに再試行される。
+- 通信タイムアウトなど `ResourceAccessException` 起因の失敗も `HALF_WAY`（再試行）になる。継続して失敗する書類は、実行のたびに再試行される。 → 再試行が有限である根拠（定時処理の再訪は最大 31 回）: [T20261130-zip-extraction-limits.md](T20261130-zip-extraction-limits.md)。
 - `industryIdByCode4` と `targetCode4Set` は、続けて呼ぶと対象企業の取得がメソッドごとに 1 回ずつ走る（社数には依存しない）。
 
 #### 検証結果

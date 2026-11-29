@@ -297,11 +297,11 @@
     <p><b>既知の制約・後続課題:</b></p>
     <ul>
       <li>再計算や <code>updateView</code> の後、<code>grahamIndustryZScore</code> などのキャッシュが本番で最長 5 分古い値を返す（<code>allValuationView</code> と同じ性質）。</li>
-      <li>zip の展開に総サイズ・件数の上限が無い。</li>
+      <li>zip の展開に総サイズ・件数の上限が無い。→ 解消: <a href="T20261130-zip-extraction-limits.html">T20261130-zip-extraction-limits</a>（総サイズ 500MB・エントリ数 10,000 の既定の上限）。</li>
       <li>Windows の予約名（<code>NUL</code> など）のエントリ、ルート自身を指すエントリは対象にしていない。</li>
       <li>旧版の途中切れの zip や部分展開のディレクトリが最終名で残っている場合の移行用の整合チェックは無い。</li>
       <li>chunked 応答の途中切れの検出はストリーム側の例外に依存する。</li>
-      <li>通信タイムアウトなどの失敗も再試行（HALF_WAY）になり、継続して失敗する書類は実行のたびに再試行される。</li>
+      <li>通信タイムアウトなどの失敗も再試行（HALF_WAY）になり、継続して失敗する書類は実行のたびに再試行される。→ 定時処理の再訪は最大 31 回で止まる（根拠: <a href="T20261130-zip-extraction-limits.html">T20261130-zip-extraction-limits</a>）。</li>
     </ul>
   </section>
 
