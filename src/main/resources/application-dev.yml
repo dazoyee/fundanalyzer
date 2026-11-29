@@ -62,3 +62,12 @@ app:
           zip: ${user.home}/.${spring.application.name}/company/zip
         edinet: ${user.home}/.${spring.application.name}/edinet
         decode: ${user.home}/.${spring.application.name}/decode
+
+  config:
+    # dev の seed は固定日付のため、日付の経過で画面から消えないよう表示期間を広げる。
+    # /v3/index の表示期間は DB の view_filter_setting.corporate_size が実効値で、db/dataset の
+    # マイグレーションで同様に広げている。
+    view:
+      analysis:
+        ranking-exclude-days: 100000
+      edinet-list.size: 100000
