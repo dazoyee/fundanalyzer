@@ -12,6 +12,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -21,15 +22,24 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -775,6 +785,8 @@ class FileOperatorTest {
             Files.writeString(edinet.resolve("S100CCCC.zip.part"), "u");
             Files.writeString(edinet.resolve("S100BBBB.zip"), "complete");
 
+            ageAll(tempDir);
+
             fileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
 
             assertFalse(Files.exists(edinet.resolve("S100AAAA.zip.123456.part")));
@@ -805,6 +817,8 @@ class FileOperatorTest {
             Files.createDirectories(edinetDay.resolve("dir.zip.part"));
             Files.writeString(edinetDay.resolve("memo.part"), "u");
             Files.writeString(edinetDay.resolve("memo.txt"), "u");
+
+            ageAll(tempDir);
 
             fileOperator.removeTemporaryFiles(edinet, decode);
 
@@ -839,6 +853,8 @@ class FileOperatorTest {
                 }
             };
 
+            ageAll(tempDir);
+
             assertDoesNotThrow(() -> operator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode")));
 
             assertTrue(Files.exists(edinetDay.resolve("S100AAAA.zip.1.part")), "失敗した 1 件は残る");
@@ -852,6 +868,152 @@ class FileOperatorTest {
         @DisplayName("対象のディレクトリが存在しない→例外なく終了する")
         void removeTemporaryFiles_ディレクトリ不在(@TempDir final Path tempDir) {
             assertDoesNotThrow(() -> fileOperator.removeTemporaryFiles(tempDir.resolve("none1"), tempDir.resolve("none2")));
+        }
+
+        @Test
+        @DisplayName("最終更新が起動時刻より新しい一時物は削除せず、古い一時物だけを削除する")
+        void removeTemporaryFiles_起動後の一時物は残す(@TempDir final Path tempDir) throws IOException {
+            final Path edinetDay = tempDir.resolve("edinet/2026/NOVEMBER/2026-11-27");
+            final Path decodeDay = tempDir.resolve("decode/2026/NOVEMBER/2026-11-27");
+            Files.createDirectories(edinetDay);
+            Files.createDirectories(decodeDay.resolve("OLD.1.tmp"));
+            Files.createDirectories(decodeDay.resolve("NEW.2.tmp"));
+            Files.writeString(decodeDay.resolve("NEW.2.tmp/x.xbrl"), "x");
+            Files.writeString(edinetDay.resolve("OLD.zip.1.part"), "x");
+            Files.writeString(edinetDay.resolve("NEW.zip.2.part"), "x");
+            final FileTime old = FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS));
+            Files.setLastModifiedTime(decodeDay.resolve("OLD.1.tmp"), old);
+            Files.setLastModifiedTime(edinetDay.resolve("OLD.zip.1.part"), old);
+
+            fileOperator.removeTemporaryFiles(tempDir.resolve("edinet"), tempDir.resolve("decode"));
+
+            assertFalse(Files.exists(decodeDay.resolve("OLD.1.tmp")));
+            assertFalse(Files.exists(edinetDay.resolve("OLD.zip.1.part")));
+            assertTrue(Files.exists(decodeDay.resolve("NEW.2.tmp/x.xbrl")));
+            assertTrue(Files.exists(edinetDay.resolve("NEW.zip.2.part")));
+        }
+
+        // 一時物の最終更新を、このテストで作る FileOperator の生成より前にする
+        private void ageAll(final Path root) throws IOException {
+            final FileTime old = FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS));
+            try (Stream<Path> walk = Files.walk(root)) {
+                for (final Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
+                    Files.setLastModifiedTime(p, old);
+                }
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("removeTemporaryFiles（起動イベントのリスナー）")
+    class RemoveTemporaryFilesListener {
+
+        private static final int AWAIT_SECONDS = 10;
+
+        // 掃除の本体を、解放するまで止めておける FileOperator
+        private final class Blockable extends FileOperator {
+            final CountDownLatch started = new CountDownLatch(1);
+            final CountDownLatch release = new CountDownLatch(1);
+            final CountDownLatch finished = new CountDownLatch(1);
+
+            @Override
+            void removeTemporaryFiles(final Path edinetRoot, final Path decodeRoot) throws IOException {
+                started.countDown();
+                try {
+                    release.await(AWAIT_SECONDS, TimeUnit.SECONDS);
+                    super.removeTemporaryFiles(edinetRoot, decodeRoot);
+                } catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } finally {
+                    finished.countDown();
+                }
+            }
+        }
+
+        // リスナーを別スレッドから呼び、戻ったかどうかを返す
+        private boolean returnsWithin(final FileOperator operator) throws InterruptedException {
+            final CountDownLatch returned = new CountDownLatch(1);
+            final Thread caller = new Thread(() -> {
+                operator.removeTemporaryFiles();
+                returned.countDown();
+            });
+            caller.start();
+            return returned.await(AWAIT_SECONDS, TimeUnit.SECONDS);
+        }
+
+        @Test
+        @DisplayName("掃除が終わっていなくても、リスナーは戻る")
+        void listener_掃除の完了を待たずに戻る(@TempDir final Path tempDir) throws InterruptedException {
+            final Blockable operator = new Blockable();
+            ReflectionTestUtils.setField(operator, "pathEdinet", tempDir.resolve("edinet").toString());
+            operator.pathDecode = tempDir.resolve("decode").toString();
+
+            final boolean returned = returnsWithin(operator);
+            final boolean cleanupFinishedBeforeReturn = operator.finished.getCount() == 0;
+            operator.release.countDown();
+
+            assertTrue(returned, "リスナーが戻らない");
+            assertFalse(cleanupFinishedBeforeReturn);
+            assertTrue(operator.finished.await(AWAIT_SECONDS, TimeUnit.SECONDS));
+        }
+
+        @Test
+        @DisplayName("掃除は別のスレッドで実行され、スレッドには名前が付く")
+        void listener_別スレッドで実行(@TempDir final Path tempDir) throws InterruptedException {
+            final AtomicReference<Thread> runner = new AtomicReference<>();
+            final CountDownLatch done = new CountDownLatch(1);
+            final FileOperator operator = new FileOperator() {
+                @Override
+                void removeTemporaryFiles(final Path edinetRoot, final Path decodeRoot) {
+                    runner.set(Thread.currentThread());
+                    done.countDown();
+                }
+            };
+            ReflectionTestUtils.setField(operator, "pathEdinet", tempDir.resolve("edinet").toString());
+            operator.pathDecode = tempDir.resolve("decode").toString();
+
+            returnsWithin(operator);
+
+            assertTrue(done.await(AWAIT_SECONDS, TimeUnit.SECONDS));
+            assertNotEquals(Thread.currentThread(), runner.get());
+            assertEquals(FileOperator.CLEANUP_THREAD_NAME, runner.get().getName());
+        }
+
+        @Test
+        @DisplayName("非同期にしても、掃除は最終的に実行され、古い一時物が削除される")
+        void listener_最終的に削除される(@TempDir final Path tempDir) throws IOException, InterruptedException {
+            final Path edinetDay = tempDir.resolve("edinet/2026/NOVEMBER/2026-11-27");
+            Files.createDirectories(edinetDay);
+            final Path part = edinetDay.resolve("S100AAAA.zip.1.part");
+            Files.writeString(part, "x");
+            Files.setLastModifiedTime(part, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
+            final Blockable operator = new Blockable();
+            ReflectionTestUtils.setField(operator, "pathEdinet", tempDir.resolve("edinet").toString());
+            operator.pathDecode = tempDir.resolve("decode").toString();
+            operator.release.countDown();
+
+            assertTrue(returnsWithin(operator));
+
+            assertTrue(operator.finished.await(AWAIT_SECONDS, TimeUnit.SECONDS));
+            assertFalse(Files.exists(part));
+        }
+
+        @Test
+        @DisplayName("掃除の中で例外が出ても、呼び出し側へ伝わらない")
+        void listener_例外は呼び出し側へ伝わらない(@TempDir final Path tempDir) throws InterruptedException {
+            final CountDownLatch thrown = new CountDownLatch(1);
+            final FileOperator operator = new FileOperator() {
+                @Override
+                void removeTemporaryFiles(final Path edinetRoot, final Path decodeRoot) throws IOException {
+                    thrown.countDown();
+                    throw new IOException("boom");
+                }
+            };
+            ReflectionTestUtils.setField(operator, "pathEdinet", tempDir.resolve("edinet").toString());
+            operator.pathDecode = tempDir.resolve("decode").toString();
+
+            assertDoesNotThrow(() -> operator.removeTemporaryFiles());
+            assertTrue(thrown.await(AWAIT_SECONDS, TimeUnit.SECONDS));
         }
     }
 
