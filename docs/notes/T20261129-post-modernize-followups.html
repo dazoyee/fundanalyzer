@@ -306,6 +306,24 @@
   </section>
 
   <section class="card">
+    <h2>差し戻し対応履歴</h2>
+    <h3>2026-11-30 リリースのヘルスチェック失敗と自動ロールバック</h3>
+    <ul>
+      <li><b>事象:</b> v2.6.1 の本番リリースで、ヘルスチェック（約 2 分）に間に合わず自動ロールバックになった。「Started」のログから <code>/actuator/health</code> が 200 を返すまで 503 が続いた。</li>
+      <li><b>原因:</b> <code>FileOperator.removeTemporaryFiles()</code> が <code>@EventListener(ApplicationReadyEvent.class)</code> の中で、書類ディレクトリ（<code>app.settings.file.path.edinet</code> と <code>decode</code>）を <code>Files.walk</code> で同期的に走査していた。Spring Boot は <code>ApplicationReadyEvent</code> のリスナーが全部終わってから <code>ReadinessState.ACCEPTING_TRAFFIC</code> を発行するため、走査が終わるまで health が 503 になる。本番は 9 年分のファイルがあり、走査が 2 分を超えた。60 万ファイルの擬似ツリーでは、手元の SSD でも 11 秒の 503 が出た（空のツリーでは 0 秒）。</li>
+      <li><b>直した内容:</b>
+        <ul>
+          <li>リスナーは、名前を付けた仮想スレッド（<code>temporary-file-cleanup</code>）を起こしてすぐ戻る。走査と削除はそのスレッドで行い、失敗しても WARN を記録するだけで、起動にも health にも影響しない。<code>@Async</code> ではなく独自の仮想スレッドを選んだ。<code>@Async</code> は <code>applicationTaskExecutor</code> の同時実行数の枠（50）を使い、Hikari の最大プールに合わせたその枠から掃除の分を食う。スレッド名も付けられない。スケジューラの直列実行（<code>task.scheduling.simple.concurrency-limit: 1</code>）は別の executor なので、どちらの方式でも影響しない。</li>
+          <li>削除するのは、最終更新時刻が <code>FileOperator</code> の生成時刻（起動時）より前の一時物だけにした。掃除が裏で数分かかる間に、定時処理が作った進行中の一時ファイル・一時ディレクトリを巻き込まない。</li>
+          <li>走査の範囲（深さ 4、<code>年/月/提出日/名前</code>）と、この処理が作る名前に厳密に限る判定は変えていない。</li>
+        </ul>
+      </li>
+      <li><b>テスト:</b> リスナーが掃除の完了を待たずに戻ること、別スレッドで実行されること、非同期でも最終的に削除されること、起動時刻より新しい一時物は残り古い一時物は消えること、掃除の中の例外が呼び出し側へ伝わらないこと（以上 <code>FileOperatorTest</code>）、Spring コンテキストで掃除が終わっていなくても <code>ReadinessState</code> が <code>ACCEPTING_TRAFFIC</code> になること（<code>StartupReadinessIntegrationTest</code>）を追加した。</li>
+      <li><b>再発を防ぐ確認方法:</b> リリース前に、書類ディレクトリと同程度の大きさのディレクトリ（<code>年/月/提出日/</code> の構造で数十万ファイル）を <code>app.settings.file.path.edinet</code> と <code>decode</code> に指して起動し、「Started」のログから <code>/actuator/health</code> が 200 になるまでの時間を測る。掃除の走査の長さに依存せず、ほぼ 0 秒であること。</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>AI 作業ログ</h2>
     <details>
       <summary>ステップ 1〜5 の詳細（通常は確認不要）</summary>
