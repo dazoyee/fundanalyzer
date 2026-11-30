@@ -976,7 +976,7 @@ class FileOperatorTest {
 
             assertTrue(done.await(AWAIT_SECONDS, TimeUnit.SECONDS));
             assertNotEquals(Thread.currentThread(), runner.get());
-            assertEquals("temporary-file-cleanup", runner.get().getName());
+            assertEquals(FileOperator.CLEANUP_THREAD_NAME, runner.get().getName());
         }
 
         @Test
