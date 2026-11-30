@@ -29,6 +29,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.SecureRandom;
 import java.text.MessageFormat;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -87,6 +88,12 @@ public class FileOperator {
     private static final int MAX_LOGGED_ENTRY_NAME = 100;
     /** 展開時に読み書きするバッファの大きさ. */
     private static final int BUFFER_SIZE = 8192;
+
+    /** 一時物の掃除を行うスレッドの名前. */
+    static final String CLEANUP_THREAD_NAME = "temporary-file-cleanup";
+
+    /** このインスタンスの生成時刻。これより新しい一時物は掃除の対象にしない. */
+    private final Instant startedAt = Instant.now();
 
     /** 移動を再試行するときの待ち時間(ミリ秒). */
     int moveRetryIntervalMillis = MOVE_RETRY_INTERVAL_MILLIS;
@@ -272,25 +279,31 @@ public class FileOperator {
     }
 
     /**
-     * 起動時に、途中で残った一時物を削除する.
+     * 起動時に、途中で残った一時物の削除を別スレッドで始める.
      *
-     * <p>対象は {@code *.zip.part} と {@code *.tmp} ディレクトリで、
+     * <p>書類ディレクトリの走査は大きくなりうるため、起動完了のイベントの中では行わない。
+     * ここでは名前を付けた仮想スレッドを起こして戻り、起動完了（ReadinessState）を待たせない。
+     * 削除の対象は {@code *.zip.part} と {@code *.tmp} ディレクトリで、
      * 最終名のファイル・ディレクトリは対象にしない。
-     * 失敗しても起動は止めない。
+     * 最終更新がこのインスタンスの生成時刻以降のものは、起動後に始まった処理の
+     * 一時物とみなして削除しない。
+     * 失敗しても起動は止めず、警告を記録するだけにする。
      */
     @EventListener(ApplicationReadyEvent.class)
     public void removeTemporaryFiles() {
-        try {
-            removeTemporaryFiles(Path.of(pathEdinet), Path.of(pathDecode));
-        } catch (final IOException | RuntimeException e) {
-            log.warn(FundanalyzerLogClient.toClientLogObject(
-                    MessageFormat.format(
-                            "一時ファイルの削除に失敗しました。\t{0}",
-                            e.getMessage()),
-                    Category.DOCUMENT,
-                    Process.DECODE
-            ));
-        }
+        Thread.ofVirtual().name(CLEANUP_THREAD_NAME).start(() -> {
+            try {
+                removeTemporaryFiles(Path.of(pathEdinet), Path.of(pathDecode));
+            } catch (final IOException | RuntimeException e) {
+                log.warn(FundanalyzerLogClient.toClientLogObject(
+                        MessageFormat.format(
+                                "一時ファイルの削除に失敗しました。\t{0}",
+                                e.getMessage()),
+                        Category.DOCUMENT,
+                        Process.DECODE
+                ));
+            }
+        });
     }
 
     void removeTemporaryFiles(final Path edinetRoot,
@@ -299,7 +312,8 @@ public class FileOperator {
             try (Stream<Path> walk = Files.walk(edinetRoot, TEMP_SCAN_DEPTH)) {
                 final List<Path> parts = walk
                         .filter(p -> isOwnTemporary(edinetRoot, p))
-                        .filter(FileOperator::isPartFile).toList();
+                        .filter(FileOperator::isPartFile)
+                        .filter(this::isOlderThanStartup).toList();
                 for (final Path p : parts) {
                     deleteQuietly(p);
                 }
@@ -309,11 +323,22 @@ public class FileOperator {
             try (Stream<Path> walk = Files.walk(decodeRoot, TEMP_SCAN_DEPTH)) {
                 final List<Path> dirs = walk
                         .filter(p -> isOwnTemporary(decodeRoot, p))
-                        .filter(FileOperator::isTempDir).toList();
+                        .filter(FileOperator::isTempDir)
+                        .filter(this::isOlderThanStartup).toList();
                 for (final Path p : dirs) {
                     deleteQuietly(p);
                 }
             }
+        }
+    }
+
+    // 最終更新がインスタンスの生成より前のものだけを、前回以前の残りとみなす
+    private boolean isOlderThanStartup(final Path path) {
+        try {
+            return Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS)
+                    .toInstant().isBefore(startedAt);
+        } catch (final IOException e) {
+            return false;
         }
     }
 
