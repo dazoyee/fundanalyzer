@@ -21,15 +21,15 @@
         <resilience4j.version>2.4.0</resilience4j.version>
         <spring-retry.version>2.0.13</spring-retry.version>
 
-        <jsoup.version>1.15.4</jsoup.version>
+        <jsoup.version>1.24.1</jsoup.version>
         <doma-spring-boot-starter.version>3.0.0</doma-spring-boot-starter.version>
         <doma.version>3.15.0</doma.version>
-        <ecs-logging-java.version>1.5.0</ecs-logging-java.version>
-        <opencsv.version>5.7.1</opencsv.version>
+        <ecs-logging-java.version>1.8.0</ecs-logging-java.version>
+        <opencsv.version>5.12.0</opencsv.version>
         <okhttp3.version>4.10.0</okhttp3.version>
 
         <git-commit-id-maven-plugin.version>10.0.1</git-commit-id-maven-plugin.version>
-        <maven-assembly-plugin.version>3.5.0</maven-assembly-plugin.version>
+        <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <checkstyle.version>12.3.1</checkstyle.version>
@@ -244,7 +244,7 @@
         <dependency>
             <groupId>com.microsoft.playwright</groupId>
             <artifactId>playwright</artifactId>
-            <version>1.46.0</version>
+            <version>1.65.1</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
