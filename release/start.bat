@@ -14,8 +14,8 @@ set APP_LOG_PATH=C:\fundanalyzer\logs
 set GC_LOG=%APP_LOG_PATH%\gc_%now%.log
 
 "C:\java\jdk25.0.5_1\bin\java.exe"^
-    -Xms1g  ^
-    -Xmx1g  ^
+    -Xms256m  ^
+    -Xmx512m  ^
     -XX:+UseG1GC  ^
     -XX:+UseStringDeduplication  ^
     -XX:MaxMetaspaceSize=256m  ^
