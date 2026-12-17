@@ -10,7 +10,8 @@ set time_tmp=%time: =0%
 set now=%date:/=%%time_tmp:~0,2%%time_tmp:~3,2%%time_tmp:~6,2%
 
 set APP_NAME=fundanalyzer
-set APP_LOG_PATH=C:\fundanalyzer\logs
+set APP_LOG_PATH=C:\apps\fundanalyzer\logs
+set APP_DATA_PATH=C:/apps/fundanalyzer
 set GC_LOG=%APP_LOG_PATH%\gc_%now%.log
 
 "C:\java\jdk25.0.5_1\bin\java.exe"^
@@ -26,6 +27,10 @@ set GC_LOG=%APP_LOG_PATH%\gc_%now%.log
     -Duser.timezone=Asia/Tokyo  ^
     -jar %APP_NAME%.jar  ^
     --spring.profiles.active=prod  ^
-    --logging.path=%APP_LOG_PATH%
+    --logging.path=%APP_LOG_PATH%^
+    --app.settings.file.path.company.company=%APP_DATA_PATH%/company^
+    --app.settings.file.path.company.zip=%APP_DATA_PATH%/company/zip^
+    --app.settings.file.path.edinet=%APP_DATA_PATH%/edinet^
+    --app.settings.file.path.decode=%APP_DATA_PATH%/decode
 
 endlocal

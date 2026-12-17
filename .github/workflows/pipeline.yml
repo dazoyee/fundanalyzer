@@ -118,10 +118,10 @@ jobs:
           powershell -NoProfile -Command "Start-Sleep -Seconds 5"
 
       - name: Back up current JAR
-        run: copy /Y C:\fundanalyzer\bin\fundanalyzer.jar C:\fundanalyzer\bin\fundanalyzer.jar.bak
+        run: copy /Y C:\apps\fundanalyzer\bin\fundanalyzer.jar C:\apps\fundanalyzer\bin\fundanalyzer.jar.bak
 
       - name: Deploy new JAR
-        run: copy /Y target\fundanalyzer-%RELEASE_VERSION%.jar C:\fundanalyzer\bin\fundanalyzer.jar
+        run: copy /Y target\fundanalyzer-%RELEASE_VERSION%.jar C:\apps\fundanalyzer\bin\fundanalyzer.jar
 
       - name: Start service
         run: sc start fundanalyzer
@@ -155,7 +155,7 @@ jobs:
           sc stop fundanalyzer
           if %ERRORLEVEL% NEQ 0 if %ERRORLEVEL% NEQ 1062 exit /b %ERRORLEVEL%
           powershell -NoProfile -Command "Start-Sleep -Seconds 5"
-          copy /Y C:\fundanalyzer\bin\fundanalyzer.jar.bak C:\fundanalyzer\bin\fundanalyzer.jar
+          copy /Y C:\apps\fundanalyzer\bin\fundanalyzer.jar.bak C:\apps\fundanalyzer\bin\fundanalyzer.jar
           sc start fundanalyzer
 
       - name: Fail after rollback
@@ -195,3 +195,34 @@ jobs:
       - name: Delete local release branch
         if: steps.healthcheck.outcome == 'success'
         run: git branch -D %RELEASE_BRANCH%
+
+      # Keep the service from staying stopped when any step fails or is cancelled.
+      # It does nothing while the service is running, so it never restarts twice
+      # alongside the rollback above. A service caught mid stop or start is given
+      # time to settle before deciding (the service stops via nssm within seconds, so 120s is ample).
+      - name: Start service if left stopped
+        if: failure() || cancelled()
+        run: |
+          powershell -NoProfile -Command ^
+            "for ($i = 0; $i -lt 120; $i++) { " ^
+            "  $s = (Get-Service fundanalyzer).Status; " ^
+            "  if ($s -eq 'Running' -or $s -eq 'Stopped') { break } " ^
+            "  Start-Sleep -Seconds 1; " ^
+            "} " ^
+            "if ((Get-Service fundanalyzer).Status -eq 'Running') { Write-Host 'fundanalyzer is running; nothing to do.'; exit 0 } " ^
+            "Write-Host 'fundanalyzer is not running; starting it.'; " ^
+            "exit 2"
+          if %ERRORLEVEL% NEQ 2 exit /b %ERRORLEVEL%
+          rem 1056 = ERROR_SERVICE_ALREADY_RUNNING
+          sc start fundanalyzer
+          if %ERRORLEVEL% NEQ 0 if %ERRORLEVEL% NEQ 1056 exit /b %ERRORLEVEL%
+          powershell -NoProfile -Command ^
+            "$ok = $false; " ^
+            "for ($i = 0; $i -lt 12; $i++) { " ^
+            "  try { " ^
+            "    $response = Invoke-WebRequest -Uri 'http://localhost:8990/actuator/health' -UseBasicParsing -TimeoutSec 10; " ^
+            "    if ($response.StatusCode -eq 200) { $ok = $true; break } " ^
+            "  } catch { } " ^
+            "  Start-Sleep -Seconds 10; " ^
+            "} " ^
+            "if ($ok) { Write-Host 'Recovery check: health returned 200.' } else { Write-Host 'Recovery check: health did not return 200.' }"
