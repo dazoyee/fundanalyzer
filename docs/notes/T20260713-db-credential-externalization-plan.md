@@ -16,14 +16,14 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/fundanalyzer?serverTimezone=Asia/Tokyo   # 9行目
     username: fundanalyzer                                                    # 10行目
-    password: fundanalyzer                                                    # 11行目
+    password: ************                                                    # 11行目
     driverClassName: com.mysql.cj.jdbc.Driver
     ...
   flyway:
     url: jdbc:mysql://localhost:3306/fundanalyzer?serverTimezone=Asia/Tokyo   # 21行目
     schemas: fundanalyzer
     user: fundanalyzer                                                       # 23行目
-    password: fundanalyzer                                                   # 24行目
+    password: ************                                                   # 24行目
 ```
 
 `spring.datasource.*` と `spring.flyway.*` は接続先・資格情報が重複定義されている（Flyway は独自の
@@ -77,7 +77,7 @@ migration 接続を張るため、`spring.datasource.*` を自動では継承し
    datasource:
      url: jdbc:mysql://localhost:3306/fundanalyzer?serverTimezone=Asia/Tokyo
 -    username: fundanalyzer
--    password: fundanalyzer
+-    password: ************
 +    username: ${DB_USERNAME}
 +    password: ${DB_PASSWORD}
      driverClassName: com.mysql.cj.jdbc.Driver
@@ -86,7 +86,7 @@ migration 接続を張るため、`spring.datasource.*` を自動では継承し
      url: jdbc:mysql://localhost:3306/fundanalyzer?serverTimezone=Asia/Tokyo
      schemas: fundanalyzer
 -    user: fundanalyzer
--    password: fundanalyzer
+-    password: ************
 +    user: ${DB_USERNAME}
 +    password: ${DB_PASSWORD}
      baseline-on-migrate: true
