@@ -78,14 +78,14 @@ jobs:
           $nextVersion = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], ([int]$Matches[3] + 1)
           "next_version=$nextVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - name: Create release commit and tag on main
+      - name: Prepare release commit
+        id: prepare
         shell: pwsh
-        env:
-          NEXT_VERSION: ${{ steps.versioning.outputs.next_version }}
-        # 失敗したリリースを同じ版で再実行できるようにする。
-        #  - main の先頭が既にリリースコミット (pom が既にその版) なら、コミットを作り直さずタグだけ付け直す
-        #  - リリース後の次期 SNAPSHOT コミットが main にあれば、完了済みなので中止する
-        #  - 中断された過去の実行が残したローカルのタグがあっても、tag -f と --force の tag push で上書きする
+        # origin へは何も push しない。ビルド・テスト・デプロイ・ヘルスチェックに成功した後で push する。
+        # 失敗したリリースは origin に何も残らないため、同じ版でそのまま再実行できる。
+        #  - origin に同じ版のタグが既にあれば、リリース済みなので中止する
+        #  - pom が既にその版 (過去の実行が残したリリースコミット) なら、コミットを作り直さない
+        #  - 中断された過去の実行が runner に残したローカルのタグは消す
         run: |
           $ErrorActionPreference = 'Stop'
           function Invoke-Checked([string]$desc, [scriptblock]$cmd) {
@@ -93,14 +93,13 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "$desc failed (exit $LASTEXITCODE)" }
           }
           $tag = "v$($env:RELEASE_VERSION)"
-          Invoke-Checked 'fetch'         { git fetch origin --tags --force --prune }
+          Invoke-Checked 'fetch'         { git fetch origin --prune }
           Invoke-Checked 'checkout main' { git checkout -B main origin/main }
-          $tagRev = (git rev-parse -q --verify "refs/tags/$tag^{commit}")
-          if ($tagRev) {
-            $done = (git log "$tagRev..origin/main" --fixed-strings "--grep=prepare next development version $($env:NEXT_VERSION)-SNAPSHOT" --format=%H)
-            if ($LASTEXITCODE -ne 0) { throw "git log failed (exit $LASTEXITCODE)" }
-            if ($done) { throw "release $tag is already completed (next development version commit exists on main)" }
-          }
+          $remoteTag = (git ls-remote --tags origin "refs/tags/$tag")
+          if ($LASTEXITCODE -ne 0) { throw "ls-remote tag failed (exit $LASTEXITCODE)" }
+          if ($remoteTag) { throw "release $tag already exists on origin" }
+          if (git tag --list $tag) { Invoke-Checked 'delete stale local tag' { git tag -d $tag } }
+          $baseRev = (git rev-parse HEAD).Trim()
           # バッチからの .cmd 呼び出しは call がないと制御が戻らない (pwsh では & で呼ぶ)
           Invoke-Checked 'versions:set'    { & .\mvnw.cmd versions:set "-DnewVersion=$($env:RELEASE_VERSION)" }
           Invoke-Checked 'versions:commit' { & .\mvnw.cmd versions:commit }
@@ -110,19 +109,13 @@ jobs:
           } else {
             Invoke-Checked 'commit release version' { git commit -am "release: v$($env:RELEASE_VERSION)" }
           }
-          Invoke-Checked 'tag' { git tag -f $tag }
-          Invoke-Checked 'push main' { git push origin main }
-          # push がサイレントに反映されない事象を検知するため、origin の実 SHA を直接照会して検証する
-          $localRev = (git rev-parse HEAD).Trim()
-          $lsRemote = (git ls-remote origin refs/heads/main)
-          if ($LASTEXITCODE -ne 0) { throw "ls-remote main failed (exit $LASTEXITCODE)" }
-          $remoteRev = (($lsRemote -split "\s+") | Select-Object -First 1).Trim()
-          if ($localRev -ne $remoteRev) { throw "main push not reflected on origin (local=$localRev remote=$remoteRev)" }
-          Invoke-Checked 'push tag' { git push --force origin "refs/tags/$tag" }
-          Write-Output "released $tag at $localRev"
+          "base_rev=$baseRev" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Output "release commit prepared on top of $baseRev"
 
-      - name: Build release artifact
-        run: mvnw.cmd clean package -DskipTests
+      # リリース版の版番号で、テストを飛ばさずにビルドする。失敗したら、サービスにも origin にも触れずに終わる。
+      # テストは dev プロファイル (H2 のメモリ DB、ポート 8889/8989、ユーザーホーム配下のフォルダ) で動き、本番の 8890/8990・C:\apps\fundanalyzer・本番 DB には触れない
+      - name: Build and test release artifact
+        run: mvnw.cmd clean package -DexcludedGroups=playwright
 
       - name: Stop service
         run: |
@@ -176,6 +169,39 @@ jobs:
       - name: Fail after rollback
         if: steps.healthcheck.outcome == 'failure'
         run: exit /b 1
+
+      - name: Publish release commit and tag to main
+        if: steps.healthcheck.outcome == 'success'
+        # ヘルスチェックに成功した後にだけ、リリースコミットとタグを push する (強制 push はしない)。
+        # main が起点から進んでいると push できない。その場合、稼働中の版は main に無いリリースコミットから作られているため、
+        # 原因が分かるエラーにする。同じ版で再実行すると、最新の main から作り直して再デプロイする。
+        shell: pwsh
+        env:
+          BASE_REV: ${{ steps.prepare.outputs.base_rev }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-Checked([string]$desc, [scriptblock]$cmd) {
+            & $cmd
+            if ($LASTEXITCODE -ne 0) { throw "$desc failed (exit $LASTEXITCODE)" }
+          }
+          $tag = "v$($env:RELEASE_VERSION)"
+          Invoke-Checked 'fetch' { git fetch origin --prune }
+          $originRev = (git rev-parse origin/main).Trim()
+          if ($originRev -ne $env:BASE_REV) {
+            throw "origin/main has advanced from $($env:BASE_REV) to $originRev while releasing. $tag is running in production but its release commit and tag were NOT pushed. Re-run this workflow with the same version to rebuild from the latest main and redeploy."
+          }
+          Invoke-Checked 'tag' { git tag $tag }
+          # --atomic: main とタグのどちらかが拒否されたら、どちらも反映しない
+          Invoke-Checked 'push main and tag' { git push --atomic origin main "refs/tags/$tag" }
+          # push がサイレントに反映されない事象を検知するため、origin の実 SHA を直接照会して検証する
+          $localRev = (git rev-parse HEAD).Trim()
+          $lsRemote = (git ls-remote origin refs/heads/main)
+          if ($LASTEXITCODE -ne 0) { throw "ls-remote main failed (exit $LASTEXITCODE)" }
+          $remoteRev = (($lsRemote -split "\s+") | Select-Object -First 1).Trim()
+          if ($localRev -ne $remoteRev) { throw "main push not reflected on origin (local=$localRev remote=$remoteRev)" }
+          $lsTag = (git ls-remote origin "refs/tags/$tag")
+          if (-not $lsTag) { throw "tag $tag not reflected on origin" }
+          Write-Output "released $tag at $localRev"
 
       - name: Bump next development version on main
         if: steps.healthcheck.outcome == 'success'
