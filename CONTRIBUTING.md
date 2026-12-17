@@ -87,18 +87,21 @@ gh workflow run pipeline.yml -f version=2.5.11 --repo dazoyee/fundanalyzer
 ```
 
 リリースジョブ（`release`）は本番ホスト上の self-hosted runner（ラベル: `fundanalyzer`）で動作し、
-以下を順に行う。
+以下を順に行う。`origin` への push は、ヘルスチェックに成功した後に行う。
 
-1. `origin/main` を起点に（手動実行で選んだブランチに関係なく）、SNAPSHOT を外してリリースコミットを作る
-2. タグ `vX.Y.Z` を付けて `main` とタグを `origin` へ push（強制 push はしない）
-3. `mvnw.cmd clean package -DskipTests` でビルド
-4. Windows サービス（`fundanalyzer`）を停止し、現行 JAR をバックアップした上で新 JAR に差し替えて起動
-5. Actuator ヘルスチェック（`http://localhost:8990/actuator/health`）に成功するまでリトライし、
-   失敗時はバックアップ JAR へ自動ロールバックしてジョブを失敗させる
-6. ヘルスチェック成功時のみ、次期 `SNAPSHOT` バージョンをコミットして `origin/main` へ push する
+1. `origin/main` を起点に（手動実行で選んだブランチに関係なく）、SNAPSHOT を外したリリースコミットを手元に作る。この時点では push しない
+2. リリース版の版番号で `mvnw.cmd clean package -DexcludedGroups=playwright` を実行し、ビルドとテストを通す（テストは dev プロファイルの H2 で動き、本番のポート・フォルダ・DB には触れない）
+3. Windows サービス（`fundanalyzer`）を停止し、現行 JAR をバックアップした上で新 JAR に差し替えて起動
+4. Actuator ヘルスチェック（`http://localhost:8990/actuator/health`）に成功するまでリトライし、
+   失敗時はバックアップ JAR へ自動ロールバックしてジョブを失敗させる。この場合 `origin` には何も残らない
+5. 成功したら、`origin/main` が手順 1 の起点から進んでいないことを確かめ、リリースコミットとタグ `vX.Y.Z` を `main` へ push する（強制 push はしない）。
+   デプロイの間に `main` が進んでいた場合は push せずに失敗する。稼働中の版は `main` に無いリリースコミットから作られているため、
+   同じ版でワークフローを再実行し、最新の `main` から作り直して再デプロイする
+6. 次期 `SNAPSHOT` バージョンをコミットして `origin/main` へ push する
 
-失敗したリリースは同じ版で再実行できる。`main` の先頭が既にその版のリリースコミットなら、コミットを作り直さずタグだけを付け直す。
-次期 `SNAPSHOT` のコミットが `main` にある版（完了済み）の再実行は中止する。
+失敗したリリースは `origin` に何も残さないため、同じ版でそのまま再実行できる。`origin` に同じ版のタグがある版（リリース済み）の再実行は中止する。
+
+**`release/start.bat` はリリース処理では配置されない。** JAR だけが差し替わる。起動引数や JVM オプションを変えたときは、`release/start.bat` を本番の `C:\apps\fundanalyzer\bin\start.bat` へ手動で配置する（本番の `bin\env` は配置しない）。配置にはサービスの停止と起動が要る。
 
 このため、手元での `git checkout`/`merge`/`tag`/SSH デプロイ操作は本来不要であり、
 下記「手動リリース手順」は自動パイプラインが使えない場合の参考手順として残す。
