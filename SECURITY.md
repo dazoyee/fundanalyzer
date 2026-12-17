@@ -53,6 +53,18 @@ EDINET の API キーは URL のクエリで渡るため、`logging.level.org.ap
 
 ---
 
+## 配布と配置
+
+リポジトリは公開で、本番ホストは GitHub Actions の runner を持たない。外部の PR やワークフローから本番ホストの処理が動く経路は無い。
+
+- `pipeline.yml` の `pull_request` で動くのは `ci` ジョブ（GitHub ホストの runner、`contents: read`）だけ。
+- `release` ジョブは `workflow_dispatch` で `version` を指定したときだけ動く。`contents: write` はこのジョブだけに付け、`main` へは push しない。
+- 本番への配置は、本番ホストの管理者が `release/deploy.ps1` を手動で実行する。公開の Release から認証なしで JAR を取得する。
+- JAR と同時に取得する SHA-256 は、ダウンロードの破損の確認に使う。同じ Release に置かれるため、改ざんの防止にはならない。
+- `main` には、PR と `ci` の成功を必須とするブランチ保護をかける運用とする。
+
+---
+
 ## Actuator エンドポイント
 
 Actuator は別ポート（dev: 8989 / prod: 8990）で公開し、外部に露出させない運用を前提としています。

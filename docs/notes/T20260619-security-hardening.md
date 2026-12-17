@@ -57,8 +57,8 @@
 | ファイル | 行 | 参照方式 | 影響 |
 |---|---|---|---|
 | `client/slack/SlackClient.java` | ~35-40 | `@Value("${app.config.slack.parameter.t/b/x}")` | 影響あり：YML の値を `${SLACK_WEBHOOK_T}` 等に変更するだけ。Java 側は変更不要 |
-| `application-dev.yml` | ~49-52 | 直書き `TKN2V6NQ4` | 影響あり：環境変数参照に置換 |
-| `application-prod.yml` | ~54-57 | 直書き `TKN2V6NQ4` | 影響あり：環境変数参照に置換 |
+| `application-dev.yml` | ~49-52 | 直書き `************` | 影響あり：環境変数参照に置換 |
+| `application-prod.yml` | ~54-57 | 直書き `************` | 影響あり：環境変数参照に置換 |
 | `release/config/application-prod.yml` | 要確認 | 設定上書きの可能性あり | 要確認 |
 
 #### Spring Security 新規追加による影響
@@ -352,7 +352,7 @@ security-reviewer / code-reviewer エージェントを並列実行し、指摘�
 | リスク | 重大度 | 推奨対応（担当: 人間/別タスク） |
 |---|---|---|
 | **Slack Webhook トークンが公開 git 履歴に残存**（`github.com/dazoyee/fundanalyzer` は public） | CRITICAL | **当該 Webhook を即時無効化・再発行**（コード修正では消えない。GitHub Secret Scanning 確認） |
-| DB パスワード平文（`application-prod.yml` の `fundanalyzer/fundanalyzer`） | HIGH | 環境変数 `${DB_PASSWORD}` 化（別タスク） |
+| DB パスワード平文（`application-prod.yml` の `fundanalyzer/************`） | HIGH | 環境変数 `${DB_PASSWORD}` 化（別タスク） |
 | EDINET API キーがリテラル文字列 `"edinet.api-key"` のまま | HIGH | `${EDINET_API_KEY:}` 化＋ env キー名整合（別タスク・要動作確認） |
 | Basic 認証のブルートフォース保護なし | LOW | nginx の `limit_req` でレート制限（HTTPS 終端と同時に対応） |
 | CSP の `unsafe-eval`/`unsafe-inline`（Alpine.js が要求） | MEDIUM | 中長期で Alpine CSP ビルド / nonce 化を検討 |

@@ -41,6 +41,7 @@ src/main/frontend/node_modules/
 # Local OS / IDE artifacts
 .DS_Store
 .claude/
+AGENTS.local.md
 logs/
 e2e-tests/
 .playwright-cli/
