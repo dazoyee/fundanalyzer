@@ -1,6 +1,9 @@
 name: Pipeline
 
 on:
+  # main 向けの PR で CI を実行する。リリースは workflow_dispatch で version を指定したときだけ動く
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -14,10 +17,12 @@ permissions:
 concurrency:
   # リリースは選んだブランチに関係なく main を対象にするため、ブランチをまたいで直列にする
   group: pipeline-${{ inputs.version != '' && 'release' || github.ref }}
+  # PR の更新時は古い CI を取り消す。リリースと手動の CI は取り消さない
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
-    if: inputs.version == ''
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.version == '')
     runs-on: windows-latest
 
     steps:
@@ -45,7 +50,8 @@ jobs:
           if-no-files-found: ignore
 
   release:
-    if: inputs.version != ''
+    # PR では self-hosted runner (本番ホスト) を使わない
+    if: github.event_name == 'workflow_dispatch' && inputs.version != ''
     runs-on:
       - self-hosted
       - fundanalyzer
