@@ -137,7 +137,7 @@ exception/   … 業務例外
 ## CI / リリース
 
 - **CI / CD**: GitHub Actions（`.github/workflows/pipeline.yml`、`workflow_dispatch`）。`version` 入力が空なら CI（`./mvnw clean test -DexcludedGroups=playwright`、Temurin 25、`windows-latest`）、指定すれば本番 Windows 機の self-hosted runner でリリース・デプロイ・ヘルスチェック・自動ロールバック（JAR のみ）まで実行する。静的解析（PMD / SpotBugs / Checkstyle）は CI に含まれず、ローカルで実行する
-- **ブランチ**: Git Flow 採用。**作業は `develop` から派生させ `develop` にマージする**（`main` への直接 push 禁止）
+- **ブランチ**: GitHub Flow 採用。**作業は `main` から派生させ、レビュー後に `main` へマージする**（`main` への直接 push 禁止。リリースコミットと次期 SNAPSHOT のコミットはリリースパイプラインが push する）
 - **バージョン更新**: `./mvnw versions:set -DnewVersion=X.Y.Z && ./mvnw versions:commit`
 
 リリース手順の詳細は [CONTRIBUTING.md](CONTRIBUTING.md) を参照。

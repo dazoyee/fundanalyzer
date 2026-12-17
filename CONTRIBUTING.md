@@ -7,14 +7,12 @@
 
 ## ブランチ戦略
 
-[Git Flow](https://nvie.com/posts/a-successful-git-branching-model/) を採用しています。
+[GitHub Flow](https://docs.github.com/ja/get-started/using-github/github-flow) を採用しています。ブランチは `main` と短命の作業ブランチだけです。
 
 | ブランチ | 役割 |
 |---|---|
-| `main` | 常時リリース可能。直接 push 禁止 |
-| `develop` | 開発の統合ブランチ。作業ブランチのベース |
-| `feature/*` `fix/*` 等 | 短命の作業ブランチ。`develop` から派生し `develop` にマージ |
-| `release/vX.Y.Z` | リリース準備ブランチ。`develop` から作成し `main` にマージ |
+| `main` | 唯一の長命ブランチ。作業ブランチのベースかつマージ先。直接 push 禁止（リリースパイプラインによるリリースコミットと次期 SNAPSHOT のコミットを除く）。`pom.xml` は次期 `SNAPSHOT` 版 |
+| `feature/*` `fix/*` 等 | 短命の作業ブランチ。`main` から派生し、レビュー後に `main` へマージして削除する |
 
 ### ブランチ命名規約
 
@@ -76,8 +74,8 @@ Gate 1 / Gate 2 は人間レビュアの承認が必須です（スキップ不�
 
 ### 自動リリースパイプライン（推奨）
 
-`.github/workflows/pipeline.yml` の `Pipeline` ワークフローが、リリースブランチ作成から
-本番デプロイ・`develop` へのバックマージまでを自動実行する。トリガーは `workflow_dispatch` で、
+`.github/workflows/pipeline.yml` の `Pipeline` ワークフローが、リリースコミットの作成から
+本番デプロイ・次期 `SNAPSHOT` 版のコミットまでを自動実行する。トリガーは `workflow_dispatch` で、
 `version` 入力を空にすると CI（Temurin 25 の `windows-latest` で `./mvnw clean test -DexcludedGroups=playwright`）、バージョンを指定するとリリース＋本番デプロイが走る。
 
 ```bash
@@ -91,71 +89,36 @@ gh workflow run pipeline.yml -f version=2.5.11 --repo dazoyee/fundanalyzer
 リリースジョブ（`release`）は本番ホスト上の self-hosted runner（ラベル: `fundanalyzer`）で動作し、
 以下を順に行う。
 
-1. `origin/develop` から `release/vX.Y.Z` を作成し、SNAPSHOT を外してリリースコミット
-2. `main` へ `--no-ff` マージし、タグ `vX.Y.Z` を付けて `origin` へ push
+1. `origin/main` を起点に（手動実行で選んだブランチに関係なく）、SNAPSHOT を外してリリースコミットを作る
+2. タグ `vX.Y.Z` を付けて `main` とタグを `origin` へ push（強制 push はしない）
 3. `mvnw.cmd clean package -DskipTests` でビルド
 4. Windows サービス（`fundanalyzer`）を停止し、現行 JAR をバックアップした上で新 JAR に差し替えて起動
 5. Actuator ヘルスチェック（`http://localhost:8990/actuator/health`）に成功するまでリトライし、
    失敗時はバックアップ JAR へ自動ロールバックしてジョブを失敗させる
-6. ヘルスチェック成功時のみ、リリースブランチを `develop` へバックマージし、次期 `SNAPSHOT` バージョンを
-   コミットして `origin/develop` へ push する
+6. ヘルスチェック成功時のみ、次期 `SNAPSHOT` バージョンをコミットして `origin/main` へ push する
+
+失敗したリリースは同じ版で再実行できる。`main` の先頭が既にその版のリリースコミットなら、コミットを作り直さずタグだけを付け直す。
+次期 `SNAPSHOT` のコミットが `main` にある版（完了済み）の再実行は中止する。
 
 このため、手元での `git checkout`/`merge`/`tag`/SSH デプロイ操作は本来不要であり、
 下記「手動リリース手順」は自動パイプラインが使えない場合の参考手順として残す。
 
 ### 手動リリース手順（参考）
 
-Git Flow 標準の手順でリリースする場合の操作は以下の通り。
-
-#### 1. リリースブランチを作成
-
-```bash
-git checkout develop
-git checkout -b release/vX.Y.Z
-```
-
-#### 2. pom.xml のバージョンを更新（SNAPSHOT を外す）
-
-```bash
-./mvnw versions:set -DnewVersion=X.Y.Z
-./mvnw versions:commit
-```
-
-#### 3. リリースコミット
-
-```bash
-git commit -am "release: vX.Y.Z"
-```
-
-#### 4. main にマージ＋タグ付け
-
 ```bash
 git checkout main
-git merge --no-ff release/vX.Y.Z
+git pull --ff-only
+./mvnw versions:set -DnewVersion=X.Y.Z
+./mvnw versions:commit
+git commit -am "release: vX.Y.Z"
 git tag vX.Y.Z
-git push origin main --tags
-```
+git push origin main vX.Y.Z
 
-#### 5. develop にバックマージ
-
-```bash
-git checkout develop
-git merge --no-ff release/vX.Y.Z
-```
-
-#### 6. 次バージョンの SNAPSHOT を develop にコミット
-
-```bash
+# 本番へのデプロイとヘルスチェックの後
 ./mvnw versions:set -DnewVersion=X.Y.(Z+1)-SNAPSHOT
 ./mvnw versions:commit
 git commit -am "chore: prepare next development version X.Y.(Z+1)-SNAPSHOT"
-git push origin develop
-```
-
-#### 7. リリースブランチを削除
-
-```bash
-git branch -d release/vX.Y.Z
+git push origin main
 ```
 
 ---
@@ -163,25 +126,17 @@ git branch -d release/vX.Y.Z
 ## 依存関係の更新（Dependabot）
 
 `.github/dependabot.yml` で、Maven（`/`）・npm（`/src/main/frontend`）・GitHub Actions（`/`）の更新 PR を作る。
-設定ファイルは既定ブランチ（`main`）にあるものが読まれるため、`develop` への追加はリリースで `main` に届いた後に有効になる。
+設定ファイルは既定ブランチ（`main`）のものが読まれる。
 
-- **バージョン更新**: `target-branch: develop` で `develop` 向けに作られる。コミットの接頭辞は `build(deps)`（Actions は `ci(deps)`）、ラベルは `dependencies`。Maven・npm は minor・patch を 1 本の PR にまとめ、major は個別の PR になる。
+- **バージョン更新**: 既定ブランチ（`main`）向けに作られる。コミットの接頭辞は `build(deps)`（Actions は `ci(deps)`）、ラベルは `dependencies`。Maven・npm は minor・patch を 1 本の PR にまとめ、major は個別の PR になる。
 - **Spring Boot**: `org.springframework.boot:*` は minor・major の更新を無視し、patch のみ受ける。minor 以上は別の移行作業として扱う。
-- **セキュリティ更新**: `target-branch` を指定していても、セキュリティ更新の PR は `main` 向けに作られる。`main` へはマージせず、同じ更新を `develop` に取り込む（`develop` から作業ブランチを切って該当の更新を `git cherry-pick` し、`develop` 向けの PR にする）。取り込んだ後、`main` 向けの PR はクローズする（`main` には次のリリースで届く）。
+- **セキュリティ更新**: バージョン更新と同じく `main` 向けに作られる。
 - **CI**: `pipeline.yml` は `workflow_dispatch` のみで、PR では自動実行されない。マージ前に、PR のブランチを指定して「CI のみ」を手動で実行する（`gh workflow run pipeline.yml --ref <dependabot のブランチ名> --repo dazoyee/fundanalyzer`、`version` は空）。
 - **フロントエンドの更新**: Playwright テストは CI から除外されているため、CI の成功では見た目の崩れを検知できない。npm の更新 PR は、マージ前にローカルで次を実行し、基準画像との差が無いことを確かめる。
 
   ```bash
   ./mvnw test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=
   ```
-
-### 設定の有効化時に残っている `dependabot/*` ブランチの整理
-
-`develop` 向けの設定が有効になる前に作られた `dependabot/*` ブランチ（と PR）は、向き先が `main` のものがあり、`develop` に取り込めない。次の手順で整理する。ブランチの削除には権限が要るため、承認者の指示で行う。
-
-1. `git branch -r --list 'origin/dependabot/*'` と `gh pr list --search 'head:dependabot/' --state open` で、残っているブランチと PR を確かめる。
-2. PR があればクローズし、ブランチを削除する（`gh pr close <番号> --delete-branch`、PR が無いものは `git push origin --delete <ブランチ名>`）。
-3. 次回の Dependabot の実行で、`develop` 向けに更新 PR が作り直される。取り込みたい更新が既にあるときは、クローズする前に内容を確かめ、必要なら `develop` へ取り込む。
 
 ---
 
