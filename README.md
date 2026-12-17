@@ -56,7 +56,7 @@ URL はコンテキストパス `/fundanalyzer` からの相対パス。
 | `prod` | 8890 | 8990 | MariaDB | 有効 |
 
 - 設定ファイルは `src/main/resources/application.yml`（共通）と `application-dev.yml` / `application-prod.yml`（プロファイル個別）。
-- 本番は Windows サービスとして [`release/start.bat`](release/start.bat) で起動する。EDINET の API キーと DB の資格情報は、[`release/env.example`](release/env.example) をコピーした `release/env` に設定する。
+- 本番は Windows サービスとして [`release/start.bat`](release/start.bat) で起動する。EDINET の API キーと DB の資格情報は、[`release/env.example`](release/env.example) をコピーした `release/env` に設定する。リリースは GitHub Release の JAR を [`release/deploy.ps1`](release/deploy.ps1) で配置する（手順は [CONTRIBUTING.md](CONTRIBUTING.md) の「リリースフロー」）。
 
 ## ドキュメント
 

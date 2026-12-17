@@ -62,10 +62,9 @@ Java 17・Spring Boot 3.1.0・Doma 2・Tailwind CSS 3・Node 20 の構成では�
 
 ### ネガティブ・運用上の注意
 
-- 本番サーバの JDK をシステム全体で Java 25 へ切り替える必要がある。旧 JAR（Boot 3.1.0）は Java 25 で動かない見込みで、`pipeline.yml` の自動ロールバックは JAR だけを戻すため、JDK 切替後は手動でロールバックする（JDK・`start.bat`・JAR・DB を一組で戻す）
+- 本番サーバの JDK をシステム全体で Java 25 へ切り替える必要がある。旧 JAR（Boot 3.1.0）は Java 25 で動かない見込みで、`release/deploy.ps1` の自動ロールバックは JAR だけを戻すため、JDK 切替後は手動でロールバックする（JDK・`start.bat`・JAR・DB を一組で戻す）
 - `logging.level.org.apache.hc` を DEBUG 以下にすると EDINET の API キーを含む URL がログに出る。上げない
 - スクリーンショット回帰テストの基準画像は、撮影した macOS の Chromium でのみ一致する
-- `pipeline.yml` の `release` ジョブ（self-hosted runner）の action は、runner の版（Node 24 ランタイムは Actions Runner v2.327.1 以上）を確認するまで更新していない
 
 ## 関連
 

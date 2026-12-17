@@ -88,7 +88,7 @@ npm run watch:js
 
 | ブランチ | 役割 |
 |---|---|
-| `main` | 唯一の長命ブランチ。作業ブランチのベースかつマージ先。直接 push 禁止（リリースパイプラインによるリリースコミットと次期 SNAPSHOT のコミットを除く）。`pom.xml` は次期 `SNAPSHOT` 版 |
+| `main` | 唯一の長命ブランチ。作業ブランチのベースかつマージ先。直接 push 禁止（リリース処理も `main` へは push しない）。`pom.xml` は常に `SNAPSHOT` 版 |
 | `feature/*` `fix/*` 等 | 短命の作業ブランチ。`main` から派生し、レビュー後に `main` へマージして削除する |
 
 ### ブランチ命名規約
@@ -123,12 +123,12 @@ npm run watch:js
 - 本文には **「なぜ」** を書く（「何を」は diff で読める）
 - 要約の末尾にピリオドを付けない
 - `<scope>` は変更箇所を表す任意の語（例: `feat(file):`、`docs(notes):`）。省略してよい
-- `<type>` はブランチ命名規約の種別に加え、`build`・`ci`・`release`（リリースコミット）を使う
+- `<type>` はブランチ命名規約の種別に加え、`build`・`ci` を使う
 - 作業ブランチには意味のある単位で複数のコミットを積んでよい。`main` へは Merge Commit（`git merge --no-ff`）で取り込み、作業ブランチの履歴を残す（[`docs/guideline/git-strategy.md`](docs/guideline/git-strategy.md) の「マージ戦略」）
 
 ### 禁止事項
 
-- `main` への直接 push・強制 push（リリースパイプラインのリリースコミットと次期 SNAPSHOT のコミットを除く）
+- `main` への直接 push・強制 push
 - `--no-verify` によるフックのスキップ
 - シークレット（API キー・パスワード）のコミット
 - 公開済みコミットの `--amend`
@@ -168,61 +168,82 @@ Gate 1 / Gate 2 は人間レビュアの承認が必須です（スキップ不�
 
 ## リリースフロー
 
-### 自動リリースパイプライン（推奨）
+### 全体の流れ
 
-`.github/workflows/pipeline.yml` の `Pipeline` ワークフローが、リリースコミットの作成から
-本番デプロイ・次期 `SNAPSHOT` 版のコミットまでを自動実行する。トリガーは次のとおり。
+リリースは「GitHub Release を作る」と「本番へ配置する」の 2 段階に分かれる。本番ホストは GitHub の runner を持たず、
+外部から本番ホストの処理を起動する経路は無い。
+
+| 段階 | 実行場所 | 内容 |
+|---|---|---|
+| 1. Release の作成 | GitHub ホストの runner（`pipeline.yml` の `release` ジョブ） | `main` の HEAD から、テスト込みでビルドし、タグ `vX.Y.Z` と GitHub Release（JAR と SHA-256）を作る |
+| 2. 本番への配置 | 本番ホスト（管理者の PowerShell で手動） | `release/deploy.ps1 -Version X.Y.Z` が Release から JAR を取得して差し替える |
+
+### 1. Release の作成（`pipeline.yml`）
+
+`.github/workflows/pipeline.yml` の `Pipeline` ワークフローのトリガーは次のとおり。
 
 | トリガー | 動くジョブ |
 |---|---|
-| `main` 向けの PR（作成・更新） | `ci`（`windows-latest` で `clean test -DexcludedGroups=playwright`）。本番ホストの self-hosted runner は使わない |
+| `main` 向けの PR（作成・更新） | `ci`（`windows-latest` で `clean test -DexcludedGroups=playwright`） |
 | `workflow_dispatch`（`version` が空） | `ci` |
-| `workflow_dispatch`（`version` を指定） | `release`（リリース＋本番デプロイ） |
+| `workflow_dispatch`（`version` を指定） | `release` |
 
 ```bash
 # CIのみ実行（テスト）
 gh workflow run pipeline.yml --repo dazoyee/fundanalyzer
 
-# リリース＋本番デプロイを実行（X.Y.Z はリリースする版）
+# Release を作成（X.Y.Z はリリースする版）
 gh workflow run pipeline.yml -f version=X.Y.Z --repo dazoyee/fundanalyzer
 ```
 
-リリースジョブ（`release`）は本番ホスト上の self-hosted runner（ラベル: `fundanalyzer`）で動作し、
-以下を順に行う。`origin` への push は、ヘルスチェックに成功した後に行う。
+`release` ジョブは GitHub ホストの runner で、次を順に行う。`contents: write` の権限はこのジョブだけに付く。
 
-1. `origin/main` を起点に（手動実行で選んだブランチに関係なく）、SNAPSHOT を外したリリースコミットを手元に作る。この時点では push しない
-2. リリース版の版番号で `mvnw.cmd clean package -DexcludedGroups=playwright` を実行し、ビルドとテストを通す（テストは dev プロファイルの H2 で動き、本番のポート・フォルダ・DB には触れない）
-3. Windows サービス（`fundanalyzer`）を停止し、現行 JAR をバックアップした上で新 JAR に差し替えて起動
-4. Actuator ヘルスチェック（`http://localhost:8990/actuator/health`）に成功するまでリトライし、
-   失敗時はバックアップ JAR へ自動ロールバックしてジョブを失敗させる。この場合 `origin` には何も残らない
-5. 成功したら、`origin/main` が手順 1 の起点から進んでいないことを確かめ、リリースコミットとタグ `vX.Y.Z` を `main` へ push する（強制 push はしない）。
-   デプロイの間に `main` が進んでいた場合は push せずに失敗する。稼働中の版は `main` に無いリリースコミットから作られているため、
-   同じ版でワークフローを再実行し、最新の `main` から作り直して再デプロイする
-6. 次期 `SNAPSHOT` バージョンをコミットして `origin/main` へ push する
+1. `main` の HEAD を取得する（手動実行で選んだブランチには関係しない）
+2. runner の中の `pom.xml` にだけ版 `X.Y.Z` を書き込む（コミットしない）
+3. `mvnw.cmd clean package -DexcludedGroups=playwright` でテスト込みのビルドをする
+4. ビルドしたコミットにタグ `vX.Y.Z` を付けて push する。`main` には push しない
+5. GitHub Release を作り、`fundanalyzer-X.Y.Z.jar` と `fundanalyzer-X.Y.Z.jar.sha256` を添付する
 
-失敗したリリースは `origin` に何も残さないため、同じ版でそのまま再実行できる。`origin` に同じ版のタグがある版（リリース済み）の再実行は中止する。
+- `main` の `pom.xml` は `SNAPSHOT` のまま変わらない。リリース時に指定した版が、JAR とタグ名に入る。
+  タグは `SNAPSHOT` の `pom.xml` を持つコミットを指すため、タグのソースを手元でビルドするときは版を指定する（`./mvnw versions:set -DnewVersion=X.Y.Z`）。
+- 失敗したリリースは、タグを付ける前なら `origin` に何も残らず、同じ版でそのまま再実行できる。
+- Release の作成だけが失敗した場合は、同じ版で再実行すると、タグを作り直さずに Release の作成から再開する。
+  再開できるのは、タグが今の `main` の HEAD と同じコミットにあり、Release に添付が無いときだけ。
+  `main` が進んだ後、タグが別のコミットにある場合や、Release に添付が既にある場合は中止する（公開済みの添付は上書きしない）。
+  この場合は、Release が無ければタグを削除して再実行するか、新しい版で出し直す。
 
-**`release/start.bat` はリリース処理では配置されない。** JAR だけが差し替わる。起動引数や JVM オプションを変えたときは、`release/start.bat` を本番の `C:\apps\fundanalyzer\bin\start.bat` へ手動で配置する（本番の `bin\env` は配置しない）。配置にはサービスの停止と起動が要る。
+### 2. 本番への配置（`release/deploy.ps1`）
 
-このため、手元での `git checkout`/`merge`/`tag`/SSH デプロイ操作は本来不要であり、
-下記「手動リリース手順」は自動パイプラインが使えない場合の参考手順として残す。
+本番ホストの管理者の PowerShell で、リポジトリを同じ版の状態にして実行する。
 
-### 手動リリース手順（参考）
+```powershell
+.\release\deploy.ps1 -Version X.Y.Z
+```
+
+1. 管理者であること、サービス `fundanalyzer` が `Running` であること、版の形式を確かめる
+2. 公開の GitHub Release から JAR と SHA-256 を、認証なしの HTTPS で取得する。取得先は Administrators と SYSTEM だけが書けるフォルダ
+3. SHA-256 を照合する。これは「ダウンロードの破損の確認」であり、改ざんの防止ではない（JAR と SHA-256 は同じ Release から取るため）。一致しなければ何も変えずに中止する
+4. サービスを停止し（停止中が終わるまで待つ）、`C:\apps\fundanalyzer\bin\fundanalyzer.jar` を `fundanalyzer.jar.bak` へ退避して差し替え、起動する
+5. `http://localhost:8990/actuator/health` が 200 を返すまで待つ
+
+- 停止した後のどの段階で失敗しても、元の JAR に戻して起動し、ヘルスチェックを確かめて、失敗として終わる（終了コード 1）。元の状態への復旧も確認できなかった場合は終了コード 2（手動対応）。
+- 配置に失敗した版は欠番とする。原因を直してから、次の版で Release を作り直す。
+- `start.bat` と `env` は変更しない。リポジトリの `release/start.bat` と本番の `start.bat` の内容が違うときは、警告だけが出る。起動引数や JVM オプションを変えたときは、`release/start.bat` を本番の `C:\apps\fundanalyzer\bin\start.bat` へ手動で配置する（サービスの停止と起動が要る。本番の `bin\env` は配置しない）。
+- ログは `C:\apps\fundanalyzer\logs\deploy-<日時>.log` に残る。
+
+### 手動で Release を作る場合（参考）
+
+`pipeline.yml` が使えないときは、同じ内容を手元で行う。
 
 ```bash
-git checkout main
-git pull --ff-only
+git checkout main && git pull --ff-only
 ./mvnw versions:set -DnewVersion=X.Y.Z
-./mvnw versions:commit
-git commit -am "release: vX.Y.Z"
+./mvnw clean package -DexcludedGroups=playwright
+git checkout -- pom.xml     # 版の書き換えはコミットしない
 git tag vX.Y.Z
-git push origin main vX.Y.Z
-
-# 本番へのデプロイとヘルスチェックの後
-./mvnw versions:set -DnewVersion=X.Y.(Z+1)-SNAPSHOT
-./mvnw versions:commit
-git commit -am "chore: prepare next development version X.Y.(Z+1)-SNAPSHOT"
-git push origin main
+git push origin vX.Y.Z
+sha256sum target/fundanalyzer-X.Y.Z.jar > target/fundanalyzer-X.Y.Z.jar.sha256   # 形式は「ハッシュ  ファイル名」
+gh release create vX.Y.Z target/fundanalyzer-X.Y.Z.jar target/fundanalyzer-X.Y.Z.jar.sha256 --verify-tag --title vX.Y.Z --generate-notes
 ```
 
 ---

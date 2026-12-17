@@ -103,7 +103,7 @@ exception/   … 業務例外
 
 ## コミットと開発プロセス
 
-- ブランチ・コミットメッセージ・リリースの規約は [CONTRIBUTING.md](CONTRIBUTING.md) に従う。GitHub Flow（`main` のみ）で、作業ブランチは `main` から切ってレビュー後に `main` へマージする。`main` へは直接 push しない（リリースパイプラインのコミットを除く）。
+- ブランチ・コミットメッセージ・リリースの規約は [CONTRIBUTING.md](CONTRIBUTING.md) に従う。GitHub Flow（`main` のみ）で、作業ブランチは `main` から切ってレビュー後に `main` へマージする。`main` へは直接 push しない（リリース処理も `main` へ push しない。Release の作成は `pipeline.yml`、本番への配置は `release/deploy.ps1`）。
 - タスクは `docs/guideline/` のタスクサイクルで進める。入口は [`docs/guideline/README.md`](docs/guideline/README.md)、エージェントの役割と禁止事項は [`docs/guideline/roles.md`](docs/guideline/roles.md)。
 - Gate 1（設計の承認）と Gate 2（最終確認）は人間レビュアの承認が必須で、スキップしない。運用は [`docs/guideline/human-checkpoints.md`](docs/guideline/human-checkpoints.md)。
 - `docs/plans/` は `.gitignore` 済みの個人作業用ディレクトリで、共有する文書は置かない。
