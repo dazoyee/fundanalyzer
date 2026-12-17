@@ -57,8 +57,8 @@
 | ファイル | 行 | 参照方式 | 影響 |
 |---|---|---|---|
 | `client/slack/SlackClient.java` | ~35-40 | `@Value("${app.config.slack.parameter.t/b/x}")` | 影響あり：YML の値を `${SLACK_WEBHOOK_T}` 等に変更するだけ。Java 側は変更不要 |
-| `application-dev.yml` | ~49-52 | 直書き `TKN2V6NQ4` | 影響あり：環境変数参照に置換 |
-| `application-prod.yml` | ~54-57 | 直書き `TKN2V6NQ4` | 影響あり：環境変数参照に置換 |
+| `application-dev.yml` | ~49-52 | 直書き `************` | 影響あり：環境変数参照に置換 |
+| `application-prod.yml` | ~54-57 | 直書き `************` | 影響あり：環境変数参照に置換 |
 | `release/config/application-prod.yml` | 要確認 | 設定上書きの可能性あり | 要確認 |
 
 #### Spring Security 新規追加による影響
