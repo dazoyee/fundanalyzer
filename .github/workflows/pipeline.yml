@@ -12,7 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pipeline-${{ github.ref }}
+  # リリースは選んだブランチに関係なく main を対象にするため、ブランチをまたいで直列にする
+  group: pipeline-${{ inputs.version != '' && 'release' || github.ref }}
 
 jobs:
   ci:
@@ -52,7 +53,6 @@ jobs:
       contents: write
     env:
       RELEASE_VERSION: ${{ inputs.version }}
-      RELEASE_BRANCH: release/v${{ inputs.version }}
     defaults:
       run:
         shell: cmd
@@ -61,8 +61,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
+          # 手動実行で選んだブランチに関係なく、main からリリースする
+          ref: main
           fetch-depth: 0
-          # push (main/tags/develop) に GITHUB_TOKEN を使うため認証を保持する
+          # push (main/tags) に GITHUB_TOKEN を使うため認証を保持する
           persist-credentials: true
 
       - name: Compute next development version
@@ -76,35 +78,48 @@ jobs:
           $nextVersion = '{0}.{1}.{2}' -f $Matches[1], $Matches[2], ([int]$Matches[3] + 1)
           "next_version=$nextVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - name: Update develop branch
+      - name: Create release commit and tag on main
+        shell: pwsh
+        env:
+          NEXT_VERSION: ${{ steps.versioning.outputs.next_version }}
+        # 失敗したリリースを同じ版で再実行できるようにする。
+        #  - main の先頭が既にリリースコミット (pom が既にその版) なら、コミットを作り直さずタグだけ付け直す
+        #  - リリース後の次期 SNAPSHOT コミットが main にあれば、完了済みなので中止する
+        #  - 中断された過去の実行が残したローカルのタグがあっても、tag -f と --force の tag push で上書きする
         run: |
-          rem checkout -B / tag -f: 中断された過去の実行が残したローカルブランチ・タグがあっても再実行できるようにする
-          git fetch --all --tags --prune
-          git checkout -B develop origin/develop
-
-      - name: Create release branch
-        run: git checkout -B %RELEASE_BRANCH%
-
-      - name: Set release version
-        run: |
-          rem バッチからの .cmd 呼び出しは call がないと制御が戻らず後続行が実行されない
-          call mvnw.cmd versions:set -DnewVersion=%RELEASE_VERSION%
-          call mvnw.cmd versions:commit
-
-      - name: Commit release version
-        run: 'git commit -am "release: v%RELEASE_VERSION%"'
-
-      - name: Merge release branch into main
-        run: |
-          git checkout -B main origin/main
-          git merge --no-ff %RELEASE_BRANCH%
-
-      - name: Tag and push main
-        run: |
-          rem tag -f / push --force: 失敗したリリースの再実行で同一バージョンのタグを付け直せるようにする
-          git tag -f v%RELEASE_VERSION%
-          git push origin main
-          git push --force origin refs/tags/v%RELEASE_VERSION%
+          $ErrorActionPreference = 'Stop'
+          function Invoke-Checked([string]$desc, [scriptblock]$cmd) {
+            & $cmd
+            if ($LASTEXITCODE -ne 0) { throw "$desc failed (exit $LASTEXITCODE)" }
+          }
+          $tag = "v$($env:RELEASE_VERSION)"
+          Invoke-Checked 'fetch'         { git fetch origin --tags --force --prune }
+          Invoke-Checked 'checkout main' { git checkout -B main origin/main }
+          $tagRev = (git rev-parse -q --verify "refs/tags/$tag^{commit}")
+          if ($tagRev) {
+            $done = (git log "$tagRev..origin/main" --fixed-strings "--grep=prepare next development version $($env:NEXT_VERSION)-SNAPSHOT" --format=%H)
+            if ($LASTEXITCODE -ne 0) { throw "git log failed (exit $LASTEXITCODE)" }
+            if ($done) { throw "release $tag is already completed (next development version commit exists on main)" }
+          }
+          # バッチからの .cmd 呼び出しは call がないと制御が戻らない (pwsh では & で呼ぶ)
+          Invoke-Checked 'versions:set'    { & .\mvnw.cmd versions:set "-DnewVersion=$($env:RELEASE_VERSION)" }
+          Invoke-Checked 'versions:commit' { & .\mvnw.cmd versions:commit }
+          git diff --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "pom is already at $($env:RELEASE_VERSION); reusing the existing release commit"
+          } else {
+            Invoke-Checked 'commit release version' { git commit -am "release: v$($env:RELEASE_VERSION)" }
+          }
+          Invoke-Checked 'tag' { git tag -f $tag }
+          Invoke-Checked 'push main' { git push origin main }
+          # push がサイレントに反映されない事象を検知するため、origin の実 SHA を直接照会して検証する
+          $localRev = (git rev-parse HEAD).Trim()
+          $lsRemote = (git ls-remote origin refs/heads/main)
+          if ($LASTEXITCODE -ne 0) { throw "ls-remote main failed (exit $LASTEXITCODE)" }
+          $remoteRev = (($lsRemote -split "\s+") | Select-Object -First 1).Trim()
+          if ($localRev -ne $remoteRev) { throw "main push not reflected on origin (local=$localRev remote=$remoteRev)" }
+          Invoke-Checked 'push tag' { git push --force origin "refs/tags/$tag" }
+          Write-Output "released $tag at $localRev"
 
       - name: Build release artifact
         run: mvnw.cmd clean package -DskipTests
@@ -162,11 +177,11 @@ jobs:
         if: steps.healthcheck.outcome == 'failure'
         run: exit /b 1
 
-      - name: Back-merge release into develop and bump version
+      - name: Bump next development version on main
         if: steps.healthcheck.outcome == 'success'
         # cmd の run ブロックは途中コマンドの失敗を握り潰し、最後の git push が
-        # "Everything up-to-date"（exit 0）で終わるとステップが緑のまま develop 未更新になりうる。
-        # pwsh で各コマンドの exit code を検査し、最後に origin/develop への反映も検証する。
+        # "Everything up-to-date"（exit 0）で終わるとステップが緑のまま main 未更新になりうる。
+        # pwsh で各コマンドの exit code を検査し、最後に origin/main への反映も検証する。
         shell: pwsh
         env:
           NEXT_VERSION: ${{ steps.versioning.outputs.next_version }}
@@ -176,25 +191,22 @@ jobs:
             & $cmd
             if ($LASTEXITCODE -ne 0) { throw "$desc failed (exit $LASTEXITCODE)" }
           }
-          Invoke-Checked 'checkout develop'            { git checkout develop }
-          Invoke-Checked 'merge release into develop'  { git merge --no-ff $env:RELEASE_BRANCH }
-          Invoke-Checked 'versions:set'                { & .\mvnw.cmd versions:set -DnewVersion="$($env:NEXT_VERSION)-SNAPSHOT" }
-          Invoke-Checked 'versions:commit'             { & .\mvnw.cmd versions:commit }
-          Invoke-Checked 'commit next dev version'     { git commit -am "chore: prepare next development version $($env:NEXT_VERSION)-SNAPSHOT" }
-          Invoke-Checked 'push develop'                { git push origin develop }
+          # デプロイの間に main へ入った変更を取り込み、その上に次期版のコミットを載せる (強制 push はしない)
+          Invoke-Checked 'fetch'                   { git fetch origin }
+          Invoke-Checked 'fast-forward main'       { git merge --ff-only origin/main }
+          Invoke-Checked 'versions:set'            { & .\mvnw.cmd versions:set "-DnewVersion=$($env:NEXT_VERSION)-SNAPSHOT" }
+          Invoke-Checked 'versions:commit'         { & .\mvnw.cmd versions:commit }
+          Invoke-Checked 'commit next dev version' { git commit -am "chore: prepare next development version $($env:NEXT_VERSION)-SNAPSHOT" }
+          Invoke-Checked 'push main'               { git push origin main }
           # push がサイレントに反映されない事象を検知するため、origin の実 SHA を直接照会して検証する
-          $localRev  = (git rev-parse develop).Trim()
-          $lsRemote  = (git ls-remote origin refs/heads/develop)
-          if ($LASTEXITCODE -ne 0) { throw "ls-remote develop failed (exit $LASTEXITCODE)" }
+          $localRev  = (git rev-parse HEAD).Trim()
+          $lsRemote  = (git ls-remote origin refs/heads/main)
+          if ($LASTEXITCODE -ne 0) { throw "ls-remote main failed (exit $LASTEXITCODE)" }
           $remoteRev = (($lsRemote -split "\s+") | Select-Object -First 1).Trim()
           if ($localRev -ne $remoteRev) {
-            throw "develop push not reflected on origin (local=$localRev remote=$remoteRev)"
+            throw "main push not reflected on origin (local=$localRev remote=$remoteRev)"
           }
-          Write-Output "develop advanced to $localRev ($($env:NEXT_VERSION)-SNAPSHOT)"
-
-      - name: Delete local release branch
-        if: steps.healthcheck.outcome == 'success'
-        run: git branch -D %RELEASE_BRANCH%
+          Write-Output "main advanced to $localRev ($($env:NEXT_VERSION)-SNAPSHOT)"
 
       # Keep the service from staying stopped when any step fails or is cancelled.
       # It does nothing while the service is running, so it never restarts twice
