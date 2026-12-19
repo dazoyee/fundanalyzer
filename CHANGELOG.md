@@ -1,12 +1,21 @@
 # Changelog
 
-このプロジェクトのすべての注目すべき変更を記録します。
+このプロジェクトの注目すべき変更を記録する。
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、
-バージョン管理は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
+バージョン管理は [Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
 ---
 
 ## [Unreleased]
+
+## [2.6.2] - 2026-12-17
+
+### Changed
+- リリースを GitHub Release（JAR と SHA-256）として公開し、本番へは `release/deploy.ps1` で配置する方式に変更。配置先は `C:\apps\fundanalyzer`。配置に失敗したときは元の JAR に戻して起動する
+- 本番の起動スクリプト（`release/start.bat`）の JVM ヒープを、初期 256MB・最大 512MB に変更
+
+### Security
+- Logstash の設定の DB のパスワードを、環境変数 `DB_PASSWORD` の参照に変更
 
 ## [2.6.1] - 2026-11-30
 
@@ -414,7 +423,8 @@
 - 初回リリース
 - EDINET XBRL スクレイピング・企業価値算出・Web 画面表示の基本機能
 
-[Unreleased]: https://github.com/dazoyee/fundanalyzer/compare/v2.6.1...HEAD
+[Unreleased]: https://github.com/dazoyee/fundanalyzer/compare/v2.6.2...HEAD
+[2.6.2]: https://github.com/dazoyee/fundanalyzer/compare/v2.6.1...v2.6.2
 [2.6.1]: https://github.com/dazoyee/fundanalyzer/compare/v2.6.0...v2.6.1
 [2.6.0]: https://github.com/dazoyee/fundanalyzer/compare/v2.5.22...v2.6.0
 [2.5.22]: https://github.com/dazoyee/fundanalyzer/compare/v2.5.21...v2.5.22

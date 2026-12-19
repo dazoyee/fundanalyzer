@@ -64,8 +64,6 @@ URL はコンテキストパス `/fundanalyzer` からの相対パス。
 |---|---|
 | 変更履歴 | [CHANGELOG.md](CHANGELOG.md) |
 | セキュリティ方針・脆弱性報告 | [SECURITY.md](SECURITY.md) |
-| 開発ガイドライン | [`docs/guideline/`](docs/guideline/README.md) |
-| タスク記録・設計メモ | [`docs/notes/`](docs/notes/) |
 | ADR（アーキテクチャ決定記録） | [`docs/adr/`](docs/adr/) |
 | ER 図・構成図 | [`develop/document/`](develop/document/) |
 

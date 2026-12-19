@@ -1,25 +1,31 @@
-# Contributing Guide
+# CONTRIBUTING
 
-開発環境の構築・ビルド・テスト・コミットとリリースの規約をまとめます。
-開発プロセス（タスクサイクル・Gate）の詳細は [`docs/guideline/`](docs/guideline/README.md) を一次情報源として参照してください。
-脆弱性の報告は [SECURITY.md](SECURITY.md) の窓口へお願いします。
+fundanalyzer の開発に参加するための手順と規約をまとめる。
 
----
+## 不具合の報告・要望
+
+不具合と要望は GitHub の Issues に書く。脆弱性は [SECURITY.md](SECURITY.md) の「脆弱性の報告」に従う。
 
 ## 開発環境の構築
 
-前提ツールは JDK のみです（版は [`.java-version`](.java-version) と `pom.xml` の `java.version`）。
-Maven は Maven Wrapper を使います（`mvn` ではなく `./mvnw`）。
-フロントエンドのビルドに使う Node は、ビルド時に `frontend-maven-plugin` が取得します（版は `pom.xml` の `node.version`）。
+前提ツールは JDK だけ（版は [`.java-version`](.java-version) と [`pom.xml`](pom.xml) の `java.version`）。
+Maven は Maven Wrapper を使う（`mvn` ではなく `./mvnw`）。
+フロントエンドのビルドに使う Node は、ビルド時に `frontend-maven-plugin` が取得する（版は `pom.xml` の `node.version`）。
 
-Mac の Homebrew で入れた JDK を使う場合は、`JAVA_HOME` を設定します（`<版>` は `.java-version` の値）。
+```bash
+git clone https://github.com/dazoyee/fundanalyzer.git
+cd fundanalyzer
+./mvnw clean package -DskipTests
+```
+
+Mac の Homebrew で入れた JDK を使う場合は、`JAVA_HOME` を設定する（`<版>` は `.java-version` の値）。
 
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@<版>/libexec/openjdk.jdk/Contents/Home
 ```
 
-IDE では注釈処理（annotation processing）を有効にします。
-Doma の DAO 実装クラスはアノテーションプロセッサ（`doma-processor`）が生成するため、無効のままだとビルドが通りません。
+IDE では注釈処理（annotation processing）を有効にする。
+Doma の DAO 実装クラスはアノテーションプロセッサ（`doma-processor`）が生成するため、無効のままだとビルドが通らない。
 
 ### dev で起動する
 
@@ -30,20 +36,19 @@ Doma の DAO 実装クラスはアノテーションプロセッサ（`doma-proc
 - 画面: `http://localhost:8889/fundanalyzer/v3/index`
 - Actuator: `http://localhost:8989/actuator/*`
 
-スケジューラは `prod` プロファイルでのみ起動します。画面の確認だけなら EDINET の API キーは不要です。
-ポートとプロファイルの対応は [README.md](README.md) の「設定」を参照してください。
+dev は H2 と seed（`src/main/resources/db/dataset`）で起動する。スケジューラは `prod` プロファイルでのみ起動し、画面の確認だけなら EDINET の API キーは要らない。
+画面の取得系の操作（スクレイピング・株価の取り込み・EDINET 一覧の更新）は dev でも実サイトへ通信する。
+ポートとプロファイルの対応は [README.md](README.md) の「設定」を参照する。
 
 ### フロントエンドのウォッチモード
 
-CSS・JS を編集するときは、別のターミナルで並行して起動します。
+CSS・JS を編集するときは、別のターミナルで並行して起動する。出力先は `target/classes/static` で、git 管理外。
 
 ```bash
 cd src/main/frontend
 npm run watch:css
 npm run watch:js
 ```
-
----
 
 ## ビルド・テスト・静的解析
 
@@ -58,113 +63,77 @@ npm run watch:js
 ./mvnw test -Dtest=AnalyzeInteractorTest
 ./mvnw test -Dtest='AnalyzeInteractorTest$calculateCorporateValue#averageCorporateValue_allYear_isEmpty'
 
+# Playwright テスト（画面の回帰。CI では実行しない）
+./mvnw test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=
+
 # 静的解析・カバレッジ一式
 ./mvnw test surefire-report:report pmd:pmd pmd:cpd jacoco:report spotbugs:spotbugs
 ./mvnw checkstyle:check
 ```
 
-- CI（`.github/workflows/pipeline.yml` の `ci` ジョブ）が実行するのは `clean test -DexcludedGroups=playwright` だけです。静的解析と Playwright テストは CI に含まれないため、ローカルで実行します。
-- `./mvnw checkstyle:check` は既存コードの指摘で失敗します。変更したファイルの指摘を増やさないことを基準にします。
-- スクリーンショット回帰テスト（`MobileScreenshotRegressionTest`、playwright グループ）の基準画像は、撮影した macOS の Chromium でのみ一致します。別の OS では撮り直してください（手順はテストクラスの Javadoc）。
-
----
+- CI（[`.github/workflows/pipeline.yml`](.github/workflows/pipeline.yml) の `ci` ジョブ）が実行するのは `clean test -DexcludedGroups=playwright` だけ。静的解析と Playwright テストは CI に含まれないため、手元で実行する。
+- 画面（テンプレート・CSS・JS）を変えたときと、npm の依存を更新したときは、Playwright テストを実行して基準画像との差が無いことを確かめる。
+- `./mvnw checkstyle:check` は既存コードの指摘で失敗する。変更したファイルの指摘を増やさないことを基準にする。
+- スクリーンショット回帰テスト（`MobileScreenshotRegressionTest`）の基準画像は、撮影した macOS の Chromium でのみ一致する。別の OS や、見た目を意図して変えたときの撮り直しの手順はテストクラスの Javadoc にある。
 
 ## コーディング規約
 
-- Checkstyle の設定は `sun_checks.xml`（`./mvnw checkstyle:check` で確認）。
+- Checkstyle の設定は [`sun_checks.xml`](sun_checks.xml)（`./mvnw checkstyle:check` で確認）。
 - 値クラス・エンティティは `record` で書く（Lombok は可変クラスなど既存の一部のみで、新規の値クラスには使わない）。
 - パッケージは層で分ける（`client` / `config` / `domain` / `web` / `exception`）。依存方向は `web` → `domain.usecase` → `domain.interactor` → `domain.service` / `specification` → `dao` / `client` とし、Controller・Presenter・Scheduler から DAO や client を直接呼ばない。
 - ユースケースは `XxxUseCase`（interface）と `XxxInteractor`（impl）の対で追加する。
+- テストは JUnit 5 の `@Nested` でまとめ、`@DisplayName` に日本語でシナリオを書く。アサーションは JUnit 標準（`org.junit.jupiter.api.Assertions`）を使い、AssertJ は使わない。
+- テストは外部サイトへ通信しない。HTTP クライアントは `MockWebServer`、スクレイピングは `src/test/resources` の保存済み HTML で検証する。
 - マイグレーションは既存の `V*.sql` を編集せず、新しい版を追加する。
 - `logging.level.org.apache.hc` を DEBUG 以下にしない（EDINET の API キーを含む URL がログに出る）。
 - `release/start.bat` は CP932 + CRLF で保存する。
 - アーキテクチャを変えたときは `develop/document/*.drawio`（ER 図・フローチャート・構成図）を更新する。
 
----
+## コミットメッセージ
 
-## ブランチ戦略
-
-[GitHub Flow](https://docs.github.com/ja/get-started/using-github/github-flow) を採用しています。ブランチは `main` と短命の作業ブランチだけです。
-
-| ブランチ | 役割 |
-|---|---|
-| `main` | 唯一の長命ブランチ。作業ブランチのベースかつマージ先。直接 push 禁止（リリース処理も `main` へは push しない）。`pom.xml` は常に `SNAPSHOT` 版 |
-| `feature/*` `fix/*` 等 | 短命の作業ブランチ。`main` から派生し、レビュー後に `main` へマージして削除する |
-
-### ブランチ命名規約
+[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) に従い、要約は日本語で書く。
 
 ```
-<種別>/<簡潔な内容>
-```
-
-| 種別 | 用途 |
-|---|---|
-| `feature` | 新機能追加 |
-| `fix` | バグ修正 |
-| `refactor` | 挙動を変えないリファクタリング |
-| `docs` | ドキュメントのみの変更 |
-| `test` | テスト追加・修正のみ |
-| `chore` | ビルド・依存更新など |
-
----
-
-## コミット規約
-
-[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) に従います。
-
-```
-<type>(<scope>): <要約（50文字以内）>
+<type>(<scope>): <要約>
 
 <本文：なぜ変更したかを書く>
 
-<フッタ：関連タスク番号・Co-Authored-By 等>
+<フッタ：BREAKING CHANGE・Co-Authored-By 等>
 ```
 
-- 本文には **「なぜ」** を書く（「何を」は diff で読める）
-- 要約の末尾にピリオドを付けない
-- `<scope>` は変更箇所を表す任意の語（例: `feat(file):`、`docs(notes):`）。省略してよい
-- `<type>` はブランチ命名規約の種別に加え、`build`・`ci` を使う
-- 作業ブランチには意味のある単位で複数のコミットを積んでよい。`main` へは Merge Commit（`git merge --no-ff`）で取り込み、作業ブランチの履歴を残す（[`docs/guideline/git-strategy.md`](docs/guideline/git-strategy.md) の「マージ戦略」）
+- 本文には「なぜ」を書く（「何を」は diff で読める）。
+- 要約の末尾にピリオドを付けない。
+- `<type>` は `feat`・`fix`・`refactor`・`docs`・`test`・`chore`・`build`・`ci` を使う。`<scope>` は省略してよい。
+- AI エージェントが作ったコミットには `Co-Authored-By` フッタを付ける。
 
-### 禁止事項
+```text
+feat: zip 展開の上限を設定で変えられるようにする
+fix(ci): リリースの再実行でタグを作り直さない
+```
 
-- `main` への直接 push・強制 push
+## ブランチと PR
+
+[GitHub Flow](https://docs.github.com/ja/get-started/using-github/github-flow) を採用する。長命のブランチは `main` だけで、`pom.xml` の版は常に `SNAPSHOT`。
+
+1. 作業ブランチを `main` から `<種別>/<簡潔な内容>`（種別は `feature`・`fix`・`refactor`・`docs`・`test`・`chore`）で切る。
+2. PR を出す前に `./mvnw test -DexcludedGroups=playwright` を通し、dev で起動して画面を確かめる。画面を変えたときは Playwright テストも通す。
+3. `main` 向けの PR を出すと、CI（`ci` ジョブ）が GitHub ホストの runner で同じテストを実行する。PR を更新すると古い実行は取り消される。
+4. `main` は PR と `ci` の成功を必須とするブランチ保護をかけている。レビュー後に Merge Commit（`--no-ff`）で取り込み、作業ブランチの履歴を残す。作業ブランチには意味のある単位で複数のコミットを積んでよい。
+
+次の操作はしない。
+
+- `main` への直接 push・force push
 - `--no-verify` によるフックのスキップ
 - シークレット（API キー・パスワード）のコミット
 - 公開済みコミットの `--amend`
 
----
-
-## 開発フロー
-
-タスクは以下の 5 ステップで進めます。詳細は [`docs/guideline/workflow.md`](docs/guideline/workflow.md) を参照。
-
-1. **把握・整理** — 関連コード・ドキュメントを確認し、スコープを確定する
-2. **プロトタイピング** — API・ER 図・シーケンス図などで外から見える形を作る
-3. **設計（影響設計＋テスト設計）** *(Gate 1: 人間承認必須)* — 影響範囲分析・設計ドキュメント更新・テスト戦略とテストケースの作成
-4. **実行サイクル** — テストファーストで実装する
-5. **実装作業後の検証** *(Gate 2: 人間承認必須)* — CI 通過・コードレビュー・動作確認
-
-Gate 1 / Gate 2 は人間レビュアの承認が必須です（スキップ不可）。
-
----
-
 ## 依存関係の更新（Dependabot）
 
-`.github/dependabot.yml` で、Maven（`/`）・npm（`/src/main/frontend`）・GitHub Actions（`/`）の更新 PR を作る。
-設定ファイルは既定ブランチ（`main`）のものが読まれる。
+[`.github/dependabot.yml`](.github/dependabot.yml) で、Maven（`/`）・npm（`/src/main/frontend`）・GitHub Actions（`/`）の更新 PR を `main` 向けに作る。
 
-- **バージョン更新**: 既定ブランチ（`main`）向けに作られる。コミットの接頭辞は `build(deps)`（Actions は `ci(deps)`）、ラベルは `dependencies`。Maven・npm は minor・patch を 1 本の PR にまとめ、major は個別の PR になる。
-- **Spring Boot**: `org.springframework.boot:*` は minor・major の更新を無視し、patch のみ受ける。minor 以上は別の移行作業として扱う。
-- **セキュリティ更新**: バージョン更新と同じく `main` 向けに作られる。
-- **CI**: `main` 向けの PR では `ci` ジョブが自動で動く（PR を更新すると古い実行は取り消される）。Dependabot の PR も同じで、マージ前に結果を確かめる。
-- **フロントエンドの更新**: Playwright テストは CI から除外されているため、CI の成功では見た目の崩れを検知できない。npm の更新 PR は、マージ前にローカルで次を実行し、基準画像との差が無いことを確かめる。
-
-  ```bash
-  ./mvnw test -Dtest='MobileScreenshotRegressionTest,ComputedStyleRegressionTest,Phase8ScreenSnapshotTest' -DexcludedGroups=
-  ```
-
----
+- コミットの接頭辞は `build(deps)`（Actions は `ci(deps)`）、ラベルは `dependencies`。Maven・npm は minor・patch を 1 本の PR にまとめ、major は個別の PR になる。セキュリティ更新も `main` 向けに作られる。
+- `org.springframework.boot:*` は minor・major の更新を無視し、patch のみ受ける。minor 以上は別の移行作業として扱う。
+- Dependabot の PR でも `ci` ジョブが動く。マージ前に結果を確かめる。npm の更新 PR は、Playwright テストで見た目の崩れが無いことも手元で確かめる。
 
 ## リリースフロー
 
@@ -180,7 +149,7 @@ Gate 1 / Gate 2 は人間レビュアの承認が必須です（スキップ不�
 
 ### 1. Release の作成（`pipeline.yml`）
 
-`.github/workflows/pipeline.yml` の `Pipeline` ワークフローのトリガーは次のとおり。
+`Pipeline` ワークフローのトリガーは次のとおり。
 
 | トリガー | 動くジョブ |
 |---|---|
@@ -208,7 +177,7 @@ gh workflow run pipeline.yml -f version=X.Y.Z --repo dazoyee/fundanalyzer
   タグは `SNAPSHOT` の `pom.xml` を持つコミットを指すため、タグのソースを手元でビルドするときは版を指定する（`./mvnw versions:set -DnewVersion=X.Y.Z`）。
 - 失敗したリリースは、タグを付ける前なら `origin` に何も残らず、同じ版でそのまま再実行できる。
 - Release の作成だけが失敗した場合は、同じ版で再実行すると、タグを作り直さずに Release の作成から再開する。
-  再開できるのは、タグが今の `main` の HEAD と同じコミットにあり、Release に添付が無いときだけ。
+  再開できるのは、タグが `main` の HEAD と同じコミットにあり、Release に添付が無いときだけ。
   `main` が進んだ後、タグが別のコミットにある場合や、Release に添付が既にある場合は中止する（公開済みの添付は上書きしない）。
   この場合は、Release が無ければタグを削除して再実行するか、新しい版で出し直す。
 
@@ -246,8 +215,6 @@ sha256sum target/fundanalyzer-X.Y.Z.jar > target/fundanalyzer-X.Y.Z.jar.sha256  
 gh release create vX.Y.Z target/fundanalyzer-X.Y.Z.jar target/fundanalyzer-X.Y.Z.jar.sha256 --verify-tag --title vX.Y.Z --generate-notes
 ```
 
----
-
 ## 空の DB からの構築と検証
 
 本番（MariaDB 10.7.3）のスキーマは `V0.1.0__init_create.sql` の定義とは一致しない（例: `industry.id` は `INT`、`V0.1.0` は `BIGINT UNSIGNED`）。
@@ -258,7 +225,7 @@ gh release create vX.Y.Z target/fundanalyzer-X.Y.Z.jar target/fundanalyzer-X.Y.Z
 - 有効にする場所: `application-prod.yml` の `spring.flyway.locations`（`classpath:db/migration,classpath:db/baseline`）だけ。dev・test（H2）は読まない。
 - 動作: 履歴表の無い空のスキーマでは B だけが適用され（`V0.4.8` 以前の `V` は適用されない）、履歴のある DB では B は無視される。本番の履歴・チェックサムは変わらない。
 - 内容: 全表の定義（表・列・インデックス・外部キー・CHECK・文字コード）と、マスタの初期データ。マスタ（`industry`・`bs_subject`・`pl_subject`・`scraping_keyword`）は本番の行を `id` ごと含み、`view_filter_setting` は利用者が画面から変える設定値のため本番の値ではなく `V` 由来の既定値を含む。
-- 版の扱い: B は `B0.4.8` で固定する。以降のスキーマ変更は従来どおり `V0.4.9` 以降を追加する。B を作り直すのは、古い `V` を畳みたいときだけにする。
+- 版の扱い: B は `B0.4.8` で固定する。以降のスキーマ変更は `V0.4.9` 以降を追加する。B を作り直すのは、古い `V` を畳みたいときだけにする。
 - 対象: MariaDB のみ。マイグレーションは `ALTER TABLE IF EXISTS` などの MariaDB 前提の構文を使うため、MySQL 8 は対象外とする。
 - 構築後の状態: 上記 5 表に行があり、それ以外の表は空である。`company`（企業の一覧）・`document`・`edinet_document`・財務諸表・株価・分析結果などは空のため、運用に入るには企業一覧の取り込み（EDINET からの CSV 取り込み。スケジューラの `company` ジョブ）、以降の書類・株価の取り込みを実行する。`industry` に入る業種は、企業の取り込みが参照する。
 
