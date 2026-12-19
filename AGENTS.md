@@ -21,7 +21,7 @@ EDINET の有価証券報告書（XBRL）と株価サイトのスクレイピン
 
 ## 危険操作
 
-- 変更は `main` から切った作業ブランチで行い、`main` 向けの PR にする。ユーザーの明示的な指示なしに PR をマージしない・`main` へ直接 push しない。`main` は PR と `ci` の成功を必須とするブランチ保護をかけている。
+- 変更は `main` から切った作業ブランチで行い、`main` 向けの PR にする。ユーザーの明示的な指示なしに PR をマージしない・`main` へ直接 push しない。`main` は承認 1 件と `ci` の成功を必須とし、force push と削除を禁じるブランチ保護をかけている（管理者にも適用）。
 - force push・公開済みコミットの書き換え（`--amend`・rebase）をしない。`--no-verify` でフックを飛ばさない。
 - リリース（`pipeline.yml` を `workflow_dispatch` で `version` を指定して実行し、タグと GitHub Release を作る）は、ユーザーの明示的な指示があるときだけ行う。公開した Release は上書きしない運用で、版は取り消せないため。
 - [.github/workflows/pipeline.yml](.github/workflows/pipeline.yml) の `release` ジョブとトリガー・権限は、変更する前に人の承認を得る。PR から `contents: write` や Release の作成が動く条件にしない。
