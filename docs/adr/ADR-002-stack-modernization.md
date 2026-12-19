@@ -1,9 +1,9 @@
-# 0002: 技術スタック更新方針（Java 25 / Spring Boot 4.1.3 / Doma 3 / Tailwind 4）
+# ADR-002: 技術スタック更新方針（Java 25 / Spring Boot 4.1.3 / Doma 3 / Tailwind 4）
 
 - **日付**: 2026-11-28
 - **ステータス**: 承認済（2026-11-28、iori-oiso 承認）
 - **決定者**: iori-oiso（プロジェクトオーナー）
-- **注記**: 「Tailwind 4 は互換設定で 3 系の見た目を保つ」決定は、[設計](../notes/T20261129-tailwind4-defaults.md)により、互換設定を置かず Tailwind 4 の既定値を使う方針へ変更している。ただしダークモードの切替（`@custom-variant dark`）、ボタンの `cursor`、フォーム部品の focus 枠線は機能として残す。本文は決定当時の記録として残す
+- **注記**: 「Tailwind 4 は互換設定で 3 系の見た目を保つ」決定は、後続の設計判断により、互換設定を置かず Tailwind 4 の既定値を使う方針へ変更している。ただしダークモードの切替（`@custom-variant dark`）、ボタンの `cursor`、フォーム部品の focus 枠線は機能として残す。本文は決定当時の記録として残す
 
 ---
 
@@ -68,8 +68,7 @@ Java 17・Spring Boot 3.1.0・Doma 2・Tailwind CSS 3・Node 20 の構成では�
 
 ## 関連
 
-- 関連判断記録: [ADR-0001](ADR-001-screen-renewal-stack.md)（画面層のスタック。版の前提は本 ADR が更新する）
-- 関連ドキュメント: [技術スタック更新の設計](../notes/T20261127-modernize-stack.md)
+- 関連判断記録: [ADR-001](ADR-001-screen-renewal-stack.md)（画面層のスタック。版の前提は本 ADR が更新する）
 
 ## 更新履歴
 
@@ -77,3 +76,4 @@ Java 17・Spring Boot 3.1.0・Doma 2・Tailwind CSS 3・Node 20 の構成では�
 |---|---|---|---|
 | 2026-11-28 | 1.0 | iori-oiso + AI（Claude Sonnet 5.5） | 初版作成 |
 | 2026-11-29 | 1.1 | iori-oiso + AI（Claude Fable 5.2） | 状態欄に注記を追加し、Tailwind 4 の互換設定の決定が既定値へ移す方針に変わったことを示した（本文は変更なし） |
+| 2026-12-19 | 1.2 | iori-oiso + AI（Claude Opus 5.5） | 見出しの番号表記をファイル名に揃え、削除したタスク記録へのリンクを外した（本文は変更なし） |
